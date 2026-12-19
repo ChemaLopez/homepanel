@@ -1,0 +1,53 @@
+id: page_devices
+bg_color: ${canvas_color}
+widgets:
+  - label:
+      x: 23
+      y: 82
+      text_color: ${muted_color}
+      text: "Por habitación   /   Luces y enchufes"
+  - !include
+    file: ../widgets/device_card.yaml
+    vars:
+      source: living
+      caption: "${living_name}"
+      card_id: devices_living
+      state_id: devices_living_text
+      left: 20
+      top: 138
+      wide: 983
+      tall: 105
+      offset: 0
+      position: RIGHT_MID
+      inset: -20
+      delta: 0
+  - !include
+    file: ../widgets/device_card.yaml
+    vars:
+      source: kitchen
+      caption: "${kitchen_name}"
+      card_id: devices_kitchen
+      state_id: devices_kitchen_text
+      left: 20
+      top: 260
+      wide: 983
+      tall: 105
+      offset: 0
+      position: RIGHT_MID
+      inset: -20
+      delta: 0
+  - !include
+    file: ../widgets/device_card.yaml
+    vars:
+      source: office
+      caption: "${office_name}"
+      card_id: devices_office
+      state_id: devices_office_text
+      left: 20
+      top: 382
+      wide: 983
+      tall: 105
+      offset: 0
+      position: RIGHT_MID
+      inset: -20
+      delta: 0

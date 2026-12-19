@@ -1,0 +1,39 @@
+id: page_settings
+bg_color: ${canvas_color}
+widgets:
+  - label:
+      x: 28
+      y: 88
+      text: "Diagnóstico   /   HomePanel 0.1.0"
+      text_color: ${accent_color}
+  - label:
+      x: 28
+      y: 156
+      id: diagnostics
+      text_color: ${ink_color}
+      text: "Leyendo..."
+  - button:
+      styles: control
+      x: 28
+      y: 419
+      width: 307
+      height: 70
+      on_click:
+        - lvgl.page.show: page_confirm
+      widgets:
+        - label: {align: CENTER, text: "Reiniciar panel"}
+  - label:
+      x: 28
+      y: 338
+      text_color: ${muted_color}
+      text: "Prueba de pantalla: toca para avanzar por 5 colores y 5 dianas."
+  - button:
+      styles: control
+      x: 365
+      y: 419
+      width: 384
+      height: 70
+      on_click:
+        - script.execute: start_display_test
+      widgets:
+        - label: {align: CENTER, text: "Probar pantalla"}

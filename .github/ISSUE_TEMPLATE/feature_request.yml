@@ -1,0 +1,9 @@
+name: Proponer una mejora
+description: Explica un nuevo uso del panel.
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Qué quieres conseguir y cómo lo comprobarías
+    validations:
+      required: true

@@ -1,0 +1,23 @@
+# Actualiza solo textos y estados modificados para no invalidar toda la pantalla.
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          auto label = [](lv_obj_t *obj, const std::string &text) {
+            if (text != lv_label_get_text(obj)) lv_label_set_text(obj, text.c_str());
+          };
+          const bool online = id(ha_online);
+          auto now = id(house_time).now();
+          label(id(clock_label), now.is_valid() ? now.strftime("%d/%m/%Y     %H:%M") : "--:--");
+          label(id(link_label), !id(home_wifi).is_connected() ?
+                "Sin WiFi" : online ? "WiFi OK    ·    HA OK" : "WiFi OK    ·    Sin HA");
+          if (id(current_tab) == 3) {
+            char info[256];
+            snprintf(info, sizeof(info),
+                     "ESP32-S3   /   Waveshare 7B\nIP: %s     WiFi: %.0f dBm\n"
+                     "Memoria libre: %u KiB\nTiempo activo: %.0f minutos",
+                     id(ip_panel).state.c_str(), id(rssi_db).state,
+                     (unsigned)(esp_get_free_heap_size() / 1024), id(uptime_seconds).state / 60);
+            label(id(diagnostics), info);
+          }
+

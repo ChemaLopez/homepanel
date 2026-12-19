@@ -1,0 +1,31 @@
+# EXIO2 habilita la luz. El PWM invertido controla su intensidad por separado.
+output:
+  - platform: waveshare_io_ch32v003
+    id: backlight_pwm
+    waveshare_io_ch32v003_id: expander
+    inverted: true
+
+switch:
+  - platform: gpio
+    id: backlight
+    internal: true
+    restore_mode: ALWAYS_ON
+    pin:
+      waveshare_io_ch32v003: expander
+      number: 2
+
+esphome:
+  on_boot:
+    priority: -90
+    then:
+      - output.set_level:
+          id: backlight_pwm
+          level: 75%
+      - switch.turn_on: backlight
+      - lambda: |-
+          uint8_t direction = 0, outputs = 0;
+          if (id(expander).read_byte(0x02, &direction) && id(expander).read_byte(0x03, &outputs)) {
+            ESP_LOGI("waveshare7b", "CH32V003: direccion=0x%02X salidas=0x%02X", direction, outputs);
+          } else {
+            ESP_LOGW("waveshare7b", "Sin lectura de registros del expansor 0x24");
+          }

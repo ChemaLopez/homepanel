@@ -1,0 +1,18 @@
+esphome:
+  name: hp-boton
+packages:
+  board: !include ../firmware/hardware/waveshare-7b/board.yaml
+  logger: !include ../firmware/core/logger.yaml
+
+lvgl:
+  widgets:
+    - button:
+        align: CENTER
+        width: 320
+        height: 120
+        widgets:
+          - label: {id: clicks, align: CENTER, text: "Pulsa"}
+        on_click:
+          - lambda: |-
+              static unsigned n = 0;
+              lv_label_set_text_fmt(id(clicks), "Pulsaciones: %u", ++n);

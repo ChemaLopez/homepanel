@@ -1,0 +1,28 @@
+id: page_confirm
+bg_color: ${canvas_color}
+widgets:
+  - label:
+      align: CENTER
+      y: -88
+      text_color: ${ink_color}
+      text: "¿Reiniciar el panel?"
+  - button:
+      align: CENTER
+      x: -154
+      width: 269
+      height: 75
+      styles: control
+      on_click:
+        - lvgl.page.show: page_settings
+      widgets:
+        - label: {align: CENTER, text: "Cancelar"}
+  - button:
+      align: CENTER
+      x: 154
+      width: 269
+      height: 75
+      bg_color: 0x9E384F
+      on_click:
+        - button.press: restart_panel
+      widgets:
+        - label: {align: CENTER, text: "Reiniciar"}

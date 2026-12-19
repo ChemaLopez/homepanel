@@ -1,0 +1,16 @@
+name: Informar de un fallo
+description: Describe un comportamiento reproducible.
+body:
+  - type: input
+    id: versions
+    attributes:
+      label: Revisión de placa y versiones de ESPHome y Home Assistant
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Pasos, resultado esperado y resultado real
+      description: Elimina datos personales y credenciales de los registros.
+    validations:
+      required: true

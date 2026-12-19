@@ -1,0 +1,23 @@
+# Waveshare ESP32-S3-Touch-LCD-7B · 1024 × 600
+esp32:
+  board: esp32-s3-devkitc-1
+  flash_size: 16MB
+  framework:
+    type: esp-idf
+    # Mantener la caché disponible durante escrituras en flash y permitir que
+    # el controlador RGB recupere la sincronización en cada borrado vertical.
+    advanced:
+      execute_from_psram: true
+    sdkconfig_options:
+      CONFIG_LCD_RGB_RESTART_IN_VSYNC: "y"
+      CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
+      CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+
+psram:
+  mode: octal
+  speed: 80MHz
+
+packages:
+  bus: !include i2c.yaml
+  lcd: !include display.yaml
+  light_control: !include backlight.yaml

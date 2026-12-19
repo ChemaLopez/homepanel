@@ -1,0 +1,49 @@
+globals:
+  - id: current_tab
+    type: int
+    initial_value: '0'
+
+script:
+  - id: go_page
+    parameters:
+      tab: int
+    then:
+      - lambda: |-
+          id(task_view) = tab == 2;
+          id(current_tab) = tab;
+      - if:
+          condition:
+            lambda: return tab == 0;
+          then:
+            - lvgl.page.show: page_dashboard
+      - if:
+          condition:
+            lambda: return tab == 1;
+          then:
+            - lvgl.page.show: page_devices
+      - if:
+          condition:
+            lambda: return tab == 2;
+          then:
+            - lvgl.page.show: page_todo
+      - if:
+          condition:
+            lambda: return tab == 3;
+          then:
+            - lvgl.page.show: page_settings
+
+  - id: open_tasks
+    then:
+      - script.execute: {id: go_page, tab: 2}
+      - script.execute: read_tasks
+
+# Despertar al soltar evita activar un dispositivo con el primer toque.
+touchscreen:
+  - id: !extend touch_panel
+    on_release:
+      - if:
+          condition: lvgl.is_paused
+          then:
+            - lvgl.resume:
+            - lvgl.widget.redraw:
+            - switch.turn_on: backlight

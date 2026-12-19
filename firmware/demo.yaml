@@ -1,0 +1,4 @@
+# Demo autónoma de la Waveshare ESP32-S3-Touch-LCD-7B.
+packages:
+  board: !include hardware/waveshare-7b/board.yaml
+  demo: !include demo/base.yaml

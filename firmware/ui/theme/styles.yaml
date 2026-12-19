@@ -1,0 +1,13 @@
+- id: card
+  bg_color: ${tile_color}
+  text_color: ${ink_color}
+  radius: 14
+  border_width: 0
+  shadow_width: 0
+  pad_all: 0
+- id: control
+  bg_color: 0x254362
+  text_color: ${ink_color}
+  radius: 10
+  shadow_width: 0
+  pad_all: 0

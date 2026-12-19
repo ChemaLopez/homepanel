@@ -1,0 +1,5 @@
+# Solo se conserva en RAM la página actual. Home Assistant guarda la lista.
+globals:
+  - id: task_view
+    type: bool
+    initial_value: 'false'

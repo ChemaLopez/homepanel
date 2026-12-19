@@ -1,0 +1,21 @@
+# El estado de la entidad es el contador de pendientes, no sus títulos.
+sensor:
+  - platform: homeassistant
+    id: todo_count
+    entity_id: ${todo_entity}
+    internal: true
+    on_value:
+      - if:
+          condition:
+            lambda: return id(task_view) && id(ha_online);
+          then:
+            - script.execute: read_tasks
+
+interval:
+  - interval: 30s
+    then:
+      - if:
+          condition:
+            lambda: return id(task_view);
+          then:
+            - script.execute: read_tasks

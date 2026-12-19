@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="600" viewBox="0 0 1024 600">
+<title>HomePanel · Diseño de Inicio</title>
+<g transform="scale(1.28 1.25)"><rect width="800" height="480" fill="#0b1422"/>
+<g font-family="Liberation Sans, sans-serif" font-size="22" fill="#f1f6ff">
+<path fill="#192a40" d="M0 0h800v50H0zM0 414h800v66H0z"/>
+<text x="18" y="33" fill="#61e5cb">HomePanel</text><text x="175" y="33">19/12/2026    18:35</text><text x="532" y="33">WiFi OK   ·   HA OK</text>
+<g transform="translate(16 72)"><rect width="244" height="132" rx="14" fill="#192a40"/><text x="16" y="36" fill="#a9bdd8">Temperatura</text><text x="16" y="90" fill="#61e5cb" font-size="32">22.5 °C</text></g>
+<g transform="translate(278 72)"><rect width="244" height="132" rx="14" fill="#192a40"/><text x="16" y="36" fill="#a9bdd8">Humedad</text><text x="16" y="90" fill="#61e5cb" font-size="32">48 %</text></g>
+<g transform="translate(540 72)"><rect width="244" height="132" rx="14" fill="#192a40"/><text x="16" y="36" fill="#a9bdd8">Pendientes</text><text x="16" y="90" fill="#61e5cb" font-size="32">4</text></g>
+<g transform="translate(16 222)"><rect width="244" height="170" rx="14" fill="#192a40"/><text x="16" y="58" fill="#f1f6ff">Salón</text><text x="16" y="126" fill="#61e5cb" font-size="22">Encendido</text></g>
+<g transform="translate(278 222)"><rect width="244" height="170" rx="14" fill="#192a40"/><text x="16" y="58" fill="#f1f6ff">Cocina</text><text x="16" y="126" fill="#61e5cb" font-size="22">Apagado</text></g>
+<g transform="translate(540 222)"><rect width="244" height="170" rx="14" fill="#192a40"/><text x="16" y="58" fill="#f1f6ff">Despacho</text><text x="16" y="126" fill="#61e5cb" font-size="22">Encendido</text></g>
+<g transform="translate(10 420)"><rect width="186" height="54" rx="10" fill="#116a68"/><text x="93" y="35" text-anchor="middle">Inicio</text></g>
+<g transform="translate(208 420)"><rect width="186" height="54" rx="10" fill="#254362"/><text x="93" y="35" text-anchor="middle">Dispositivos</text></g>
+<g transform="translate(406 420)"><rect width="186" height="54" rx="10" fill="#254362"/><text x="93" y="35" text-anchor="middle">Tareas</text></g>
+<g transform="translate(604 420)"><rect width="186" height="54" rx="10" fill="#254362"/><text x="93" y="35" text-anchor="middle">Ajustes</text></g>
+</g></g></svg>

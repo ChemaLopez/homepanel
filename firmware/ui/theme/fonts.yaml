@@ -1,0 +1,6 @@
+font:
+  - file: assets/fonts/LiberationSans-Regular.ttf
+    id: body_font
+    size: 26
+    bpp: 4
+    glyphsets: [GF_Latin_Core]

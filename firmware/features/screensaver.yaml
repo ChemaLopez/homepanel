@@ -1,0 +1,4 @@
+- timeout: ${screen_timeout}
+  then:
+    - switch.turn_off: backlight
+    - lvgl.pause:

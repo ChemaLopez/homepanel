@@ -1,0 +1,29 @@
+# Las dos páginas reutilizan esta tarjeta, con identificadores de vista distintos.
+button:
+  id: ${card_id}
+  x: ${left}
+  y: ${top}
+  width: ${wide}
+  height: ${tall}
+  styles: card
+  on_click:
+    - if:
+        condition:
+          lambda: |-
+            const auto &s = id(${source}).state;
+            return id(ha_online) && (s == "on" || s == "off");
+        then:
+          - script.execute: toggle_${source}
+  widgets:
+    - label:
+        align: LEFT_MID
+        x: 20
+        y: ${offset}
+        text: "${caption}"
+    - label:
+        id: ${state_id}
+        align: ${position}
+        x: ${inset}
+        y: ${delta}
+        text_color: ${accent_color}
+        text: "--"

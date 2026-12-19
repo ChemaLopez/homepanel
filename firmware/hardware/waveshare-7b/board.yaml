@@ -1,0 +1,3 @@
+packages:
+  panel: !include lcd.yaml
+  touch: !include touchscreen.yaml

@@ -1,0 +1,9 @@
+sensor:
+  - platform: homeassistant
+    id: room_temp
+    entity_id: ${temperature_sensor}
+    internal: true
+  - platform: homeassistant
+    id: room_humidity
+    entity_id: ${humidity_sensor}
+    internal: true

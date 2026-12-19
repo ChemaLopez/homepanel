@@ -1,0 +1,64 @@
+# Actualiza solo textos y estados modificados para no invalidar toda la pantalla.
+interval:
+  - interval: 500ms
+    then:
+      - lambda: |-
+          auto label = [](lv_obj_t *obj, const std::string &text) {
+            if (text != lv_label_get_text(obj)) lv_label_set_text(obj, text.c_str());
+          };
+          auto enable = [](lv_obj_t *obj, bool active) {
+            if (active) lv_obj_remove_state(obj, LV_STATE_DISABLED);
+            else lv_obj_add_state(obj, LV_STATE_DISABLED);
+          };
+          const bool online = id(ha_online);
+          auto value = [online](float v, const char *fmt) -> std::string {
+            char buf[32];
+            if (!online || !std::isfinite(v)) return "--";
+            snprintf(buf, sizeof(buf), fmt, v);
+            return buf;
+          };
+          label(id(temp_value), value(id(room_temp).state, "%.1f °C"));
+          label(id(humidity_value), value(id(room_humidity).state, "%.0f %%"));
+          label(id(count_value), value(id(todo_count).state, "%.0f"));
+
+          auto device = [&](const auto &state, lv_obj_t *button, lv_obj_t *text) {
+            bool available = online && (state == "on" || state == "off");
+            enable(button, available);
+            label(text, !available ? "No disponible" : state == "on" ? "Encendido" : "Apagado");
+          };
+          device(id(living).state, id(dashboard_living), id(dashboard_living_text));
+          device(id(living).state, id(devices_living), id(devices_living_text));
+          device(id(kitchen).state, id(dashboard_kitchen), id(dashboard_kitchen_text));
+          device(id(kitchen).state, id(devices_kitchen), id(devices_kitchen_text));
+          device(id(office).state, id(dashboard_office), id(dashboard_office_text));
+          device(id(office).state, id(devices_office), id(devices_office_text));
+          static int active = -1;
+          if (active != id(current_tab)) {
+            active = id(current_tab);
+            lv_obj_t *tabs[] = {id(nav_0), id(nav_1), id(nav_2), id(nav_3)};
+            for (int i = 0; i < 4; ++i)
+              lv_obj_set_style_bg_color(tabs[i], lv_color_hex(active == i ? 0x116A68 : 0x254362), 0);
+          }
+          auto &t = hp::tasks;
+          t.tick(millis());
+          if (active != 2) return;
+          const bool ready = online && !t.busy;
+          enable(id(new_task), ready);
+          enable(id(save_task), ready);
+          enable(id(prev_tasks), ready && t.page > 0);
+          enable(id(next_tasks), ready && t.page + 1 < t.pages());
+          label(id(editor_status), !online ? "Sin conexión" :
+                (t.busy || !t.valid) ? t.notice : "Pulsa Tareas para volver");
+          if (!id(task_view)) return;
+          label(id(task_filter), t.completed ? "Ver pendientes" : "Ver hechas");
+          label(id(task_status), t.notice.empty() ?
+                (t.completed ? "Completadas" : "Toca para completar") : t.notice);
+          label(id(page_number), "Página " + std::to_string(t.page + 1) + " / " + std::to_string(t.pages()));
+          lv_obj_t *buttons[] = {id(task_row_0), id(task_row_1), id(task_row_2), id(task_row_3), id(task_row_4), id(task_row_5)};
+          lv_obj_t *titles[] = {id(task_title_0), id(task_title_1), id(task_title_2), id(task_title_3), id(task_title_4), id(task_title_5)};
+          t.painted = true;
+          for (int i = 0; i < 6; ++i) {
+            enable(buttons[i], online && t.can_finish(i));
+            label(titles[i], t.rows[i].uid.empty() ? "" :
+                  (t.completed ? "[x]    " : "[   ]    ") + t.rows[i].title);
+          }

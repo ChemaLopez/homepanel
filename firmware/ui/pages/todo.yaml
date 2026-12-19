@@ -1,0 +1,90 @@
+id: page_todo
+bg_color: ${canvas_color}
+widgets:
+  - button:
+      styles: control
+      x: 20
+      y: 70
+      width: 282
+      height: 58
+      on_click:
+        - if:
+            condition:
+              lambda: return id(ha_online) && !hp::tasks.busy;
+            then:
+              - lambda: hp::tasks.select(!hp::tasks.completed);
+              - script.execute: read_tasks
+      widgets:
+        - label: {id: task_filter, align: CENTER, text: "Ver hechas"}
+  - label:
+      x: 330
+      y: 82
+      id: task_status
+      text_color: ${accent_color}
+      text: "Pendientes"
+  - button:
+      id: new_task
+      styles: control
+      x: 751
+      y: 70
+      width: 252
+      height: 58
+      on_click:
+        - lambda: id(task_view) = false;
+        - lvgl.page.show: page_editor
+      widgets:
+        - label: {align: CENTER, text: "+ Añadir"}
+  - !include
+    file: ../widgets/todo_item.yaml
+    vars: {idx: 0, top: 135}
+  - !include
+    file: ../widgets/todo_item.yaml
+    vars: {idx: 1, top: 189}
+  - !include
+    file: ../widgets/todo_item.yaml
+    vars: {idx: 2, top: 242}
+  - !include
+    file: ../widgets/todo_item.yaml
+    vars: {idx: 3, top: 296}
+  - !include
+    file: ../widgets/todo_item.yaml
+    vars: {idx: 4, top: 350}
+  - !include
+    file: ../widgets/todo_item.yaml
+    vars: {idx: 5, top: 404}
+  - button:
+      id: prev_tasks
+      x: 20
+      y: 460
+      width: 229
+      height: 52
+      styles: control
+      on_click:
+        - if:
+            condition:
+              lambda: return id(ha_online) && hp::tasks.move(-1);
+            then:
+              - script.execute: read_tasks
+      widgets:
+        - label: {align: CENTER, text: "< Anterior"}
+  - button:
+      id: next_tasks
+      x: 774
+      y: 460
+      width: 229
+      height: 52
+      styles: control
+      on_click:
+        - if:
+            condition:
+              lambda: return id(ha_online) && hp::tasks.move(1);
+            then:
+              - script.execute: read_tasks
+      widgets:
+        - label: {align: CENTER, text: "Siguiente >"}
+  - label:
+      id: page_number
+      x: 410
+      y: 470
+      text: "1 / 1"
+      text_color: ${ink_color}

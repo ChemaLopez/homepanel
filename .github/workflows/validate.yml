@@ -1,0 +1,36 @@
+name: Validar HomePanel
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: python -m pip install -r requirements.txt Jinja2 PyYAML
+      - run: python tests/check.py
+      - name: Compilar la demo sin credenciales
+        run: |
+          esphome compile firmware/demo.yaml
+          cp firmware/.esphome/build/homepanel-demo/build/firmware.factory.bin homepanel-demo.factory.bin
+      - name: Guardar el firmware USB de demostración
+        uses: actions/upload-artifact@v4
+        with:
+          name: homepanel-demo-usb
+          path: homepanel-demo.factory.bin
+          if-no-files-found: error
+      - name: Preparar datos ficticios
+        run: |
+          cp firmware/settings.example.yaml firmware/settings.yaml
+          cp tests/fixtures/secrets.yaml.example firmware/secrets.yaml
+          cp firmware/secrets.yaml examples/secrets.yaml
+      - name: Validar y compilar todos los programas
+        run: |
+          for config in firmware/homepanel.yaml examples/*.yaml; do
+            esphome config "$config" >/dev/null
+            esphome compile "$config"
+          done

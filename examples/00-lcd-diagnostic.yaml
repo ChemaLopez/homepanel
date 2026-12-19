@@ -1,0 +1,39 @@
+# Carta de prueba sin LVGL, sin GT911 y sin reposo.
+# El panel RGB y el brillo usan el mismo perfil 7B que la demo.
+esphome:
+  name: hp-lcd-diagnostic
+  on_boot:
+    priority: -100
+    then:
+      # Un solo dibujo. El periférico RGB continúa enviando la misma imagen.
+      - component.update: lcd_panel
+      - lambda: |-
+          ESP_LOGI("diagnostico", "Arranque completo. CH32V003=%s LCD=%s",
+                   id(expander).is_failed() ? "ERROR" : "OK",
+                   id(lcd_panel).is_failed() ? "ERROR" : "OK");
+
+packages:
+  panel: !include ../firmware/hardware/waveshare-7b/lcd.yaml
+
+logger:
+  hardware_uart: UART0
+  level: DEBUG
+
+display:
+  - id: !extend lcd_panel
+    update_interval: never
+    lambda: |-
+      // Mismo patrón que 02. Ninguna franja contiene líneas negras.
+      it.filled_rectangle(0,   0, 256, 600, Color(255, 0, 0));
+      it.filled_rectangle(256, 0, 256, 600, Color(0, 255, 0));
+      it.filled_rectangle(512, 0, 256, 600, Color(0, 0, 255));
+      it.filled_rectangle(768, 0, 256, 600, Color(255, 255, 255));
+
+
+interval:
+  - interval: 5s
+    then:
+      - lambda: |-
+          ESP_LOGI("diagnostico", "Activo %u s. LCD=%s. RAM libre=%u KiB",
+                   (unsigned)(millis()/1000), id(lcd_panel).is_failed() ? "ERROR" : "OK",
+                   (unsigned)(esp_get_free_heap_size()/1024));

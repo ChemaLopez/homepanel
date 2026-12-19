@@ -1,0 +1,25 @@
+# Un visor de logs también es un cliente API. Solo contamos Home Assistant.
+globals:
+  - id: ha_online
+    type: bool
+    initial_value: 'false'
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+  reboot_timeout: 0s
+  on_client_synced:
+    - if:
+        condition:
+          lambda: 'return client_info.find("Home Assistant") == 0;'
+        then:
+          - lambda: id(ha_online) = true;
+          - script.execute: read_tasks
+  on_client_disconnected:
+    - if:
+        condition:
+          lambda: 'return client_info.find("Home Assistant") == 0;'
+        then:
+          - lambda: |-
+              id(ha_online) = false;
+              hp::tasks.disconnected();

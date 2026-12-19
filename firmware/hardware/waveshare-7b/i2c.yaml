@@ -1,0 +1,9 @@
+i2c:
+  sda: GPIO8
+  scl: GPIO9
+  frequency: 100kHz
+  scan: true
+
+waveshare_io_ch32v003:
+  - id: expander
+    address: 0x24

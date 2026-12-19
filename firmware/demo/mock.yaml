@@ -1,0 +1,114 @@
+# Ofrece los mismos IDs que las integraciones reales. No hay transporte de red.
+esphome:
+  includes:
+    - demo/mock_store.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          ESP_LOGI("demo", "I2C 100 kHz | CH32V003=%s LCD=%s luz=%s",
+                   id(expander).is_failed() ? "ERROR" : "OK",
+                   id(lcd_panel).is_failed() ? "ERROR" : "OK",
+                   id(backlight).state ? "ON" : "OFF");
+          // Leer los límites nativos del táctil, sin modificar su configuración.
+          uint8_t bounds[4]{};
+          if (id(touch_panel).read_register16(0x8048, bounds, 4) == i2c::ERROR_OK) {
+            ESP_LOGI("demo", "GT911: limites nativos X=%d Y=%d",
+                     bounds[0] + 256 * bounds[1], bounds[2] + 256 * bounds[3]);
+          }
+          id(living).publish_state("on");
+          id(kitchen).publish_state("off");
+          id(office).publish_state("on");
+          id(room_temp).publish_state(22.5f);
+          id(room_humidity).publish_state(48);
+          lv_label_set_text(id(link_label), "DEMO 7B   ·   Local");
+      - script.execute: read_tasks
+
+globals:
+  - id: ha_online
+    type: bool
+    initial_value: 'true'
+
+text_sensor:
+  - platform: template
+    id: living
+    internal: true
+    update_interval: never
+  - platform: template
+    id: kitchen
+    internal: true
+    update_interval: never
+  - platform: template
+    id: office
+    internal: true
+    update_interval: never
+
+sensor:
+  - platform: template
+    id: room_temp
+    internal: true
+    update_interval: never
+  - platform: template
+    id: room_humidity
+    internal: true
+    update_interval: never
+  - platform: template
+    id: todo_count
+    internal: true
+    update_interval: never
+
+interval:
+  - interval: 1s
+    then:
+      - lambda: |-
+          unsigned seconds = millis() / 1000;
+          unsigned minutes = (18 * 60 + 35 + seconds / 60) % 1440;
+          // Evitar repintar la cabecera cada segundo con el mismo texto.
+          static unsigned shown = 1440;
+          if (minutes != shown) {
+            shown = minutes;
+            lv_label_set_text_fmt(id(clock_label), "Hora simulada   %02u:%02u",
+                                  minutes / 60, minutes % 60);
+          }
+          if (id(current_tab) == 3)
+            lv_label_set_text_fmt(id(diagnostics),
+              "ESP32-S3   /   Waveshare 7B\nDEMO local sin WiFi\nMemoria libre: %u KiB\nTiempo activo: %u s",
+              (unsigned)(esp_get_free_heap_size() / 1024), seconds);
+  - interval: 5s
+    then:
+      - lambda: |-
+          const float phase = millis() / 30000.0f;
+          id(room_temp).publish_state(22.5f + 1.5f * sinf(phase));
+          id(room_humidity).publish_state(48 + 5 * sinf(phase * 2));
+
+script:
+  - id: toggle_living
+    then:
+      - lambda: 'id(living).publish_state(id(living).state == "on" ? "off" : "on");'
+  - id: toggle_kitchen
+    then:
+      - lambda: 'id(kitchen).publish_state(id(kitchen).state == "on" ? "off" : "on");'
+  - id: toggle_office
+    then:
+      - lambda: 'id(office).publish_state(id(office).state == "on" ? "off" : "on");'
+  - id: read_tasks
+    then:
+      - lambda: |-
+          hp::demo.read(hp::tasks);
+          id(todo_count).publish_state(hp::demo.pending());
+  - id: finish_task
+    parameters:
+      row: int
+    then:
+      - lambda: |-
+          if (hp::demo.finish(hp::tasks, row)) id(read_tasks).execute();
+  - id: add_task
+    then:
+      - lambda: |-
+          if (!hp::demo.add(lv_textarea_get_text(id(task_input)))) {
+            hp::tasks.fail("Título vacío o demo llena");
+            return;
+          }
+          lv_textarea_set_text(id(task_input), "");
+          hp::tasks.select(false);
+          id(open_tasks).execute();

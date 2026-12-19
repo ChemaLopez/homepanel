@@ -1,0 +1,32 @@
+# Este ejemplo se registra en Home Assistant con nombre propio.
+esphome:
+  name: hp-luz
+substitutions: !include ../firmware/settings.yaml
+packages:
+  board: !include ../firmware/hardware/waveshare-7b/board.yaml
+  logger: !include ../firmware/core/logger.yaml
+  network: !include ../firmware/core/wifi.yaml
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+text_sensor:
+  - platform: homeassistant
+    id: demo_light
+    entity_id: ${light_living_room}
+    on_value:
+      - lambda: lv_label_set_text(id(demo_label), x.c_str());
+
+lvgl:
+  widgets:
+    - button:
+        align: CENTER
+        width: 300
+        height: 120
+        widgets:
+          - label: {id: demo_label, align: CENTER, text: "Esperando HA"}
+        on_click:
+          - homeassistant.action:
+              action: light.toggle
+              data:
+                entity_id: ${light_living_room}

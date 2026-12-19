@@ -1,0 +1,87 @@
+id: page_test
+bg_color: ${canvas_color}
+scrollable: false
+widgets:
+  - obj:
+      id: dot_0
+      x: 8
+      y: 8
+      width: 80
+      height: 80
+      radius: 40
+      border_width: 2
+      border_color: ${accent_color}
+      scrollable: false
+  - obj:
+      id: dot_1
+      x: 936
+      y: 8
+      width: 80
+      height: 80
+      radius: 40
+      border_width: 2
+      border_color: ${accent_color}
+      scrollable: false
+  - obj:
+      id: dot_2
+      x: 472
+      y: 260
+      width: 80
+      height: 80
+      radius: 40
+      border_width: 2
+      border_color: ${accent_color}
+      scrollable: false
+  - obj:
+      id: dot_3
+      x: 8
+      y: 512
+      width: 80
+      height: 80
+      radius: 40
+      border_width: 2
+      border_color: ${accent_color}
+      scrollable: false
+  - obj:
+      id: dot_4
+      x: 936
+      y: 512
+      width: 80
+      height: 80
+      radius: 40
+      border_width: 2
+      border_color: ${accent_color}
+      scrollable: false
+  - label:
+      id: touch_result
+      align: CENTER
+      y: -106
+      text_color: ${ink_color}
+      text: "Toca los cinco círculos"
+  - button:
+      align: CENTER
+      y: 120
+      width: 220
+      height: 58
+      styles: control
+      widgets:
+        - label: {text: "Volver", align: CENTER}
+      on_click:
+        - script.execute: end_display_test
+  - obj:
+      id: test_cover
+      width: 1024
+      height: 600
+      border_width: 0
+      radius: 0
+      bg_opa: COVER
+      clickable: true
+      scrollable: false
+      on_click:
+        - lambda: |-
+            const uint32_t colors[] = {0xFF0000, 0x00FF00, 0x0000FF, 0xFFFFFF, 0x000000};
+            int phase = ++id(test_phase);
+            if (phase < 5)
+              lv_obj_set_style_bg_color(id(test_cover), lv_color_hex(colors[phase]), 0);
+            else
+              lv_obj_set_hidden(id(test_cover), true);

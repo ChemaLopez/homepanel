@@ -1,0 +1,4 @@
+time:
+  - platform: homeassistant
+    id: house_time
+    timezone: ${timezone}

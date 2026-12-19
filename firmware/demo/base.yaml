@@ -1,0 +1,16 @@
+# Variante completamente local. No importa ni ajustes privados ni credenciales.
+substitutions:
+  device_name: homepanel-demo
+  friendly_name: HomePanel Demo
+  screen_timeout: 60s
+  living_name: Salón
+  kitchen_name: Cocina
+  office_name: Despacho
+
+packages:
+  shared: !include ../shared.yaml
+  mock: !include mock.yaml
+
+# Diagnóstico de la placa. Registrar el escaneo y el estado de cada controlador.
+logger:
+  level: DEBUG

@@ -1,0 +1,8 @@
+touchscreen:
+  - platform: gt911
+    id: touch_panel
+    display: lcd_panel
+    interrupt_pin: GPIO4
+    reset_pin:
+      waveshare_io_ch32v003: expander
+      number: 1

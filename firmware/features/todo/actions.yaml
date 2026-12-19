@@ -1,0 +1,86 @@
+# Las lecturas y escrituras comparten un bloqueo. Nunca reintentamos una
+# escritura automáticamente, porque el servidor podría haberla aplicado.
+script:
+  - id: read_tasks
+    mode: parallel
+    then:
+      - if:
+          condition:
+            lambda: return id(ha_online) && hp::tasks.begin(millis());
+          then:
+            - homeassistant.action:
+                action: todo.get_items
+                data:
+                  entity_id: ${todo_entity}
+                  status: !lambda 'return std::string(hp::tasks.completed ? "completed" : "needs_action");'
+                capture_response: true
+                response_template: !lambda 'return hp::tasks.query("${todo_entity}");'
+                on_success:
+                  - lambda: |-
+                      auto &t = hp::tasks;
+                      if (!t.busy || !id(ha_online)) return;
+                      auto obj = response["response"].as<JsonObjectConst>();
+                      int count = obj["total"] | -1;
+                      int expected = std::clamp(count - t.page * 6, 0, 6);
+                      if (count < 0 || obj["ids"].size() != expected ||
+                          obj["titles"].size() != expected) {
+                        t.fail("Respuesta inválida");
+                        return;
+                      }
+                      std::array<hp::Task, 6> items{};
+                      for (int i = 0; i < expected; ++i) {
+                        items[i].uid = obj["ids"][i] | "";
+                        items[i].title = obj["titles"][i] | "";
+                        if (items[i].uid.empty()) {
+                          t.fail("Falta UID");
+                          return;
+                        }
+                      }
+                      if (!t.accept(count, std::move(items))) id(read_tasks).execute();
+                on_error:
+                  - lambda: hp::tasks.fail("Error de lectura");
+
+  - id: finish_task
+    parameters:
+      row: int
+    then:
+      - if:
+          condition:
+            lambda: return id(ha_online) && hp::tasks.can_finish(row) && hp::tasks.begin(millis());
+          then:
+            - homeassistant.action:
+                action: todo.update_item
+                data:
+                  entity_id: ${todo_entity}
+                  item: !lambda return hp::tasks.rows[row].uid;
+                  status: completed
+                on_success:
+                  - lambda: |-
+                      hp::tasks.busy = false;
+                      hp::tasks.clear_rows();
+                  - script.execute: read_tasks
+                on_error:
+                  - lambda: hp::tasks.fail("Error al completar");
+
+  - id: add_task
+    then:
+      - if:
+          condition:
+            lambda: |-
+              return id(ha_online) &&
+                     !hp::trimmed(lv_textarea_get_text(id(task_input))).empty() &&
+                     hp::tasks.begin(millis());
+          then:
+            - homeassistant.action:
+                action: todo.add_item
+                data:
+                  entity_id: ${todo_entity}
+                  item: !lambda return hp::trimmed(lv_textarea_get_text(id(task_input)));
+                on_success:
+                  - lambda: |-
+                      lv_textarea_set_text(id(task_input), "");
+                      hp::tasks.busy = false;
+                      hp::tasks.select(false);
+                  - script.execute: open_tasks
+                on_error:
+                  - lambda: hp::tasks.fail("Error al guardar");

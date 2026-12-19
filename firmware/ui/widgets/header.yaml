@@ -1,0 +1,11 @@
+obj:
+  id: panel_header
+  width: 1024
+  height: 62
+  styles: card
+  radius: 0
+  scrollable: false
+  widgets:
+    - label: {x: 23, y: 15, text: "HomePanel", text_color: "${accent_color}"}
+    - label: {id: clock_label, x: 224, y: 15, text: "--:--"}
+    - label: {id: link_label, x: 681, y: 15, text: "Conectando..."}

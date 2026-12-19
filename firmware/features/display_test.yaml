@@ -1,0 +1,51 @@
+# Los primeros cinco toques se hacen sobre campos de color.
+# Después se registra el primer contacto en cada una de las cinco dianas.
+globals:
+  - id: test_phase
+    type: int
+    initial_value: '-1'
+  - id: targets_hit
+    type: int
+    initial_value: '0'
+
+script:
+  - id: start_display_test
+    then:
+      - lvgl.widget.hide: panel_header
+      - lvgl.widget.hide: panel_navbar
+      - lvgl.page.show: page_test
+      - lambda: |-
+          id(test_phase) = 0;
+          id(targets_hit) = 0;
+          lv_obj_set_style_bg_color(id(test_cover), lv_color_hex(0xFF0000), 0);
+          lv_obj_set_hidden(id(test_cover), false);
+          lv_label_set_text(id(touch_result), "Toca los cinco círculos");
+          lv_obj_t *dots[] = {id(dot_0), id(dot_1), id(dot_2), id(dot_3), id(dot_4)};
+          for (auto *dot : dots)
+            lv_obj_set_style_bg_color(dot, lv_color_hex(0x254362), 0);
+  - id: end_display_test
+    then:
+      - lambda: id(test_phase) = -1;
+      - lvgl.page.show: page_settings
+      - lvgl.widget.show: panel_header
+      - lvgl.widget.show: panel_navbar
+
+touchscreen:
+  - id: !extend touch_panel
+    on_touch:
+      - lambda: |-
+          if (id(test_phase) != 5 || !id(backlight).state) return;
+          const int x[] = {48, 976, 512, 48, 976};
+          const int y[] = {48, 48, 300, 552, 552};
+          lv_obj_t *dots[] = {id(dot_0), id(dot_1), id(dot_2), id(dot_3), id(dot_4)};
+          int hits = 0;
+          for (int i = 0; i < 5; ++i) {
+            int dx = int(touch.x) - x[i], dy = int(touch.y) - y[i];
+            if (dx * dx + dy * dy <= 40 * 40) {
+              id(targets_hit) |= 1 << i;
+              lv_obj_set_style_bg_color(dots[i], lv_color_hex(0x16B892), 0);
+            }
+            if (id(targets_hit) & (1 << i)) ++hits;
+          }
+          lv_label_set_text_fmt(id(touch_result), "X %d     Y %d      ·      %d / 5", touch.x, touch.y, hits);
+          ESP_LOGI("tacto", "x=%d y=%d aciertos=%d", touch.x, touch.y, hits);

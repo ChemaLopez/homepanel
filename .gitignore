@@ -1,0 +1,12 @@
+**/secrets.yaml
+/firmware/settings.yaml
+**/.esphome/
+.venv/
+.env
+.pio/
+__pycache__/
+*.bin
+*.elf
+*.log
+.vscode/
+.DS_Store

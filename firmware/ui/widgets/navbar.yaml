@@ -1,0 +1,53 @@
+obj:
+  id: panel_navbar
+  y: 518
+  width: 1024
+  height: 82
+  styles: card
+  radius: 0
+  scrollable: false
+  widgets:
+    - button:
+        id: nav_0
+        x: 13
+        y: 8
+        width: 238
+        height: 68
+        styles: control
+        on_click:
+          - script.execute: {id: go_page, tab: 0}
+        widgets:
+          - label: {align: CENTER, text: "Inicio"}
+    - button:
+        id: nav_1
+        x: 266
+        y: 8
+        width: 238
+        height: 68
+        styles: control
+        on_click:
+          - script.execute: {id: go_page, tab: 1}
+        widgets:
+          - label: {align: CENTER, text: "Dispositivos"}
+    - button:
+        id: nav_2
+        x: 520
+        y: 8
+        width: 238
+        height: 68
+        styles: control
+        on_click:
+          - script.execute: open_tasks
+        widgets:
+          - label: {align: CENTER, text: "Tareas"}
+    - button:
+        id: nav_3
+        x: 773
+        y: 8
+        width: 238
+        height: 68
+        styles: control
+        on_click:
+          - script.execute: {id: go_page, tab: 3}
+        widgets:
+          - label: {align: CENTER, text: "Ajustes"}

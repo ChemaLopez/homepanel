@@ -1,0 +1,41 @@
+id: page_editor
+bg_color: ${canvas_color}
+widgets:
+  - textarea:
+      id: task_input
+      x: 20
+      y: 72
+      width: 710
+      one_line: true
+      max_length: 96
+      placeholder_text: "Escribe una tarea"
+  - button:
+      id: save_task
+      styles: control
+      x: 749
+      y: 72
+      width: 256
+      height: 68
+      on_click:
+        - script.execute: add_task
+      widgets:
+        - label: {align: CENTER, text: "Guardar"}
+  - label:
+      id: editor_status
+      x: 23
+      y: 148
+      text_color: ${muted_color}
+      text: "Pulsa Tareas para volver"
+  - keyboard:
+      id: input_keyboard
+      textarea: task_input
+      text_font: montserrat_24
+      x: 0
+      y: 188
+      align: TOP_LEFT
+      width: 1024
+      height: 322
+      on_ready:
+        - script.execute: add_task
+      on_cancel:
+        - script.execute: open_tasks

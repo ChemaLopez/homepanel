@@ -1,0 +1,32 @@
+# Temporizaciones de Waveshare 06_LCD. Usamos el perfil RGB genérico
+# para definir los pines del CH32V003 en lugar del expansor de otros modelos.
+display:
+  - platform: mipi_rgb
+    id: lcd_panel
+    model: RPI
+    dimensions: {width: 1024, height: 600}
+    # Menor demanda de datos que a 30 MHz. Se conservan los porches de la 7B.
+    pclk_frequency: 26MHz
+    pclk_inverted: true
+    de_pin: GPIO5
+    pclk_pin: GPIO7
+    hsync_pin: {number: 46, ignore_strapping_warning: true}
+    vsync_pin: {number: 3, ignore_strapping_warning: true}
+    hsync_back_porch: 152
+    hsync_front_porch: 48
+    hsync_pulse_width: 162
+    vsync_back_porch: 13
+    vsync_front_porch: 3
+    vsync_pulse_width: 45
+    data_pins:
+      red: [1, 2, 42, 41, 40]
+      green: [39, 0, 45, 48, 47, 21]
+      blue: [14, 38, 18, 17, 10]
+    auto_clear_enabled: false
+    update_interval: never
+    enable_pin:
+      waveshare_io_ch32v003: expander
+      number: 6
+    reset_pin:
+      waveshare_io_ch32v003: expander
+      number: 3

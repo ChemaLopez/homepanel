@@ -1,0 +1,20 @@
+button:
+  id: task_row_${idx}
+  styles: card
+  x: 20
+  y: ${top}
+  width: 983
+  height: 51
+  on_click:
+    - script.execute:
+        id: finish_task
+        row: ${idx}
+  widgets:
+    - label:
+        id: task_title_${idx}
+        align: LEFT_MID
+        x: 15
+        width: 947
+        height: 35
+        long_mode: DOT
+        text: ""
