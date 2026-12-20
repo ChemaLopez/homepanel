@@ -1,0 +1,123 @@
+.climate {
+  --accent: #61e5cb;
+}
+.climate.cool {
+  --accent: #61caff;
+}
+.climate.heat {
+  --accent: #ffac68;
+}
+.climate.off {
+  --accent: #91a5bd;
+}
+.hvac-status {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+  font-size: 2.2cqw;
+}
+.hvac-status::before {
+  content: '●';
+  margin-right: 0.9cqw;
+}
+.thermostat {
+  width: 34.5cqw;
+  height: 34cqw;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+.dial {
+  margin-top: 0.8cqw;
+  height: 29cqw;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  gap: 0.5cqw;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent 68%
+  );
+}
+.dial:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: conic-gradient(
+    from 225deg,
+    var(--accent) var(--arc),
+    #243a53 var(--arc) 270deg,
+    transparent 270deg
+  );
+  border-radius: 50%;
+  mask: radial-gradient(circle closest-side, transparent 88%, #000 89%);
+}
+.dial strong {
+  font-size: 7.6cqw;
+  letter-spacing: -0.3cqw;
+}
+.dial sup {
+  font-size: 3.1cqw;
+  vertical-align: top;
+  display: inline-block;
+  margin-top: 1cqw;
+  margin-left: 0.4cqw;
+  letter-spacing: 0;
+}
+.dial span {
+  font-size: 2.1cqw;
+  color: #b9c9dd;
+}
+.dial span:last-child {
+  color: var(--accent);
+}
+.temperature-buttons {
+  position: absolute;
+  bottom: 0.35cqw;
+  display: flex;
+  gap: 1.6cqw;
+}
+.temperature-buttons button {
+  width: 9cqw;
+  height: 6.7cqw;
+  font-size: 4cqw;
+  line-height: 1;
+  background: #243a53;
+}
+.climate button:disabled {
+  opacity: 0.42;
+}
+.climate h3 {
+  font-size: 2.25cqw;
+  margin: 0 0 1.4cqw;
+}
+.mode-list,
+.fan-list {
+  display: flex;
+  gap: 0.8cqw;
+  overflow: auto;
+}
+.climate .light-controls button {
+  flex: 1 0 auto;
+  font-size: 2.05cqw;
+  min-width: 7.7cqw;
+  background: #243a53;
+  padding: 1.8cqw 1cqw;
+  border: 0.17cqw solid transparent;
+  border-radius: 1.35cqw;
+}
+.mode-list img {
+  width: 3.8cqw;
+  display: block;
+  margin: 0 auto 1cqw;
+}
+.climate .light-controls button[aria-pressed='true'] {
+  background: color-mix(in srgb, var(--accent) 15%, #142338);
+  border-color: var(--accent);
+  color: var(--accent);
+}
