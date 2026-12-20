@@ -1,0 +1,95 @@
+image:
+  - platform: file
+    id: hp_power_on
+    file: assets/icons/power-on.svg
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    id: hp_power_off
+    file: assets/icons/power-off.svg
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    id: hp_cool
+    file: assets/icons/cool.svg
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    id: hp_heat
+    file: assets/icons/heat.svg
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    id: hp_dry
+    file: assets/icons/dry.svg
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    id: hp_fan_only
+    file: assets/icons/fan_only.svg
+    type: RGB
+    transparency: alpha_channel
+  - platform: file
+    id: hp_auto
+    file: assets/icons/auto.svg
+    type: RGB
+    transparency: alpha_channel
+
+font:
+  - file: assets/fonts/LiberationSans-Regular.ttf
+    id: hp_digits
+    size: 55
+    bpp: 4
+    glyphs: "0123456789.,- °CF"
+
+esphome:
+  includes: [ui/panel_base.h, ui/climate_detail.h, ui/light_detail.h]
+
+lvgl:
+  displays: [lcd_panel]
+  touchscreens: [touch_panel]
+  buffer_size: 25%
+  default_font: body_font
+  style_definitions: !include theme/styles.yaml
+  on_idle: !include ../features/screensaver.yaml
+  top_layer:
+    widgets:
+      - !include widgets/header.yaml
+      - !include
+        file: widgets/navbar.yaml
+        vars: {rooms_caption: Habitaciones}
+  pages:
+    - id: page_dashboard
+      bg_color: ${canvas_color}
+      widgets:
+        - obj:
+            id: home_root
+            y: 62
+            width: 1024
+            height: 456
+            styles: card
+            bg_color: ${canvas_color}
+            scrollable: false
+    - id: page_devices
+      bg_color: ${canvas_color}
+      widgets:
+        - obj:
+            y: 62
+            width: 1024
+            height: 456
+            styles: card
+            bg_color: ${canvas_color}
+            scrollable: false
+            id: rooms_root
+        - slider:
+            id: light_slider
+            hidden: true
+            width: 570
+            height: 30
+            x: 375
+            y: 218
+    - !include pages/todo.yaml
+    - !include pages/editor.yaml
+    - !include pages/settings.yaml
+    - !include pages/confirm.yaml
+    - !include pages/display_test.yaml
