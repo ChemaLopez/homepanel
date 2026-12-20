@@ -19,4 +19,6 @@ if not private.exists():
 settings = firmware / "settings.yaml"
 if not settings.exists():
     shutil.copyfile(firmware / "settings.example.yaml", settings)
-print("Revisa firmware/secrets.yaml y firmware/settings.yaml antes de instalar.")
+print("Se han preparado firmware/secrets.yaml y firmware/settings.yaml.")
+print("Configura la WiFi en secrets.yaml y revisa el nombre del panel en settings.yaml.")
+print("Para elegir dispositivos, sigue docs/configurador.md. El panel clásico usa settings.yaml.")

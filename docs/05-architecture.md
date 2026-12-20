@@ -1,24 +1,32 @@
 # 05 · Responsabilidades y flujo de datos
 
-Empieza por los paquetes del [punto de entrada](../firmware/homepanel.yaml). [shared.yaml](../firmware/shared.yaml) reúne los paquetes comunes al panel real y a la demo. Cada ruta parte del documento que hace la inclusión. El archivo C++ se incorpora mediante `esphome.includes` del paquete system.
+El configurador interviene cuando cambia la selección. Después de instalar el firmware, los estados y las acciones viajan entre Home Assistant y la Waveshare.
 
 ```mermaid
 flowchart LR
-  HA[Home Assistant] <--> API[core/api]
-  API <--> I[integrations]
-  I <--> F[features]
-  F <--> U[ui]
-  U <--> H[hardware]
+  Web[React] --> Node[Servidor local]
+  Node -->|REST y WebSocket| HA[Home Assistant]
+  Node -->|Guardar| YAML[firmware/panel.yaml]
+  YAML --> ESPHome
+  ESPHome -->|USB u OTA| P[Waveshare]
+  P <-->|API nativa| HA
 ```
 
-Los sensores importan valores. Los scripts encapsulan operaciones que se repiten y la interfaz utiliza esos valores al dibujar. El temporizador de renderizado local de 500 ms comprueba qué cambió. El intervalo remoto de 30 s solo consulta tareas si su vista está abierta.
+## En el ordenador
 
-`task_view` distingue el listado del editor aunque ambos pertenezcan a la pestaña 2. El [script de navegación](../firmware/features/navigation.yaml) también amplía el táctil para reactivar la luz al soltar.
+1. El [cliente de Home Assistant](../configurator/backend/home-assistant/client.ts) lee los estados y los registros de áreas, dispositivos y entidades. El [catálogo](../configurator/backend/home-assistant/catalog.ts) identifica las capacidades de cada entidad.
+2. La [vista previa](../configurator/web/panel/PanelPreview.tsx) y el [generador](../configurator/backend/firmware/generate.ts) comparten el [orden de las habitaciones](../configurator/domain/room.ts). La simulación se queda en el navegador.
+3. Al guardar, el servidor valida la selección y genera las suscripciones y acciones del firmware. El [almacén local](../configurator/backend/configuration/store.ts) conserva el diseño en JSON y escribe la entrada de ESPHome. Los estados temporales se descartan.
+4. El [instalador](../configurator/backend/firmware/deploy.ts) solo se ejecuta al elegir la opción OTA. El [flujo de progreso](configurador.md#api-local) distingue el guardado del borrador de la confirmación de la instalación.
+
+## En la pantalla
+
+[common.yaml](../firmware/common.yaml) reúne servicios, navegación y tareas para las tres variantes. El panel por habitaciones usa [ui/panel.yaml](../firmware/ui/panel.yaml) para definir las páginas. Cada 250 ms, [panel.h](../firmware/ui/panel.h) actualiza las cuatro tarjetas visibles o la pantalla de detalle. Las notificaciones de Home Assistant actualizan el estado local de cada entidad.
+
+El panel clásico y la demo añaden [shared.yaml](../firmware/shared.yaml) con las tarjetas fijas y [legacy.yaml](../firmware/ui/legacy.yaml). El renderizado común actualiza la navegación y la lista de tareas cada 500 ms. El sondeo remoto de tareas se realiza cada 30 segundos si la lista está abierta.
 
 ## Práctica y resultado esperado
 
-Localiza las dos instancias de la tarjeta de Salón. Anota sus IDs y su origen común `living`. Debes encontrar dos vistas y una única suscripción.
+Selecciona dos luces de la misma estancia, cambia su orden y guarda un borrador. Compara el orden de la vista previa con las suscripciones de `firmware/panel.yaml`. Una luz favorita utiliza las mismas suscripciones en Inicio y en Habitaciones.
 
-**Si algo falla.** Un ID de widget repetido impide generar código. Asigna IDs propios a cada instancia reutilizada.
-
-[Referencia oficial](https://esphome.io/automations/actions/) · [Volver al índice](README.md)
+[Guía del configurador](configurador.md) · [Volver al índice](README.md)

@@ -1,11 +1,4 @@
-# Interfaz y servicios comunes. Cada entrada elige su propia placa.
 packages:
-  system: !include core/system.yaml
-  logger: !include core/logger.yaml
-  memory: !include features/todo/state.yaml
-  navigation: !include features/navigation.yaml
-  palette: !include ui/theme/colors.yaml
-  fonts: !include ui/theme/fonts.yaml
+  common: !include common.yaml
   screen: !include ui/lvgl.yaml
-  render: !include ui/render.yaml
-  display_test: !include features/display_test.yaml
+  legacy: !include ui/legacy.yaml

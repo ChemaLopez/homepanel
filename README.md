@@ -1,18 +1,29 @@
 # HomePanel · Waveshare 7B
 
-Panel táctil en español para **Home Assistant** con ESPHome, ESP-IDF y LVGL. Desde Inicio puedes consultar los sensores y controlar dos luces y un enchufe. En Tareas puedes consultar pendientes y completadas, añadir con teclado táctil y marcar como hecha una tarea tocando su fila.
+Panel táctil de 1024 × 600 para **Home Assistant** con ESPHome, ESP-IDF y LVGL. Elige los dispositivos desde el ordenador y organízalos por habitaciones. Una vez instalado, el panel se comunica directamente con Home Assistant. Puedes cerrar el configurador y dejar Home Assistant en marcha.
 
-![Boceto del panel con medidas de ejemplo](docs/images/dashboard.svg)
+- **Inicio y Habitaciones** muestran favoritos, interruptores, sensores y varias entidades del mismo tipo. Cada página admite cuatro tarjetas.
+- **Luces** ofrece rueda de color, canales RGB, brillo, blancos y efectos según la bombilla.
+- **Climatización** muestra la temperatura ambiente y permite ajustar una consigna, el modo y el ventilador según el equipo.
+- **Tareas** utiliza una lista editable. Puedes añadir elementos con el teclado táctil y completarlos desde la pantalla.
 
-*Boceto de Inicio, con datos ficticios. Versión 0.1.0 en desarrollo. Demo 7B y diagnóstico LCD compilados con ESPHome 2026.12.0. La demo arrancó en la placa y registró las cinco dianas táctiles. Queda pendiente la compilación completa del panel conectado.*
+## Por dónde empezar
+
+Para instalar el **panel por habitaciones**, sigue los pasos 1 a 5. Si ya tienes HomePanel con OTA y conservas las claves, revisa el diseño en el [configurador](docs/configurador.md) y ve al [paso 6](#6-actualizar-por-wifi). Si solo quieres probar la pantalla, empieza por la [demo](docs/demo.md).
+
+| Uso | Entrada de ESPHome | Cómo se configura |
+| --- | --- | --- |
+| Panel por habitaciones | `firmware/panel.yaml` | [Configurador web](docs/configurador.md). Guarda un borrador para generar el archivo local |
+| Panel clásico de tarjetas fijas | [`firmware/homepanel.yaml`](firmware/homepanel.yaml) | [Ajustes manuales](home-assistant/examples/entities.md) en `firmware/settings.yaml` |
+| Demo autónoma | [`firmware/demo.yaml`](firmware/demo.yaml) | [Datos ficticios y USB](docs/demo.md), sin WiFi ni OTA |
 
 ## Probar sin Home Assistant
 
-- **Desde el ordenador** abre [la maqueta interactiva](preview/index.html) directamente en el navegador.
+- **Desde el ordenador** abre [la maqueta del panel clásico](preview/index.html) directamente en el navegador. Para probar los controles del panel por habitaciones con datos ficticios usa las [simulaciones del configurador](docs/configurador.md#en-la-pantalla).
 - **En la Waveshare** ejecuta `bash scripts/demo.sh build` para compilar la demo autónoma. Sigue [la guía de instalación de la demo](docs/demo.md) para grabarla por USB.
 - En **Ajustes → Probar pantalla** hay cinco colores a pantalla completa y cinco dianas para comprobar el táctil. El firmware simulado no incluye WiFi ni OTA y reinicia sus datos al apagar.
 
-Las instrucciones siguientes corresponden al panel conectado.
+Las instrucciones siguientes instalan el panel por habitaciones. Para el clásico, usa `firmware/homepanel.yaml` en los pasos de ESPHome y sigue la variante manual del paso 2.
 
 [Curso paso a paso](docs/README.md) · [Configurar Home Assistant](home-assistant/README.md) · [Diagnóstico](docs/12-troubleshooting.md) · [Pruebas físicas](tests/manual-test-plan.md)
 
@@ -21,7 +32,7 @@ Las instrucciones siguientes corresponden al panel conectado.
 - Placa objetivo [Waveshare ESP32-S3-Touch-LCD-7B](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7B), táctil de 1024 × 600, 16 MB de flash y 8 MB de PSRAM. Verifica la letra B en la serigrafía. Consulta [el perfil de pines](docs/02-hardware.md).
 - Necesitas un cable USB-C de datos, WiFi de 2,4 GHz, Python 3.12 o posterior (CI usa 3.12), conexión a Internet para las herramientas y Home Assistant con ESPHome y una lista editable. Se recomienda probar primero con la integración local de tareas.
 - La primera instalación sustituye el programa de fábrica. Si quieres conservarlo, guarda una copia antes. Las pruebas 00–05 también reemplazan el firmware.
-- Si ya tienes esta carpeta, abre una terminal aquí. En una copia publicada, descarga el ZIP y descomprímelo o ejecuta `git clone URL_DEL_REPOSITORIO homepanel` y `cd homepanel`.
+- Instala Node.js 22.18 o posterior para el configurador. La integración continua usa Node.js 24. Abre una terminal en la raíz del proyecto.
 
 ## 1. Preparar el entorno
 
@@ -42,20 +53,36 @@ py -3.12 -m venv .venv
 
 En Windows sustituye `esphome` por `.\.venv\Scripts\esphome.exe` en los comandos siguientes. Para preparar el entorno manualmente consulta [Entorno](docs/03-development-environment.md).
 
-## 2. Personalizar los dos archivos locales
+## 2. Configurar red y entidades
 
-El asistente conserva los archivos existentes y genera claves únicas cuando crea el archivo de secretos.
+El asistente de instalación crea los archivos que faltan. En `firmware/secrets.yaml` completa `wifi_ssid` y `wifi_password`. Conserva las claves de API y OTA. En `firmware/settings.yaml` revisa el nombre del panel, la zona horaria y el tiempo de reposo. Guarda una copia privada de ambos archivos.
 
-1. Abre `firmware/secrets.yaml`. Cambia `wifi_ssid` y `wifi_password` y conserva las claves de API y OTA. No uses las credenciales de pruebas.
-2. En Home Assistant abre **Ajustes → Dispositivos y servicios → Añadir integración → Lista de tareas local**. Crea una lista si aún no tienes una.
-3. En **Herramientas para desarrolladores → Estados** copia los identificadores reales a `firmware/settings.yaml`. Ajusta las habitaciones, la zona horaria y el tiempo de reposo. El sensor de temperatura debe publicar °C y el de humedad %. [Ver el mapa de entidades](home-assistant/examples/entities.md).
-4. Comprueba que Git ignora ambos archivos con `git check-ignore firmware/settings.yaml firmware/secrets.yaml`. Guarda una copia privada para futuras actualizaciones.
+### Panel por habitaciones
+
+Desde la raíz del proyecto ejecuta lo siguiente. En los arranques posteriores basta con `npm run dev` desde `configurator/`.
+
+```bash
+cd configurator
+npm ci
+npm run dev
+```
+
+1. Abre [el configurador local](http://127.0.0.1:4173). Introduce la URL y un token de larga duración de tu perfil de Home Assistant. Si prefieres guardarlos en el ordenador, copia [la plantilla](configurator/.env.example) en `configurator/.env`, completa los valores y reinicia el servidor.
+2. Pulsa **Descubrir**. Revisa las entidades importadas de los ajustes clásicos y desmarca los ejemplos ausentes. Selecciona dispositivos, ordénalos y elige una lista de tareas editable.
+3. Prueba los controles en la vista previa. También hay simulaciones de [luces](http://127.0.0.1:4173/#luces) y [climatización](http://127.0.0.1:4173/#clima).
+4. Pulsa **Guardar borrador**. Se genera `firmware/panel.yaml`. Para la primera instalación continúa desde la raíz en otra terminal con el entorno activado. Si la placa ya tiene ESPHome y OTA con las mismas claves, puedes pasar al paso 6.
+
+La [guía del configurador](docs/configurador.md) explica los filtros, el historial y la actualización. Si cambias los ajustes generales en `firmware/settings.yaml`, vuelve a guardar el borrador antes de compilar.
+
+### Panel clásico
+
+Copia los identificadores de **Herramientas para desarrolladores → Estados** a `firmware/settings.yaml` siguiendo el [mapa de entidades](home-assistant/examples/entities.md). Esta variante utiliza dos luces, un enchufe, temperatura, humedad y una lista de tareas. Consulta el [boceto de las tarjetas fijas](docs/images/dashboard.svg).
 
 ## 3. Validar y compilar
 
 ```bash
-esphome config firmware/homepanel.yaml
-esphome compile firmware/homepanel.yaml
+esphome config firmware/panel.yaml
+esphome compile firmware/panel.yaml
 ```
 
 Ambos comandos deben terminar sin errores. La primera compilación descarga ESP-IDF y el compilador. Si la red falla, repite el paso cuando haya conexión. Para aprender desde cero puedes [probar primero los ejemplos](docs/README.md).
@@ -67,10 +94,10 @@ Ambos comandos deben terminar sin errores. La primera compilación descarga ESP-
 3. Sustituye el puerto del ejemplo por el que haya aparecido. Cierra otros monitores serie.
 
 ```bash
-esphome run firmware/homepanel.yaml --device /dev/ttyUSB0
+esphome run firmware/panel.yaml --device /dev/ttyUSB0
 ```
 
-En Windows, por ejemplo, usa `.\.venv\Scripts\esphome.exe run firmware/homepanel.yaml --device COM5`.
+En Windows, por ejemplo, usa `.\.venv\Scripts\esphome.exe run firmware/panel.yaml --device COM5`.
 
 4. Si queda en *Connecting*, mantén BOOT, pulsa y suelta RESET y suelta BOOT al iniciar la descarga. Si utilizas USB nativo y no aparece el puerto, sigue la secuencia de reconexión de la [guía de recuperación](docs/12-troubleshooting.md).
 5. Al terminar, pulsa RESET si sigue en modo de descarga. Busca la IP en los registros o en Ajustes del panel. Sal del monitor con Ctrl+C. El programa seguirá funcionando.
@@ -83,25 +110,35 @@ Comprueba que se muestra la hora, enciende una luz desde el móvil y observa el 
 
 ## 6. Actualizar por WiFi
 
+Para el panel por habitaciones pulsa **Guardar y actualizar por OTA** en el configurador. La ventana de progreso registra la validación, la compilación, la transferencia y la espera hasta que el puerto 6053 vuelva a responder. Después comprueba **HA OK** y el estado de las tarjetas. Puedes cerrar el configurador al terminar.
+
+Para mantener el **panel clásico**, sigue los [comandos de actualización del clásico](docs/13-maintenance.md#panel-clásico). La opción OTA del configurador instala el panel por habitaciones.
+
+Si ya has guardado el borrador del panel por habitaciones, también puedes instalarlo desde la terminal.
+
 ```bash
-esphome run firmware/homepanel.yaml --device homepanel.local
+esphome run firmware/panel.yaml --device homepanel.local
 ```
 
-Si cambiaste `device_name` usa el nuevo nombre con `.local` o la IP actual. Mantén la alimentación durante la actualización. Para observar los registros usa `esphome logs firmware/homepanel.yaml --device homepanel.local`.
+Si cambiaste `device_name` usa el nuevo nombre con `.local` o la IP actual. Mantén la alimentación durante la actualización. Para observar los registros usa `esphome logs firmware/panel.yaml --device homepanel.local`.
 
 ## Alternativa con ESPHome Device Builder
 
-Utiliza una versión compatible con la fijada en [requirements.txt](requirements.txt). Copia **el contenido** de `firmware/` a la carpeta de configuraciones de Device Builder, normalmente `/config/esphome/`, conservando las subcarpetas. En una instalación compartida revisa antes las colisiones de nombres. Integra las cuatro claves en el `secrets.yaml` existente sin sobrescribir otras entradas. Mantén `settings.yaml` junto a `homepanel.yaml`. Abre el panel de Device Builder, valida y elige **Install**. Conecta el USB al equipo correspondiente a la opción de instalación elegida. Después podrás usar instalación inalámbrica.
+Utiliza una versión compatible con la fijada en [requirements.txt](requirements.txt). Copia **el contenido** de `firmware/` a la carpeta de configuraciones de Device Builder, normalmente `/config/esphome/`, conservando las subcarpetas. En una instalación compartida revisa antes las colisiones de nombres. Integra las cuatro claves en el `secrets.yaml` existente sin sobrescribir otras entradas. Incluye el archivo generado `panel.yaml` para el panel por habitaciones o conserva `settings.yaml` junto a `homepanel.yaml` para el clásico. Abre el panel de Device Builder, valida y elige **Install**. Conecta el USB al equipo correspondiente a la opción de instalación elegida. Después podrás usar instalación inalámbrica.
 
 ## Mapa del repositorio
 
 | Ruta | Uso |
 | --- | --- |
-| [firmware/homepanel.yaml](firmware/homepanel.yaml) | Punto de entrada y lista de paquetes |
+| [configurator](configurator) | React, servidor Node, modelos de dominio y pruebas |
+| [Generador](configurator/backend/firmware/generate.ts) | Genera el archivo local `firmware/panel.yaml` a partir de la selección |
+| [Interfaz por habitaciones](firmware/ui/panel.yaml) | Páginas LVGL que utiliza el firmware generado |
+| [firmware/homepanel.yaml](firmware/homepanel.yaml) | Entrada del panel clásico |
+| [firmware/demo.yaml](firmware/demo.yaml) | Entrada de la demo autónoma |
 | [core](firmware/core) y [hardware](firmware/hardware) | Red, API, OTA, diagnóstico y controladores |
 | [integrations](firmware/integrations) y [features](firmware/features) | Estados de Home Assistant, navegación, reposo y tareas |
 | [ui](firmware/ui) y [assets](firmware/assets) | Vistas, widgets, estilos y tipografía |
 | [examples](examples) y [docs](docs/README.md) | Una prueba de LCD, cinco prácticas y trece capítulos |
 | [scripts](scripts) y [tests](tests) | Instalación, validación y pruebas |
 
-Consulta [Contribuciones](CONTRIBUTING.md), [Cambios](CHANGELOG.md) y [Hoja de ruta](ROADMAP.md). La licencia del código propio queda pendiente de elección por el autor antes de publicar. La fuente Liberation Sans conserva su [licencia SIL OFL](firmware/assets/fonts/OFL.txt).
+Consulta [Contribuciones](CONTRIBUTING.md), [Guía para agentes](AGENTS.md), [Cambios](CHANGELOG.md) y [Hoja de ruta](ROADMAP.md). La licencia del código propio queda pendiente de elección por el autor antes de publicar. La fuente Liberation Sans conserva su [licencia SIL OFL](firmware/assets/fonts/OFL.txt).

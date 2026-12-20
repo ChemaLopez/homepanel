@@ -4,7 +4,7 @@ El GT911 avisa mediante GPIO4. El ESP32 consulta por I²C las coordenadas del to
 
 El [ejemplo 03](../examples/03-touch-test.yaml) amplía `touch_panel` con `on_touch`. La línea `lv_label_set_text_fmt` escribe las coordenadas en una etiqueta y `ESP_LOGI` las emite por el puerto serie. La pantalla en horizontal tiene origen en la esquina superior izquierda.
 
-En el firmware principal el disparador de inactividad pausa LVGL. El evento `on_release` provoca la reanudación, redibuja y enciende la luz.
+En las tres variantes, el [temporizador de reposo](../firmware/features/screensaver.yaml) pausa LVGL y apaga la retroiluminación. Al soltar el dedo, el evento `on_release` de [navegación](../firmware/features/navigation.yaml) reanuda LVGL, redibuja la pantalla y enciende la luz.
 
 ## Práctica y resultado esperado
 

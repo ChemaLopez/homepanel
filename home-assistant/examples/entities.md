@@ -1,4 +1,6 @@
-# Mapa de entidades
+# Mapa de entidades del panel clásico
+
+El panel por habitaciones toma estos valores como punto de partida cuando falta el borrador. Una vez guardado el diseño, cambia su selección en el [configurador](../../docs/configurador.md#pasar-del-panel-clásico-al-panel-por-habitaciones).
 
 Edita los valores de [la plantilla](../../firmware/settings.example.yaml) en tu copia local `firmware/settings.yaml`. El identificador se copia de Estados, aunque el nombre visible de la entidad esté traducido.
 

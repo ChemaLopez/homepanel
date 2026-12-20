@@ -1,6 +1,6 @@
 # Probar HomePanel sin Home Assistant
 
-La demostración permite probar las mismas páginas LVGL, el controlador RGB, el GT911 y el reposo del firmware principal. Las luces, los sensores, el reloj y las tareas se simulan dentro del ESP32. No requiere red, secretos ni una instalación de Home Assistant.
+La demo utiliza las tarjetas fijas del panel clásico. Permite probar LVGL, el controlador RGB, el GT911 y el reposo. Las luces, los sensores, el reloj y las tareas se simulan dentro del ESP32. Funciona sin red, secretos ni Home Assistant. Para explorar luces y climatización por habitaciones abre las [simulaciones del configurador](configurador.md#en-la-pantalla).
 
 ## Prueba inmediata desde el ordenador
 
@@ -37,11 +37,11 @@ En Windows, desde el entorno virtual correspondiente, usa `esphome run firmware/
 
 Anota la revisión de placa, el resultado y las coordenadas que difieran del objetivo. Acertar cinco dianas no garantiza precisión en todos los puntos ni sustituye una calibración.
 
-## Cómo se separan los dos modos
+## Qué comparte la demo con los paneles conectados
 
-- [shared.yaml](../firmware/shared.yaml) reúne la interfaz y la navegación. Cada entrada elige un perfil de hardware. [display_test.yaml](../firmware/features/display_test.yaml) está disponible en ambos modos.
+- [common.yaml](../firmware/common.yaml) reúne navegación, estado de tareas y [prueba de pantalla](../firmware/features/display_test.yaml) para las tres variantes. [shared.yaml](../firmware/shared.yaml) añade la interfaz de tarjetas fijas que comparten el clásico y la demo.
 - [demo.yaml](../firmware/demo.yaml) incluye [mock.yaml](../firmware/demo/mock.yaml) y su [almacén en memoria](../firmware/demo/mock_store.h). Ofrece a la interfaz los mismos identificadores de sensores y scripts que la integración real. La marca interna `ha_online` habilita los botones simulados.
-- [homepanel.yaml](../firmware/homepanel.yaml) añade la red, API, OTA y entidades reales. Para pasar a este modo edita los ajustes y secretos y grábalo **por USB**. El firmware de demostración no tiene OTA. Los datos de muestra nunca se envían a Home Assistant.
+- [homepanel.yaml](../firmware/homepanel.yaml) añade la red, API, OTA y entidades reales del clásico. Para pasar al panel por habitaciones genera `firmware/panel.yaml` con el [configurador](configurador.md). En ambos casos instala **por USB** siguiendo el [README](../README.md#4-grabar-por-usb). La demo carece de OTA.
 
 ## Confirmar la variante 7B
 

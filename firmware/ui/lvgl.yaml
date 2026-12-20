@@ -8,7 +8,9 @@ lvgl:
   top_layer:
     widgets:
       - !include widgets/header.yaml
-      - !include widgets/navbar.yaml
+      - !include
+        file: widgets/navbar.yaml
+        vars: {rooms_caption: Dispositivos}
   pages:
     - !include pages/dashboard.yaml
     - !include pages/devices.yaml

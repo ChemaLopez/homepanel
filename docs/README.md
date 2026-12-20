@@ -1,6 +1,8 @@
 # Aprende a construir HomePanel
 
-Desde la raíz del proyecto y con el entorno preparado, lee en orden o salta al componente que quieras modificar.
+Para instalar el panel por habitaciones empieza por el [README](../README.md) y la [guía del configurador](configurador.md). Para aprender cómo funciona, sigue el curso desde la raíz del proyecto.
+
+Los capítulos 01, 04 y 11 usan el panel clásico para seguir ejemplos con identificadores fijos. Los capítulos 05, 08 y 09 explican cómo se genera y se dibuja el panel por habitaciones. La demo comparte las tarjetas clásicas y simula los dispositivos.
 
 1. [Del toque al dispositivo](01-introduction.md)
 2. [Placa, memoria y buses](02-hardware.md)
@@ -16,7 +18,12 @@ Desde la raíz del proyecto y con el entorno preparado, lee en orden o salta al 
 12. [Diagnóstico y recuperación](12-troubleshooting.md)
 13. [Actualizar y mantener](13-maintenance.md)
 
-## [Demo autónoma y pruebas de pantalla](demo.md)
+## Guías de uso
+
+- [Configurar dispositivos por habitaciones, probar los controles e instalar por OTA](configurador.md)
+- [Demo autónoma y pruebas de pantalla](demo.md)
+- [Funciones implementadas](../CHANGELOG.md) y [trabajo pendiente](../ROADMAP.md)
+- [Contribuciones y pruebas locales](../CONTRIBUTING.md) e [instrucciones para agentes](../AGENTS.md)
 
 ## Laboratorio por USB
 

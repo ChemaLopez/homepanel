@@ -29,6 +29,20 @@ El arranque de la demo a 26 MHz quedó registrado con el LCD y el expansor inici
 - [ ] Tras varias horas sin alimentación, repetir con el mismo binario y comparar posición e intensidad al arrancar. Registrar el parpadeo por separado.
 - [ ] Verificar de nuevo las cinco dianas, la navegación y el despertar desde reposo.
 
+## Panel por habitaciones
+
+Prueba del 20 de diciembre de 2026 con ESPHome 2026.12.0 en una Waveshare 7B. La verificación de la API se realizó desde el ordenador con una conexión cifrada. No se enviaron órdenes a luces ni climatizadores.
+
+- [x] Compilar e instalar por OTA una configuración de seis entidades y una lista de tareas.
+- [x] Comprobar el retorno del puerto 6053 y confirmar dos veces por la API la identidad del panel y la nueva fecha de compilación.
+- [x] Verificar en el configurador que se conservan las cinco entidades anteriores, la lista y la nueva entidad de climatización.
+- [ ] Comparar el orden de las estancias, el paso de página y los favoritos con la vista previa.
+- [ ] Probar la rueda RGB, las muestras, el brillo y los blancos. Contrastar el valor al soltar con el estado en Home Assistant.
+- [ ] Probar encendido, modo, ventilador y límites de la consigna. Verificar los cambios iniciados desde Home Assistant. Restaurar los ajustes previos.
+- [ ] Verificar el retorno a la cuadrícula, la desconexión de una entidad y la recuperación tras el reposo.
+- [ ] Cerrar el configurador y apagar el ordenador de preparación manteniendo Home Assistant en marcha. Comprobar cambios de estado en ambos sentidos y la lectura de tareas.
+- [ ] Guardar un diseño distinto sin instalar. Verificar que la placa mantiene el anterior y comparar **Recuperar anterior** con **Última OTA**.
+
 ## Pruebas pendientes
 
 Anota revisión de placa, versión de Home Assistant, versión de ESPHome y confirmación de Git. Registra el resultado de cada prueba.
@@ -37,7 +51,7 @@ Anota revisión de placa, versión de Home Assistant, versión de ESPHome y conf
 - [ ] Comprobar las cuatro franjas de color y las cinco posiciones del ejemplo táctil.
 - [ ] Arrancar el panel sin WiFi. Verificar que se puede navegar y que los controles de red quedan inactivos.
 - [ ] Conectar y comprobar fecha, hora local, IP, memoria, señal y tiempo activo.
-- [ ] Recorrer Inicio, Dispositivos, Tareas y Ajustes. Descartar un reinicio y confirmar otro.
+- [ ] Recorrer Inicio, Habitaciones (Dispositivos en el clásico), Tareas y Ajustes. Descartar un reinicio y confirmar otro.
 - [ ] Cambiar cada luz y enchufe desde el panel y el móvil. Comparar sensores y unidades con HA.
 - [ ] Desconectar un sensor. Esperar que el valor ausente se distinga de cero.
 - [ ] Probar una lista vacía, seis y siete elementos. Verificar que la navegación respeta los límites.

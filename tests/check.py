@@ -53,7 +53,10 @@ for i, (x, y) in enumerate([(48, 48), (976, 48), (512, 300), (48, 552), (976, 55
     assert dot["x"] + dot["width"] // 2 == x
     assert dot["y"] + dot["height"] // 2 == y
 
-for path in [*ROOT.glob("README.md"), *ROOT.glob("docs/*.md")]:
+docs = [*ROOT.glob("*.md"), *ROOT.glob("docs/*.md"), *ROOT.glob("home-assistant/**/*.md"),
+        *ROOT.glob("tests/*.md"), *ROOT.glob(".github/*.md"),
+        ROOT / "configurator/AGENTS.md", ROOT / "firmware/AGENTS.md"]
+for path in docs:
     for link in re.findall(r'\]\(([^)#]+)', path.read_text(encoding="utf-8")):
         if "://" not in link:
             assert (path.parent / link).exists(), (path, link)

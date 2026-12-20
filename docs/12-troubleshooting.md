@@ -15,17 +15,20 @@ Empieza por la primera fase que falla. Guarda el primer error completo sin crede
 | Sin HA | IP, puerto 6053, clave API, estado de la integración y permisos |
 | Falla OTA | Usa la IP en lugar de mDNS. Comprueba la contraseña anterior del firmware |
 
+### Configurador local
+
+| Síntoma | Qué revisar |
+| --- | --- |
+| La web no abre | Desde `configurator/` ejecuta `npm ci` y `npm run dev`. Abre `http://127.0.0.1:4173` en ese ordenador |
+| Descubrir devuelve 401 o 403 | Comprueba el token y su URL. Reinicia Node al editar `.env`. Con un proxy inverso, comprueba también el acceso a `/api/websocket` |
+| Faltan dispositivos o controles | Revisa las áreas, las entidades ocultas o deshabilitadas y los atributos en Home Assistant. Pulsa **Redescubrir** |
+| No aparece la selección tras guardar | **Guardar borrador** solo genera archivos locales. Instala `firmware/panel.yaml` por USB o usa la opción OTA |
+| La transferencia llega al 100 % y sigue esperando | La placa se reinicia. Comprueba la red, la resolución de `<device_name>.local` y el puerto 6053 antes de repetir la instalación |
+| Las tarjetas aparecen pero los controles fallan | Revisa **HA OK**, el permiso de ejecución de acciones en ESPHome y el estado de la entidad |
+
 ### Recuperación USB
 
 Con el puente UART1 conectado, inicia la grabación. Si se detiene al conectar, mantén BOOT, pulsa RESET brevemente y libera BOOT al comenzar la transferencia. En USB nativo compartido con CAN, el fabricante indica desconectar la alimentación, mantener BOOT, conectar el cable Type-C al USB nativo y soltar BOOT tras encender. Vuelve a detectar el puerto. Graba primero 01 para aislar fallos y luego el firmware principal. Pulsa RESET al terminar. No cambies EXIO5 sin comprobar la revisión.
-
-## Práctica y resultado esperado
-
-Con el programa principal desconecta temporalmente la integración. Comprueba que los controles quedan inactivos y que vuelven al reconectar.
-
-**Si algo falla.** Si el dispositivo se reinicia al actualizar, vuelve por USB a la última configuración conocida. Evita borrar la flash completa como primera medida.
-
-[Referencia oficial](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7B/FAQ) · [Volver al índice](README.md)
 
 ## El firmware se graba pero la pantalla queda negra
 
@@ -82,3 +85,21 @@ Para volver a la **demo local de HomePanel** sin descargar de nuevo el ejemplo d
 ```bash
 bash scripts/waveshare-lcd.sh restore /dev/ttyACM0
 ```
+
+### Grabar otro firmware del fabricante
+
+Si dispones de un paquete específico para la 7B, [default.sh](../scripts/default.sh) admite un archivo local o una URL directa. Sin argumentos busca candidatos en la wiki de Waveshare. Para comparar el LCD con la prueba 06_LCD usa el procedimiento anterior.
+
+```bash
+bash scripts/default.sh /ruta/al/firmware-7b.zip /dev/ttyACM0
+```
+
+El script prepara esptool, muestra los archivos y sus direcciones de escritura y solicita confirmación. Verifica la procedencia del paquete, la variante, el puerto y las direcciones con las instrucciones del fabricante. Cancela si falta alguno de esos datos. La grabación reemplaza el firmware y el borrado opcional puede eliminar los ajustes. El script no guarda una copia del contenido de la placa.
+
+## Práctica y resultado esperado
+
+Con el panel conectado a Home Assistant desconecta temporalmente la integración. Comprueba que los controles quedan inactivos y que vuelven al reconectar.
+
+**Si algo falla.** Si el dispositivo se reinicia al actualizar, vuelve por USB a la última configuración conocida. Evita borrar la flash completa como primera medida.
+
+[Referencia oficial](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7B/FAQ) · [Volver al índice](README.md)

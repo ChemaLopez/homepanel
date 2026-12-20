@@ -1,7 +1,7 @@
 # Preparar Home Assistant
 
-1. Selecciona dos luces, un interruptor y dos sensores. Comprueba que sus estados son respectivamente `on/off`, grados Celsius y humedad relativa numérica.
-2. Crea una [lista local](https://www.home-assistant.io/integrations/local_todo/) y añade dos elementos desde el móvil. Comprueba el [mapa de nombres](examples/entities.md).
+1. Asigna áreas a las entidades o a sus dispositivos. En el [configurador](../docs/configurador.md) puedes elegir varias luces, climatizadores, interruptores y sensores por área. El panel clásico utiliza el [mapa de entidades fijas](examples/entities.md).
+2. Crea una [lista local](https://www.home-assistant.io/integrations/local_todo/) y añade dos elementos desde el móvil. Selecciona esa lista en el configurador o copia su identificador en `todo_entity` para el panel clásico.
 3. En Herramientas para desarrolladores → Acciones ejecuta esta lectura sustituyendo el identificador.
 
 ```yaml

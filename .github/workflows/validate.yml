@@ -13,6 +13,16 @@ jobs:
           cache: pip
       - run: python -m pip install -r requirements.txt Jinja2 PyYAML
       - run: python tests/check.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Validar el configurador
+        working-directory: configurator
+        run: |
+          npm ci
+          npm test
+          npm run build
+          node tests/fixture.js ../firmware
       - name: Compilar la demo sin credenciales
         run: |
           esphome compile firmware/demo.yaml
@@ -30,7 +40,7 @@ jobs:
           cp firmware/secrets.yaml examples/secrets.yaml
       - name: Validar y compilar todos los programas
         run: |
-          for config in firmware/homepanel.yaml examples/*.yaml; do
+          for config in firmware/homepanel.yaml firmware/panel.yaml examples/[0-9][0-9]-*.yaml; do
             esphome config "$config" >/dev/null
             esphome compile "$config"
           done

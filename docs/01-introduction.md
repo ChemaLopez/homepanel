@@ -1,8 +1,10 @@
 # 01 · Del toque al dispositivo
 
-El ESP32 ejecuta un programa autónomo. LVGL dibuja la interfaz localmente y Home Assistant conserva los estados y las tareas. Puedes apagar el ordenador que compiló el programa después de grabarlo.
+El ESP32 ejecuta un programa autónomo. LVGL dibuja la interfaz localmente y Home Assistant conserva los estados y las tareas. Puedes apagar el ordenador que compiló el programa después de grabarlo si Home Assistant sigue en marcha en otro equipo.
 
-Sigue un toque en la tarjeta Salón. El GT911 indica una coordenada, LVGL identifica el botón y ejecuta `on_click`. La [tarjeta](../firmware/ui/widgets/device_card.yaml) verifica la conexión y ejecuta el script `toggle_living`. En el modo conectado, [controls.yaml](../firmware/integrations/homeassistant/controls.yaml) pide `light.toggle`. Cuando la integración comunica el nuevo estado, [render.yaml](../firmware/ui/render.yaml) modifica el texto. El móvil sigue el mismo camino de vuelta al cambiar la luz.
+En el panel por habitaciones, el [configurador](configurador.md) prepara la selección de dispositivos. Una vez instalada, cada tarjeta recibe los estados de su entidad directamente en la placa. El [capítulo 05](05-architecture.md) sigue ese recorrido.
+
+En el panel clásico, sigue un toque en la tarjeta Salón. El GT911 indica una coordenada, LVGL identifica el botón y ejecuta `on_click`. La [tarjeta](../firmware/ui/widgets/device_card.yaml) verifica la conexión y ejecuta el script `toggle_living`. En el modo conectado, [controls.yaml](../firmware/integrations/homeassistant/controls.yaml) pide `light.toggle`. Cuando la integración comunica el nuevo estado, [legacy.yaml](../firmware/ui/legacy.yaml) modifica el texto. El móvil sigue el mismo camino de vuelta al cambiar la luz.
 
 ```mermaid
 sequenceDiagram
