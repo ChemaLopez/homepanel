@@ -1,5 +1,7 @@
 # Aprende a construir HomePanel
 
+En la rama `feat/full-node` sigue el [plan de arquitectura de HomePanel Studio](plan-full-node.md).
+
 Para instalar el panel por habitaciones empieza por el [README](../README.md) y la [guía del configurador](configurador.md). Para aprender cómo funciona, sigue el curso desde la raíz del proyecto.
 
 Los capítulos 01, 04 y 11 usan el panel clásico para seguir ejemplos con identificadores fijos. Los capítulos 05, 08 y 09 explican cómo se genera y se dibuja el panel por habitaciones. La demo comparte las tarjetas clásicas y simula los dispositivos.

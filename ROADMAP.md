@@ -1,5 +1,7 @@
 # Hoja de ruta
 
+En la rama `feat/full-node` sigue el [plan de arquitectura de HomePanel Studio](docs/plan-full-node.md).
+
 El [registro de cambios](CHANGELOG.md) resume lo implementado. La [guía del configurador](docs/configurador.md) describe las funciones disponibles. Las propuestas siguientes aún no tienen versión asignada.
 
 ## Antes de publicar
