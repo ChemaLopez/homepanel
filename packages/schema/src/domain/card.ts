@@ -303,3 +303,19 @@ export function summary(card: DeviceCard) {
   if (!online.length) return 'No disponible'
   return online.filter((d) => d.state === 'on').length + ' de ' + online.length + ' activos'
 }
+
+/** En Minimal, los sensores muestran sus lecturas directamente en la tarjeta. */
+export function minimalSummary(card: DeviceCard) {
+  if (card.controls.length || card.readings.length < 2) return summary(card)
+  return [card.primary, ...card.readings.filter((r) => r !== card.primary)]
+    .map(readingValue)
+    .join(' · ')
+}
+
+/** Una regleta y los dispositivos con lecturas adicionales conservan el detalle. */
+export function simpleSwitch(card: DeviceCard) {
+  const control = card.controls[0]
+  return card.readings.length === 1 && card.controls.length === 1 && control?.domain === 'switch'
+    ? control
+    : undefined
+}

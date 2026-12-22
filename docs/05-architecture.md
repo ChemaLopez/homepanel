@@ -30,6 +30,8 @@ flowchart LR
 
 [common.yaml](../firmware/common.yaml) reúne servicios, navegación y tareas del panel. El panel por habitaciones usa [ui/panel.yaml](../firmware/ui/panel.yaml) para definir las páginas. El [estado](../firmware/ui/card_state.h) separa las entidades de las tarjetas. Cada lectura apunta a una entidad y a una posición de su tabla de valores. La posición cero contiene el estado. Los avisos de Home Assistant marcan los cambios cuando el valor es distinto. Cada 250 ms, [panel.h](../firmware/ui/panel.h) comprueba si debe actualizar la cuadrícula o el [detalle](../firmware/ui/card_detail.h). Reutiliza cuatro tarjetas en Habitaciones y cinco filas en el detalle. [studio.h](../firmware/ui/studio.h) gestiona hasta 32 componentes visibles por página editable. Los editores de luz y clima conservan sus actualizaciones mientras se usan.
 
+En la demo [Minimal](../firmware/ui/minimal.h), el generador reserva 16 KiB de pila para la tarea principal. Cada 20 ms se comprueba si hay cambios pendientes. En reposo se conserva el intervalo de 250 ms. El detalle se abre directamente a la derecha y el fondo recupera los últimos estados al cerrar. Estos intervalos son de programación y la latencia táctil también depende del tiempo de dibujo.
+
 Cada orden lleva un único destino. Al confirmar una maniobra se vuelve a comprobar la disponibilidad de esa entidad. Cambiar de vista, cancelar o parar descarta la orden pendiente. La simulación en React conserva los cambios en memoria por identificador de entidad.
 
 El renderizado común actualiza la navegación y la lista de tareas cada 500 ms. El sondeo remoto de tareas se realiza cada 30 segundos si la lista está abierta.

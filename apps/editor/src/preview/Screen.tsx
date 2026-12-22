@@ -6,7 +6,7 @@ import { available } from '@homepanel/schema/domain/device.ts'
 import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 import { rooms } from '@homepanel/schema/domain/room.ts'
 import { RoomNavigation, RoomTabs } from '../rooms/RoomNavigation'
-import { cards, type DeviceCard as Card } from '@homepanel/schema/domain/card.ts'
+import { cards, simpleSwitch, type DeviceCard as Card } from '@homepanel/schema/domain/card.ts'
 import { sensitive } from '@homepanel/schema/domain/actuator.ts'
 import { Confirmation, type Pending, type RequestAction } from '../devices/ActuatorControls'
 import { CardDetail, DeviceCard, MinimalCard, type Simulation } from '../devices/DeviceCard'
@@ -17,11 +17,14 @@ type Tab = (typeof tabs)[number]
 const pageSize = 4
 function direct(c: Card) {
   const first = c.controls[0]
+  const ambient = c.readings.find((r) => r.kind === 'temperature' && r.entity.domain === 'sensor')
   return (
     c.readings.length === 1 ||
     (first?.domain === 'climate' &&
       c.readings.every(
-        (r) => r.entity === first && (!r.attribute || r.attribute === 'current_temperature'),
+        (r) =>
+          r === ambient ||
+          (r.entity === first && (!r.attribute || r.attribute === 'current_temperature')),
       ))
   )
 }
@@ -124,6 +127,7 @@ export function Screen({
   }, [offline])
   const ambient = card?.readings.find((r) => r.kind === 'temperature')
   function show(c: Card) {
+    if (minimal && (!c.controls.length || simpleSwitch(c))) return
     open(c.id)
     const d = c.controls[0]
     if (
@@ -226,6 +230,9 @@ export function Screen({
                 (entity, area) => {
                   if (entity?.startsWith('todo.')) return navigate('Tareas')
                   const target = layout.find((c) => c.device.entities.some((d) => d.id === entity))
+                  const outlet = minimal && target && simpleSwitch(target)
+                  if (outlet && available(outlet.state))
+                    return change(outlet.id, { state: outlet.state === 'on' ? 'off' : 'on' })
                   if (area || !minimal)
                     navigate(
                       'Habitaciones',
@@ -301,10 +308,7 @@ export function Screen({
             <button className="dismiss" aria-label="Cerrar detalle" onClick={dismiss} />
             <div
               className={'drawer ' + (wide ? 'wide' : 'compact')}
-              style={{
-                width: wide ? drawer.wide : drawer.compact,
-                animationDuration: drawer.duration + 'ms',
-              }}
+              style={{ width: wide ? drawer.wide : drawer.compact }}
               role="dialog"
               aria-label={card.name}
             >

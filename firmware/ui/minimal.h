@@ -4,10 +4,14 @@
 #include "light_detail.h"
 #include "panel_base.h"
 #include "studio.h"
+#include <esp_heap_caps.h>
 
 namespace hp {
+inline std::vector<Component> ambient_panels;
+
 struct CardTile {
   Tile face;
+  StudioTile sensors[2];
   lv_obj_t *value, *status, *icon, *art;
   PowerSwitch power;
   TravelButtons buttons;
@@ -31,6 +35,23 @@ struct CardTile {
     buttons.init(face.box, 20, 0, 468);
   }
   void paint(int index, int slot, bool favorite) {
+    const int start =
+        index < 0 || favorite ? -1 : room_styles[index].ambient_start;
+    if (start >= 0) {
+      show(face.box, false);
+      for (int i = 0; i < 2; ++i) {
+        const auto &panel = ambient_panels[start + i];
+        auto &tile = sensors[i];
+        if (!tile.box)
+          tile.init(lv_obj_get_parent(face.box), panel.x, panel.y, panel.width,
+                    panel.height);
+        tile.paint(panel, start + i, Reading{panel.item, 0, nullptr}.value());
+      }
+      return;
+    }
+    for (auto &tile : sensors)
+      if (tile.box)
+        show(tile.box, false);
     if (index < 0) {
       show(face.box, false);
       return;
@@ -53,6 +74,7 @@ struct CardTile {
     lv_obj_set_pos(face.box, s.x, s.y);
     lv_obj_set_size(face.box, s.width, s.height);
     face.set(c.name, [](int n) { open_card(n); }, index, s.background);
+    lv_obj_set_clickable(face.box, c.has_detail());
     int right = s.illustrated ? 184 : toggle ? 144 : 32;
     int left = s.illustrated ? 28 : 72;
     lv_obj_set_width(face.text, s.width - left - right);
@@ -87,7 +109,7 @@ struct CardTile {
     lv_obj_set_pos(value, 28, offset - (big ? 12 : 6));
     if (text != lv_label_get_text(value))
       lv_label_set_text(value, text.c_str());
-    show(status, !travel && s.height > 200);
+    show(status, c.has_detail() && !travel && s.height > 200);
     lv_obj_set_width(status, s.width - right - 28);
     lv_obj_set_pos(status, 28, s.height - 60);
     lv_obj_set_style_text_color(status, lv_color_hex(s.ink), 0);
@@ -177,50 +199,93 @@ struct Grid {
   }
 };
 
-// La capa intercepta los toques exteriores durante la entrada. Solo se
-// desplaza el contenedor del detalle, sin copiar el framebuffer.
+// Los toques se atienden en el siguiente ciclo corto. Sin cambios, se mantiene
+// el refresco periódico del reloj y de los controles de detalle.
+inline bool render_due() {
+  static uint32_t previous = 0;
+  const uint32_t now = millis();
+  if (!dirty && now - previous < 250)
+    return false;
+  previous = now;
+  return true;
+}
+
+// Dibujar en franjas de 16 líneas en RAM interna evita competir con la
+// lectura continua del LCD en PSRAM. Si falta margen para WiFi y la API,
+// conservar el búfer que ESPHome ya preparó para la pantalla.
+inline void prepare_draw_buffer() {
+  constexpr auto caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+  constexpr size_t bytes = 1024 * 16 * sizeof(uint16_t);
+  if (heap_caps_get_free_size(caps) < bytes + 96 * 1024)
+    return;
+  auto *buffer = heap_caps_aligned_alloc(LV_DRAW_BUF_ALIGN, bytes, caps);
+  if (buffer)
+    lv_display_set_buffers(lv_display_get_default(), buffer, nullptr, bytes,
+                           LV_DISPLAY_RENDER_MODE_PARTIAL);
+}
+
+// La capa exterior solo recoge toques. Mostrarla u ocultarla como un fondo
+// semitransparente obligaría a repintar también la parte libre de la pantalla.
 struct Drawer {
-  lv_obj_t *shade = nullptr, *sheet = nullptr;
+  lv_obj_t *outside = nullptr, *sheet = nullptr;
   int width = 0;
-  static void slide(void *obj, int32_t x) {
-    lv_obj_set_x(static_cast<lv_obj_t *>(obj), x);
+  int prepared_climate = -1;
+  // Las opciones del termostato no cambian entre aperturas del mismo equipo.
+  void prepare_climate(int index) {
+    if (prepared_climate != index) {
+      climate_view.open(sheet, items[index]);
+      prepared_climate = index;
+    } else {
+      climate_view.edited = 0;
+      lv_obj_scroll_to_x(climate_view.modes.container, 0, LV_ANIM_OFF);
+      lv_obj_scroll_to_x(climate_view.fans.container, 0, LV_ANIM_OFF);
+    }
+  }
+  void attach(lv_obj_t *parent) {
+    if (!outside) {
+      outside = lv_obj_create(parent);
+      lv_obj_remove_style_all(outside);
+      lv_obj_set_size(outside, 1024, 456);
+      lv_obj_set_scrollable(outside, false);
+      lv_obj_set_clickable(outside, false);
+      lv_obj_add_event_cb(
+          outside, [](lv_event_t *) { close_card(); }, LV_EVENT_CLICKED,
+          nullptr);
+      sheet = box(outside, 546, 0, 478, 456);
+      show(sheet, false);
+      lv_obj_set_style_radius(sheet, 0, 0);
+      lv_obj_set_style_bg_opa(sheet, LV_OPA_COVER, 0);
+      lv_obj_set_clickable(sheet, true);
+      // Preparar los controles una sola vez, antes del primer toque.
+      card_view.init(sheet);
+      for (int i = 0; i < int(items.size()); ++i)
+        if (items[i].climate >= 0) {
+          prepare_climate(i);
+          show(climate_view.root, false);
+          break;
+        }
+    } else if (lv_obj_get_parent(outside) != parent)
+      lv_obj_set_parent(outside, parent);
+    lv_obj_move_foreground(outside);
   }
   void hide() {
     if (!width)
       return;
-    lv_anim_delete(sheet, slide);
-    show(shade, false);
+    lv_obj_set_clickable(outside, false);
+    show(sheet, false);
     width = 0;
   }
-  void open(lv_obj_t *parent, int w) {
-    if (!shade) {
-      shade = box(parent, 0, 0, 1024, 456, 0x000000);
-      lv_obj_set_style_bg_opa(shade, LV_OPA_50, 0);
-      lv_obj_set_clickable(shade, true);
-      lv_obj_add_event_cb(
-          shade, [](lv_event_t *) { close_card(); }, LV_EVENT_CLICKED, nullptr);
-      sheet = box(shade, 0, 0, w, 456);
-      lv_obj_set_clickable(sheet, true);
-    }
-    if (lv_obj_get_parent(shade) != parent)
-      lv_obj_set_parent(shade, parent);
+  void open(int w) {
     if (width == w)
       return;
-    lv_obj_move_foreground(shade);
-    show(shade, true);
-    lv_obj_set_width(sheet, w);
-    lv_anim_delete(sheet, slide);
-    if (!width) {
-      lv_anim_t a;
-      lv_anim_init(&a);
-      lv_anim_set_var(&a, sheet);
-      lv_anim_set_exec_cb(&a, slide);
-      lv_anim_set_values(&a, 1024, 1024 - w);
-      lv_anim_set_duration(&a, drawer_duration);
-      lv_anim_set_path_cb(&a, lv_anim_path_ease_out);
-      lv_anim_start(&a);
-    } else
+    if (lv_obj_get_width(sheet) != w) {
+      lv_obj_set_width(sheet, w);
       lv_obj_set_x(sheet, 1024 - w);
+      // Con el panel oculto, calcular los límites antes de invalidar el área.
+      lv_obj_update_layout(sheet);
+    }
+    lv_obj_set_clickable(outside, true);
+    show(sheet, true);
     width = w;
   }
 };
@@ -234,6 +299,7 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
   static bool last_error = false;
   auto *parent = tab ? rooms : home;
   if (!root) {
+    prepare_draw_buffer();
     root = box(parent, 0, 0, 1024, 456);
     grid.init(root);
   }
@@ -243,7 +309,8 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
       count != last_pending)
     dirty = true;
   connected = online;
-  if (tab != last_tab) {
+  const bool changed_tab = tab != last_tab;
+  if (changed_tab) {
     close_card();
     if (tab <= 1)
       lv_obj_set_parent(root, parent);
@@ -257,17 +324,30 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
     current = -1;
     return;
   }
-  if (!dirty && detail < 0)
-    return;
-  if (dirty) {
+  if (!dirty) {
+    if (detail < 0)
+      return;
+    if (items[detail].climate >= 0) {
+      // Tras ajustar la consigna, recuperar el valor de HA una sola vez
+      // al terminar el plazo que reserva el termostato para la edición.
+      if (!climate_view.edited || millis() - climate_view.edited <= 1500)
+        return;
+      climate_view.edited = 0;
+    }
+  }
+  // El cierre marca la vista como pendiente y recupera los últimos estados.
+  // Evitar recalcular las tarjetas de fondo mientras el detalle está abierto.
+  if (dirty && active_card < 0) {
     bool studio = !tab && home_page >= 0;
     show(root, !studio);
     if (studio)
       paint_studio(home, pending);
     else
       grid.paint(tab, error);
-    dirty = false;
+    if (changed_tab)
+      drawer.attach(parent);
   }
+  dirty = false;
   if (active_card < 0) {
     current = -1;
     return;
@@ -276,11 +356,8 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
   bool climate = !overview && items[detail].climate >= 0;
   bool compact = overview ? cards[active_card].row_count() == 0
                           : !climate && items[detail].mask == 1;
-  drawer.open(parent, compact ? 478 : 856);
-  if (overview && !card_view.root)
-    card_view.init(drawer.sheet);
-  if (card_view.root)
-    show(card_view.root, overview);
+  drawer.open(compact ? 478 : 856);
+  show(card_view.root, overview);
   if (climate_view.root)
     show(climate_view.root, climate);
   if (light_view.root)
@@ -288,7 +365,7 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
   if (current != detail) {
     current = detail;
     if (climate)
-      climate_view.open(drawer.sheet, items[detail]);
+      drawer.prepare_climate(detail);
     else if (!overview)
       light_view.open(drawer.sheet, bar, items[detail]);
   }

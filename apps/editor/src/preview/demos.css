@@ -3,7 +3,7 @@
   src: url('../../../../firmware/assets/fonts/LiberationSans-Regular.ttf');
 }
 .panel .screen,
-.screen .surface button.piece {
+.screen .surface .piece {
   font-family: Panel, sans-serif;
 }
 .piece img,

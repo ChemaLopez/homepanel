@@ -206,7 +206,7 @@ aside p {
     linear-gradient(to right, #36506655 1px, transparent 1px) 0 0/128px 114px,
     linear-gradient(#36506655 1px, transparent 1px) 0 0/128px 114px;
 }
-.screen .surface button.piece {
+.screen .surface .piece {
   position: absolute;
   background: #192a40;
   font: 33px/1.1 Arial;

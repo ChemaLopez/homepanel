@@ -8,15 +8,16 @@ import {
   type PanelDocument,
 } from '@homepanel/schema'
 import { climateLabel } from '@homepanel/schema/domain/climate.ts'
-import { cards, summary } from '@homepanel/schema/domain/card.ts'
+import { cards, minimalSummary, simpleSwitch, summary } from '@homepanel/schema/domain/card.ts'
 import { displayed, available } from '@homepanel/schema/domain/device.ts'
 import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 import { Screen, Header } from '../preview/Screen'
 import { useEditor } from '../store/editor'
 
 import { pictureUrl } from '../preview/icons'
+import { PowerSwitch } from '../devices/PowerSwitch'
 
-function value(c: Component, config: PanelConfig, clock: string, styled: boolean) {
+function value(c: Component, config: PanelConfig, clock: string, styled: boolean, minimal: boolean) {
   const b = source(c)
   if (c.type === 'clock') return clock
   const d = config.devices.find((d) => d.id === b?.entityId)
@@ -28,8 +29,10 @@ function value(c: Component, config: PanelConfig, clock: string, styled: boolean
     return d[b.attribute] == null
       ? 'No disponible'
       : d[b.attribute] + ' ' + (b.attribute === 'current_humidity' ? '%' : (d.unit ?? '°'))
-  if (c.type === 'device' || c.type === 'strip')
-    return summary(cards(config).find((x) => x.device.entities.includes(d))!)
+  if (c.type === 'device' || c.type === 'strip') {
+    const card = cards(config).find((x) => x.device.entities.includes(d))!
+    return minimal ? minimalSummary(card) : summary(card)
+  }
   if (d.domain === 'light' && !c.properties.showBrightness)
     return d.state === 'on' ? 'Encendido' : 'Apagado'
   if (d.domain === 'cover' && styled && d.current_position != null) return d.current_position + ' %'
@@ -44,6 +47,7 @@ function Tile({
   clock,
   scale,
   activate,
+  minimal,
   pending,
   offline,
 }: {
@@ -54,6 +58,7 @@ function Tile({
   pending?: number
   offline?: boolean
   activate?: Activate
+  minimal: boolean
 }) {
   const { selected } = useEditor()
   const { attributes, listeners, setNodeRef, transform } = useDraggable({
@@ -61,13 +66,24 @@ function Tile({
     disabled: !!activate,
   })
   const props = c.properties
+  const id = source(c)?.entityId
+  const card = minimal && id
+    ? cards(config).find((card) => card.device.entities.some((d) => d.id === id))
+    : undefined
+  const outlet = card && simpleSwitch(card)
+  const readOnly =
+    !!outlet ||
+    (card && (c.type === 'device'
+      ? !card.controls.length
+      : id?.startsWith('sensor.') || id?.startsWith('binary_sensor.')))
+  const Piece = readOnly ? 'div' : 'button'
   const { label, bounds, background, radius, face } = appearance(c)
   const detail =
     c.type === 'todo'
       ? String(pending ?? '--')
       : offline && source(c)
         ? 'Sin conexión'
-        : value(c, config, clock, !!face)
+        : value(c, config, clock, !!face, minimal)
   const small =
     face && face.textWidth < 220 && (detail === 'Sin conexión' || detail === 'No disponible')
   const big = face?.digits && /^[0-9., °CF%-]+$/.test(detail)
@@ -77,11 +93,11 @@ function Tile({
     else if (c.type === 'room' || source(c)) activate(source(c)?.entityId, props.target)
   }
   return (
-    <button
+    <Piece
       ref={setNodeRef}
       {...(activate ? {} : attributes)}
       {...(activate ? {} : listeners)}
-      onClick={click}
+      onClick={readOnly ? undefined : click}
       className={'piece ' + (!activate && selected === c.id ? 'picked' : '')}
       style={{
         ...bounds,
@@ -94,7 +110,12 @@ function Tile({
         zIndex: transform ? 3 : 1,
       }}
     >
-      {face ? (
+      {outlet && available(outlet.state) && activate ? (
+        <div className="outlet">
+          <span>{label}</span>
+          <PowerSwitch name={label} on={outlet.state === 'on'} onToggle={() => activate(outlet.id)} />
+        </div>
+      ) : face ? (
         <>
           {face.picture && (
             <img
@@ -142,7 +163,7 @@ function Tile({
           )}
         </>
       )}
-    </button>
+    </Piece>
   )
 }
 
@@ -181,7 +202,11 @@ export function Canvas({
       }}
     >
       {p.components.map((c) => (
-        <Tile key={c.id} {...{ c, config, clock, scale, activate, pending, offline }} />
+        <Tile
+          key={c.id}
+          minimal={demo?.id === 'minimal'}
+          {...{ c, config, clock, scale, activate, pending, offline }}
+        />
       ))}
     </div>
   )

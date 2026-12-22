@@ -1,4 +1,4 @@
-import { roomAppearance } from '@homepanel/schema'
+import { panelFonts, roomAppearance } from '@homepanel/schema'
 import { pictureUrl } from '../preview/icons'
 import { useState } from 'react'
 import type { ClimateValues } from '@homepanel/schema/domain/climate.ts'
@@ -7,7 +7,9 @@ import {
   cardIcons,
   cardLabels,
   detailReadings,
+  minimalSummary,
   readingValue,
+  simpleSwitch,
   summary,
   type DeviceCard as Card,
 } from '@homepanel/schema/domain/card.ts'
@@ -74,16 +76,37 @@ export function MinimalCard({
   offline,
 }: Props & { onOpen: () => void; position: number; count: number; offline: boolean }) {
   const d = card.controls.length === 1 ? card.controls[0] : undefined
+  const actionable = card.controls.length > 0 && !simpleSwitch(card)
+  const Face = actionable ? 'button' : 'div'
   const value = offline
     ? 'Sin conexión'
     : d?.domain === 'cover' && available(d.state) && d.current_position != null
       ? d.current_position + ' %'
-      : summary(card)
-  const { bounds, background, accent, ink, picture, illustrated } = roomAppearance(
+      : minimalSummary(card)
+  const { bounds, background, accent, ink, picture, illustrated, panels } = roomAppearance(
     card,
     position,
     count,
   )
+  if (panels.length)
+    return (
+      <div className="ambient-pair" role="group" aria-label={card.name} style={bounds}>
+        {panels.map((p) => {
+          const text = offline ? 'Sin conexión' : readingValue(p.reading)
+          const numeric = /^[0-9., °CF%-]+$/.test(text)
+          const size = numeric ? panelFonts.digits : p.textWidth < 220 ? panelFonts.body : panelFonts.value
+          return (
+            <div className="piece" key={p.reading.id} style={{ ...p.bounds, background: p.background }}>
+              <img alt="" src={pictureUrl(p.picture)} width={p.iconSize} height={p.iconSize}
+                style={{ left: p.iconX, top: p.iconY }} />
+              <span style={{ left: p.left, top: p.titleY }}>{p.title}</span>
+              <span style={{ left: p.left, top: p.valueY, width: p.textWidth, fontSize: size,
+                lineHeight: numeric ? '68px' : '42px', color: '#102B33' }}>{text}</span>
+            </div>
+          )
+        })}
+      </div>
+    )
   const big = /^[0-9., °CF%-]+$/.test(value)
   const status =
     d?.domain === 'climate' && available(d.state)
@@ -96,7 +119,7 @@ export function MinimalCard({
       }
       style={{ ...bounds, background, color: ink }}
     >
-      <button className="card-face" onClick={onOpen}>
+      <Face className="card-face" onClick={actionable ? onOpen : undefined}>
         {picture ? (
           <img alt="" src={pictureUrl(picture)} />
         ) : (
@@ -108,8 +131,10 @@ export function MinimalCard({
         <span className={big ? 'numeric' : ''} style={{ color: accent }}>
           {value}
         </span>
-        <em>{status && status !== value ? status : cardLabels[card.kind]} · Detalle &gt;</em>
-      </button>
+        {actionable && (
+          <em>{status && status !== value ? status : cardLabels[card.kind]} · Detalle &gt;</em>
+        )}
+      </Face>
       {d && <Power device={d} change={(patch) => change(d.id, patch)} />}
       {d && available(d.state) && (d.domain === 'cover' || d.domain === 'valve') && (
         <TravelButtons device={d} request={request} />

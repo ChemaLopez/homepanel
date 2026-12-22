@@ -26,7 +26,7 @@ Con Studio en marcha, pulsa **Demos** o abre directamente una de las vistas sigu
 | [![Inicio con temperatura y humedad destacadas](images/minimal.png)](images/minimal.png) | [![Inicio con estancias a la izquierda y controles a la derecha](images/control.png)](images/control.png) |
 | Consulta el ambiente de un vistazo y entra en una habitación. | Accede directamente a la iluminación, el clima, la persiana y el ventilador. |
 
-**Minimal es la demo de referencia para iterar el producto.** Abre [Salón](images/minimal-salon.png) para ver cómo se distribuyen las tarjetas según los dispositivos de la estancia. Las pestañas superiores cambian de habitación. Cada página admite hasta cuatro dispositivos. Los detalles se deslizan desde la derecha sobre la pantalla de origen. Pulsa la flecha, toca el fondo oscurecido o usa Escape en el navegador para volver.
+**Minimal es la demo de referencia para iterar el producto.** Abre [Salón](images/minimal-salon.png) para ver cómo se distribuyen las tarjetas según los dispositivos de la estancia. Las pestañas superiores cambian de habitación. Cada página admite hasta cuatro dispositivos. Los detalles se abren en el lateral derecho sobre la pantalla de origen, sin animación. Pulsa la flecha, toca el fondo oscurecido o usa Escape en el navegador para volver.
 
 | [Clima](images/minimal-clima.png) | [Luces](images/minimal-luces.png) |
 | --- | --- |

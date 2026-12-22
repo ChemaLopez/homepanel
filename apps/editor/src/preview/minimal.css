@@ -35,7 +35,7 @@
 .screen .drawer-shade .dismiss {
   position: absolute;
   inset: 0;
-  background: rgb(0 0 0 / 50%);
+  background: transparent;
   border-radius: 0;
 }
 .drawer {
@@ -44,20 +44,6 @@
   height: 456px;
   overflow: hidden;
   background: #0b1422;
-  animation: slide-in ease-out;
-}
-@keyframes slide-in {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .drawer {
-    animation-name: none;
-  }
 }
 .drawer > * {
   height: 100%;
@@ -108,6 +94,28 @@
 .screen .room-page .tile {
   position: absolute;
   border-radius: 20px;
+}
+.ambient-pair,
+.ambient-pair .piece {
+  position: absolute;
+}
+.piece .outlet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: absolute;
+  inset: 0 16px;
+  color: #b9cce1;
+  font-size: 26px;
+}
+.piece .outlet :is(span, img) {
+  position: static;
+}
+.ambient-pair .piece {
+  border-radius: 20px;
+  line-height: 32px;
+  color: #21353b;
 }
 .room-page .tile .power-switch {
   right: 24px;

@@ -44,6 +44,7 @@ inline void activate_component(int index) {
 // restablece también el centrado al regresar a un diseño clásico.
 struct StudioTile : Tile {
   lv_obj_t *picture = nullptr, *reading = nullptr;
+  PowerSwitch power;
   int previous = -1;
   void layout(const Component &c, int index) {
     if (previous == index)
@@ -89,10 +90,43 @@ struct StudioTile : Tile {
     bool changed = previous != index;
     layout(c, index);
     const auto &f = c.face;
+    // El interruptor tiene su propia zona táctil. El resto de la tarjeta es
+    // informativo, también cuando Home Assistant deja de responder.
+    const bool simple = minimal_demo() && c.card >= 0 &&
+                        cards[c.card].simple_switch() && c.width >= 224;
+    const int target = simple ? cards[c.card].quick : -1;
+    const bool enabled = simple && power_available(items[target]);
+    if (enabled && !power.button)
+      power.init(box, 0, 0);
+    if (power.button) {
+      if (enabled)
+        lv_obj_set_pos(power.button, c.width - 116, (c.height - 56) / 2);
+      power.set(enabled, enabled && items[target].values[0] == "on",
+                power_action, target);
+    }
+    if (enabled) {
+      lv_obj_set_clickable(box, false);
+      lv_obj_set_width(text, c.width - 140);
+      lv_obj_align(text, LV_ALIGN_LEFT_MID, 16, 0);
+      if (reading)
+        show(reading, false);
+      set(c.title, nullptr, 0, c.background);
+      return;
+    }
+    if (simple && f.width) {
+      lv_obj_set_width(text, f.width);
+      lv_obj_align(text, LV_ALIGN_TOP_LEFT, f.left, f.title_y);
+    }
     string label = c.title;
     if (!f.width && !value.empty())
       label += "\n" + value;
-    set(label, activate_component, index, c.background);
+    const bool reading_only =
+        simple || (minimal_demo() && c.card >= 0 &&
+                   (c.item >= 0 ? !items[c.item].controllable()
+                                : cards[c.card].first < 0));
+    lv_obj_set_clickable(box, !reading_only);
+    set(label, reading_only ? nullptr : activate_component, index,
+        c.background);
     if (!f.width)
       return;
     if (value.empty()) {

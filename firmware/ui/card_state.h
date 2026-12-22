@@ -113,11 +113,12 @@ struct RoomStyle {
   int x, y, width, height, background, accent, ink;
   bool illustrated;
   lv_image_dsc_t *(*picture)();
+  int ambient_start = -1;
 };
 // La vista de prueba se activa exclusivamente desde el generador de la demo.
 inline std::vector<RoomStyle> room_styles;
-inline int drawer_duration = 0;
-inline bool minimal_demo() { return drawer_duration > 0; }
+inline bool minimal_enabled = false;
+inline bool minimal_demo() { return minimal_enabled; }
 struct Card {
   int area;
   bool favorite;
@@ -126,6 +127,11 @@ struct Card {
   int primary, quick, first;
   std::vector<Reading> readings;
 
+  bool simple_switch() const {
+    return quick >= 0 && readings.size() == 1 && items[quick].is("switch.");
+  }
+  bool has_detail() const { return first >= 0 && !simple_switch(); }
+
   // El termostato ya presenta su propia lectura de temperatura ambiente.
   bool direct() const {
     if (readings.size() == 1)
@@ -133,7 +139,8 @@ struct Card {
     return minimal_demo() && quick >= 0 && items[quick].climate >= 0 &&
            std::all_of(
                readings.begin(), readings.end(), [this](const Reading &r) {
-                 return r.index == quick && (r.slot == 0 || r.slot == 2);
+                 return (r.index == quick && (r.slot == 0 || r.slot == 2)) ||
+                        (r.index == items[quick].ambient && r.slot == 0);
                });
   }
   int focus_index(int target) const {
@@ -150,6 +157,13 @@ struct Card {
     return readings[position < focus ? position : position + 1];
   }
   string summary() const {
+    if (minimal_demo() && first < 0 && connected && readings.size() > 1) {
+      string text = readings[primary].value();
+      for (int i = 0; i < int(readings.size()); ++i)
+        if (i != primary)
+          text += " · " + readings[i].value();
+      return text;
+    }
     if (!strip)
       return readings[primary].value();
     int total = 0, on = 0;
@@ -180,6 +194,8 @@ inline void close_card() {
   dirty = true;
 }
 inline void open_card(int index) {
+  if (minimal_demo() && !cards[index].has_detail())
+    return;
   close_card();
   active_card = index;
   reading_page = 0;

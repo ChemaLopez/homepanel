@@ -11,7 +11,6 @@ import {
   panelDocument,
   appearance,
   roomAppearance,
-  drawer,
   source,
   panelFonts,
   type PanelDocument,
@@ -60,12 +59,13 @@ export function generate(
     'hp::cards.reserve(' + layout.length + ');',
   ]
   const sensors = []
-  if (minimalDemo) init.push('hp::drawer_duration = ' + drawer.duration + ';')
-  const pictures = new Set<string>()
-  function imageSource(name?: string) {
+  if (minimalDemo) init.push('hp::minimal_enabled = true;')
+  const pictures = new Map<string, { name: string; resize?: string | undefined }>()
+  function imageSource(name?: string, resize?: number) {
     if (!name) return 'nullptr'
-    pictures.add(name)
-    return '[](){ return id(hp_art_' + name + ')->get_lv_image_dsc(); }'
+    const key = resize ? name + '_' + resize : name
+    pictures.set(key, { name, resize: resize ? resize + 'x' + resize : undefined })
+    return '[](){ return id(hp_art_' + key + ')->get_lv_image_dsc(); }'
   }
   const hex = (color: string) => '0x' + color.slice(1)
   const actions = new Map<string, Operation>()
@@ -81,6 +81,7 @@ export function generate(
       names.add(b.attribute)
       boundAttributes.set(b.entityId, names)
     }
+  let panelIndex = 0
   let cardIndex = 0
   let index = 0
   for (const [area, group] of groups.entries()) {
@@ -172,6 +173,22 @@ export function generate(
         '{' + readings.join(',') + '}',
       ]
       if (minimalDemo) {
+        const panels = roomStyle.panels
+        const start = panels.length ? panelIndex : -1
+        for (const p of panels) {
+          const icon = imageSource(p.picture, p.iconSize === 144 ? undefined : p.iconSize)
+          const face = [
+            p.left, p.textWidth, p.titleY, p.valueY, '0x21353B', '0x102B33', true,
+            p.iconX, p.iconY, icon,
+          ]
+          const tile = [
+            0, left + p.bounds.left, top + p.bounds.top, p.bounds.width, p.bounds.height,
+            literal(p.title), '0x102B33', cardIndex, indices.get(p.reading.entity.id),
+            0, -1, -1, false, false, false, hex(p.background), 20, '{' + face.join(',') + '}',
+          ]
+          init.push('hp::ambient_panels.push_back({' + tile.join(',') + '});')
+          panelIndex++
+        }
         const style =
           '{' +
           [
@@ -183,7 +200,8 @@ export function generate(
             hex(roomStyle.accent),
             hex(roomStyle.ink),
             roomStyle.illustrated,
-            imageSource(roomStyle.picture),
+            panels.length ? 'nullptr' : imageSource(roomStyle.picture),
+            start,
           ].join(',') +
           '}'
         init.push('hp::room_styles.push_back(' + style + ');')
@@ -269,13 +287,22 @@ ${!parameter || extra ? '' : '            ' + parameter + ': !lambda return payl
   })
   const images = pictures.size
     ? stringify({
-        image: [...pictures].map((name) => ({
+        image: [...pictures].map(([key, { name, resize }]) => ({
           platform: 'file',
-          id: 'hp_art_' + name,
+          id: 'hp_art_' + key,
           file: 'assets/icons/studio/' + name + '.svg',
+          resize,
           type: 'RGB',
           transparency: 'alpha_channel',
         })),
+      })
+    : ''
+  // Reservar margen para dibujar los controles anidados del panel lateral.
+  const tuning = minimalDemo
+    ? stringify({
+        esp32: {
+          framework: { advanced: { loop_task_stack_size: 16384, compiler_optimization: 'PERF' } },
+        },
       })
     : ''
   return `# Generado por HomePanel. Editar en el configurador.
@@ -291,7 +318,7 @@ packages:
   clock: !include core/time.yaml
   tasks: !include integrations/homeassistant/todo.yaml
   operations: !include features/todo/actions.yaml
-${images}esphome:
+${tuning}${images}esphome:
   includes: [ui/${minimalDemo ? 'minimal' : 'panel'}.h]
   on_boot:
     priority: 800
@@ -308,9 +335,10 @@ ${sensors.length ? sensors.map((s) => '  - ' + JSON.stringify(s)).join('\n') : '
 script:
 ${scripts.length ? scripts.join('\n') : '  []'}
 interval:
-  - interval: 250ms
+  - interval: ${minimalDemo ? 20 : 250}ms
     then:
       - lambda: |-
+          ${minimalDemo ? 'if (!hp::render_due()) return;' : ''}
           ${
             doc
               ? `static bool initialized = false;

@@ -93,5 +93,8 @@ Con datos ficticios se comprobaron la migración, el movimiento en el lienzo, la
 
 ## Comparación de Inicio con las demos
 
+- [x] Probar en LVGL local con datos ficticios 240 ciclos de apertura y cierre de los detalles de Minimal, alternando Inicio y Habitaciones. Comprobar la posición final en el primer dibujo y el cierre al pulsar fuera.
+- [x] Instalar Minimal sin animaciones por OTA en la Waveshare 7B. Tras una reversión del primer intento, verificar la identidad y la compilación durante 90 segundos, la confirmación de arranque de ESPHome y la recepción de estados de Home Assistant con el detalle abierto. La causa de la primera reversión quedó sin determinar.
+- [ ] Medir en la placa el tiempo entre el toque y el primer dibujo de cada detalle. Repetir aperturas rápidas, alternar entre tarjetas y comprobar el comportamiento tras el reposo.
 - [ ] Comparar en la Waveshare las [capturas de Minimal y Control](studio.md#comparar-las-dos-demos) con los mismos valores de entrada. Revisar recorte, tipografía, iconos, separación y respuesta táctil.
 - [ ] Alternar páginas clásicas y nuevas. Comprobar que se ocultan imágenes y valores anteriores y que se mantiene la fluidez al cambiar el brillo y la posición de la persiana.

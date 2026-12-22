@@ -67,6 +67,34 @@ export function appearance(c: Component) {
   }
 }
 
+// Los dos valores pertenecen a un único sensor y ocupan una sola plaza.
+// Con una columna alta, cada lectura dispone de todo el ancho.
+function ambientPanels(card: DeviceCard, width: number, height: number) {
+  if (card.controls.length || card.readings.length !== 2) return []
+  const temperature = card.readings.find((r) => r.kind === 'temperature')
+  const humidity = card.readings.find((r) => r.kind === 'humidity')
+  if (!temperature || !humidity) return []
+  const stacked = height === 368 && width === 504
+  const w = stacked ? width : (width - 8) / 2
+  const h = stacked ? (height - 8) / 2 : height
+  const compact = w < 504
+  const mid = h / 2
+  return [temperature, humidity].map((reading, i) => ({
+    reading,
+    title: i ? 'Humedad' : 'Temperatura',
+    background: roomPalette[reading.kind]![0],
+    picture: roomPalette[reading.kind]![2]!,
+    bounds: { left: stacked ? 0 : i * (w + 8), top: stacked ? i * (h + 8) : 0, width: w, height: h },
+    iconSize: compact ? 64 : 144,
+    iconX: w - (compact ? 74 : 172),
+    iconY: compact ? 13 : mid - 72,
+    left: compact ? 16 : 30,
+    textWidth: compact ? w - 32 : w - 212,
+    titleY: mid - 60,
+    valueY: mid - 4,
+  }))
+}
+
 // Las tarjetas crecen hasta ocupar la página. Con tres, la primera ocupa ambas filas.
 export function roomAppearance(card: DeviceCard, index: number, count: number) {
   const first = index === 0
@@ -82,10 +110,16 @@ export function roomAppearance(card: DeviceCard, index: number, count: number) {
     (Object.hasOwn(roomPalette, tone) ? roomPalette[tone] : undefined) ??
     (['#1C3047', '#80E5D2', undefined] as const)
   const bright = tone === 'temperature' || tone === 'humidity'
-  const picture = count === 1 && (tone === 'cover' || tone === 'fan') ? 'hero_' + art : art
+  const picture =
+    card.kind === 'contact' && card.primary.kind === 'window'
+      ? 'hero_window'
+      : count === 1 && (tone === 'cover' || tone === 'fan')
+        ? 'hero_' + art
+        : art
   const illustrated = picture?.startsWith('hero_') ?? false
   return {
     bounds,
+    panels: ambientPanels(card, bounds.width, bounds.height),
     background,
     accent,
     picture,
@@ -108,4 +142,4 @@ const roomPalette: Record<string, readonly [string, string, string?]> = {
   motion: ['#412B36', '#FFA4B4'],
   contact: ['#412B36', '#FFA4B4'],
 }
-export const drawer = { compact: 478, wide: 856, duration: 210 }
+export const drawer = { compact: 478, wide: 856 }

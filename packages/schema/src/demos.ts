@@ -1,6 +1,7 @@
 import { discover } from './catalog.ts'
 import { component, roomIcons, type Kind } from './components.ts'
 import { panelDocument } from './document.ts'
+import { cardId, versionTwo } from './domain/card.ts'
 
 const areas = [
   { area_id: 'salon', name: 'Salón' },
@@ -76,18 +77,47 @@ const states = [
   },
 ]
 
+const minimalStates = [
+  {
+    entity_id: 'sensor.humedad_salon',
+    state: '48',
+    area_id: 'salon',
+    attributes: { friendly_name: 'Humedad', device_class: 'humidity', unit_of_measurement: '%' },
+  },
+  {
+    entity_id: 'binary_sensor.ventana',
+    state: 'off',
+    area_id: 'salon',
+    attributes: { friendly_name: 'Ventana del salón', device_class: 'window' },
+  },
+  {
+    entity_id: 'switch.enchufe',
+    state: 'off',
+    area_id: 'cocina',
+    attributes: { friendly_name: 'Enchufe', device_class: 'outlet' },
+  },
+]
+
 export type Demo = 'minimal' | 'control'
 
 /** Documentos reales con inventario ficticio. No consultan el inventario del usuario. */
 export function demoDocument(variant: Demo) {
-  const devices = discover(
-    states,
-    areas,
-    [],
-    states.map(({ entity_id, area_id }) => ({ entity_id, area_id })),
-    '°C',
-  )
   const minimal = variant === 'minimal'
+  const inventory = minimal ? [...states, ...minimalStates] : states
+  const devices = discover(
+    inventory,
+    areas,
+    minimal ? [{ id: 'ambiente', name: 'Ambiente' }] : [],
+    inventory.map(({ entity_id, area_id }) => ({
+      entity_id,
+      area_id,
+      device_id:
+        minimal && ['sensor.ambiente', 'sensor.humedad_salon'].includes(entity_id)
+          ? 'ambiente'
+          : undefined,
+    })),
+    '°C',
+  ).filter((d) => d.domain !== 'todo')
   function tile(
     type: Kind,
     title: string,
@@ -124,11 +154,11 @@ export function demoDocument(variant: Demo) {
   const components = minimal
     ? [
         tile('temperature', 'Temperatura', 'sensor.ambiente', '#FFE0B2', 0, 0, 4, 2),
-        tile('humidity', 'Humedad', 'sensor.humedad', '#B5EFE3', 4, 0, 4, 2),
+        tile('humidity', 'Humedad', 'sensor.humedad_salon', '#B5EFE3', 4, 0, 4, 2),
         ...rooms,
         tile('light-card', 'Luces', 'light.salon', '#FFD28A', 0, 3, 2, 1),
         tile('climate', 'Clima', 'climate.casa', '#95D3FF', 2, 3, 2, 1),
-        tile('cover', 'Persiana', 'cover.persiana', '#C6B4FF', 4, 3, 2, 1),
+        tile('switch', 'Enchufe', 'switch.enchufe', '#85E7D7', 4, 3, 2, 1),
         tile('todo', 'Tareas', 'todo.demo', '#72E6CE', 6, 3, 2, 1),
       ]
     : [
@@ -140,6 +170,12 @@ export function demoDocument(variant: Demo) {
         tile('fan', 'Ventilador', 'fan.techo', '#F1F6FF', 2, 3, 3, 1),
         tile('todo', 'Tareas', 'todo.demo', '#72E6CE', 5, 3, 3, 1),
       ]
+  const selection = versionTwo({ version: 2, todo: 'todo.demo', devices })
+  if (minimal) {
+    const climate = devices.find((d) => d.domain === 'climate')!
+    const preference = selection.cards?.find((p) => p.id === cardId(climate))
+    if (preference) preference.primary = climate.id
+  }
   return panelDocument.parse({
     id: variant,
     name: variant,
@@ -147,6 +183,6 @@ export function demoDocument(variant: Demo) {
     hardware: 'waveshare-7b',
     homePage: 'home',
     pages: [{ id: 'home', name: 'Inicio', components }],
-    selection: { version: 2, todo: 'todo.demo', devices },
+    selection,
   })
 }
