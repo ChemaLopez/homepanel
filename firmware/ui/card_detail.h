@@ -111,16 +111,17 @@ inline void Percent::init(lv_obj_t *root, int y) {
 }
 
 inline void CardView::init(lv_obj_t *parent) {
-  root = box(parent, 0, 0, 1024, 456);
+  const int width = minimal_demo() ? 856 : 1024;
+  root = box(parent, 0, 0, width, 456);
   controls = box(root, 0, 0, 478, 456);
   back.init(root, 16, 10, 70, 58);
   back.set("<", [](int) { close_card(); });
-  name.init(root, 94, 10, 650, 58);
-  prev.init(root, 755, 10, 68, 58);
-  pager.init(root, 830, 10, 100, 58);
-  next.init(root, 938, 10, 68, 58);
+  name.init(root, 94, 10, width - 374, 58);
+  prev.init(root, width - 270, 10, 68, 58);
+  pager.init(root, width - 194, 10, 100, 58);
+  next.init(root, width - 86, 10, 68, 58);
   for (int i = 0; i < 5; ++i)
-    rows[i].init(root, 478, 80 + i * 74, 528, 68);
+    rows[i].init(root, 478, 80 + i * 74, width - 498, 68);
   selected.init(controls, 20, 80, 438, 72);
   power.init(controls, 188, 162);
   adjust.init(controls, 20, 240, 438, 74);
@@ -132,18 +133,36 @@ inline void CardView::init(lv_obj_t *parent) {
   mode.init(controls, 20, 320, 438, 56);
   oscillate.init(controls, 20, 385, 216, 56);
   direction.init(controls, 242, 385, 216, 56);
-  confirmation = box(root, 0, 0, 1024, 456);
-  question.init(confirmation, 90, 64, 844, 124);
-  accept.init(confirmation, 524, 208, 300, 75);
-  cancel.init(confirmation, 200, 208, 300, 75);
-  stop.init(confirmation, 362, 316, 300, 72);
+  if (minimal_demo()) {
+    confirmation = box(root, 0, 0, 478, 456);
+    question.init(confirmation, 20, 64, 438, 124);
+    accept.init(confirmation, 244, 208, 214, 75);
+    cancel.init(confirmation, 20, 208, 214, 75);
+    stop.init(confirmation, 89, 316, 300, 72);
+  } else {
+    confirmation = box(root, 0, 0, 1024, 456);
+    question.init(confirmation, 90, 64, 844, 124);
+    accept.init(confirmation, 524, 208, 300, 75);
+    cancel.init(confirmation, 200, 208, 300, 75);
+    stop.init(confirmation, 362, 316, 300, 72);
+  }
 }
 
 inline void CardView::paint(bool error) {
   auto &c = cards[active_card];
   int focus = c.focus_index(target_item);
   int pages = c.detail_pages();
-  lv_obj_set_x(controls, c.row_count() ? 0 : 273);
+  if (minimal_demo()) {
+    int width = c.row_count() ? 856 : 478;
+    lv_obj_set_width(root, width);
+    lv_obj_set_x(confirmation, (width - 478) / 2);
+    int title_width = pages > 1 ? 482 : width - 110;
+    lv_obj_set_width(name.box, title_width);
+    lv_obj_set_width(name.text, title_width - 10);
+    lv_obj_set_style_text_color(selected.text,
+                                lv_color_hex(room_styles[active_card].ink), 0);
+  } else
+    lv_obj_set_x(controls, c.row_count() ? 0 : 273);
   name.set(error ? "Error de Home Assistant" : c.name);
   prev.set(reading_page ? "<" : "", [](int) {
     if (reading_page)
@@ -180,13 +199,17 @@ inline void CardView::paint(bool error) {
   auto &d = items[featured.index];
   bool ready = index >= 0 && connected && d.ready();
   bool sensor = index < 0;
-  lv_obj_set_y(selected.box, sensor ? 191 : 80);
-  lv_obj_set_height(selected.box, sensor ? 142 : 72);
-  lv_obj_set_style_max_height(selected.text, sensor ? 132 : 64, 0);
+  lv_obj_set_y(selected.box, sensor && !minimal_demo() ? 191 : 80);
+  lv_obj_set_height(selected.box, sensor ? (minimal_demo() ? 356 : 142) : 72);
+  lv_obj_set_style_max_height(selected.text,
+                              sensor ? (minimal_demo() ? 340 : 132) : 64, 0);
   lv_obj_set_style_text_font(
       selected.text,
       sensor ? ::hp_value->get_lv_font() : ::body_font->get_lv_font(), 0);
-  selected.set(featured.name() + "\n" + featured.value());
+  selected.set(featured.name() + (sensor && minimal_demo() ? "\n\n" : "\n") +
+                   featured.value(),
+               nullptr, 0,
+               minimal_demo() ? room_styles[active_card].background : 0x192A40);
   power.set(ready && power_available(d), d.values[0] == "on", power_action,
             index);
   adjust.set(

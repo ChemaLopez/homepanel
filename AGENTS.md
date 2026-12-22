@@ -5,6 +5,7 @@ Antes de editar revisa `git status --short` y conserva los cambios locales. Cons
 ## Dónde intervenir
 
 - En la [capa de dominio](packages/schema/src) mantén separadas las entidades, los dispositivos, las tarjetas y la distribución. Revisa [card.ts](packages/schema/src/domain/card.ts) y [card_state.h](firmware/ui/card_state.h). Conserva alias, lecturas, orden y favoritos al migrar diseños v1 y v2 a v3.
+- Itera la interfaz en la [demo Minimal](docs/studio.md#comparar-las-dos-demos). Conserva sin cambios las vistas y controles aprobados de Clima y Luces, también cuando edites estilos compartidos o LVGL.
 - En [editor](apps/editor/src) conserva la geometría compartida y la simulación local. La vista previa nunca debe accionar dispositivos.
 - En [api](apps/api/src) separa las rutas de la lógica de negocio. Mantén la escucha local, la comprobación de origen y las credenciales en el servidor. Distingue revisión guardada, trabajo en curso y publicación confirmada.
 - El [worker](apps/worker/src) ejecuta ESPHome. Para cambios de generación o de placa sigue también la [guía de firmware](firmware/AGENTS.md).

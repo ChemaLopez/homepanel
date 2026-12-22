@@ -38,15 +38,15 @@ image:
 font:
   - file: assets/fonts/LiberationSans-Regular.ttf
     id: hp_value
-    size: 33
+    size: ${hp_value_size}
     bpp: 4
     glyphsets: [GF_Latin_Core]
     glyphs: "≈☼≡◘↕⌂♦◐□↔◊●"
   - file: assets/fonts/LiberationSans-Regular.ttf
     id: hp_digits
-    size: 55
+    size: ${hp_digits_size}
     bpp: 4
-    glyphs: "0123456789.,- °CF"
+    glyphs: "0123456789.,- °CF%"
 
 esphome:
   includes: [ui/card_state.h, ui/panel_base.h, ui/studio.h, ui/card_detail.h, ui/climate_detail.h, ui/light_detail.h]

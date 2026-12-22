@@ -17,12 +17,33 @@ Copia [.env.example](../.env.example) en `.env` si todavía no lo tienes. Guarda
 
 En una terminal ejecuta `source .venv/bin/activate` y `npm run worker`. En otra ejecuta `npm start`. Abre [Studio en el ordenador](http://127.0.0.1:4173). Para desarrollar puedes ejecutar `npm run dev` en lugar de `npm start`. Vuelve a lanzar el comando cuando cambie el editor Vite. El servidor de desarrollo también carga el archivo `.env` de la raíz.
 
+## Comparar las dos demos
+
+Con Studio en marcha, pulsa **Demos** o abre directamente una de las vistas siguientes. Puedes probarlas sin configurar Home Assistant ni arrancar el worker. Ambas usan el mismo inventario ficticio en memoria. Al cambiar de diseño o pulsar **Restablecer**, se recuperan los valores iniciales. La pestaña del editor conserva tu borrador.
+
+| [Minimal](http://127.0.0.1:4173/?demo=minimal) | [Control](http://127.0.0.1:4173/?demo=control) |
+| --- | --- |
+| [![Inicio con temperatura y humedad destacadas](images/minimal.png)](images/minimal.png) | [![Inicio con estancias a la izquierda y controles a la derecha](images/control.png)](images/control.png) |
+| Consulta el ambiente de un vistazo y entra en una habitación. | Accede directamente a la iluminación, el clima, la persiana y el ventilador. |
+
+**Minimal es la demo de referencia para iterar el producto.** Abre [Salón](images/minimal-salon.png) para ver cómo se distribuyen las tarjetas según los dispositivos de la estancia. Las pestañas superiores cambian de habitación. Cada página admite hasta cuatro dispositivos. Los detalles se deslizan desde la derecha sobre la pantalla de origen. Pulsa la flecha, toca el fondo oscurecido o usa Escape en el navegador para volver.
+
+| [Clima](images/minimal-clima.png) | [Luces](images/minimal-luces.png) |
+| --- | --- |
+| ![Termostato sobre Inicio](images/minimal-clima.png) | ![Ajuste de brillo sobre Salón](images/minimal-luces.png) |
+
+Estas dos vistas son las referencias aprobadas de Minimal. La distribución por estancias y el panel lateral se activan solo en la demo Minimal. Control y los proyectos guardados mantienen su navegación habitual.
+
+Prueba el mismo recorrido en ambos diseños. Abre la persiana, ciérrala y vuelve a **Inicio**. La lectura debe cambiar al 0 %. Añade una tarea y comprueba el contador. Pulsa **Simular desconexión** para revisar los avisos. **Escala 1:1** muestra los 1024 × 600 píxeles de la pantalla. Los controles de comparación quedan fuera del panel.
+
+Para usar estos estilos en tu propio diseño, selecciona una tarjeta de al menos dos columnas y cambia **Estilo** en el inspector. Minimal destaca temperatura y humedad a partir de 4 × 2 celdas. Las tarjetas de una columna, los iconos independientes y los diseños sin estilo explícito usan la presentación clásica.
+
 ## Del inventario al panel
 
 1. Abre **Inventario**. Introduce la URL y un token de larga duración o configura `HOME_ASSISTANT_URL` y `HOME_ASSISTANT_API_KEY` en `.env`. El token del servidor queda vinculado a su URL. **Descubrir** lee los registros, escucha los cambios y reconcilia la selección. Los controles del editor funcionan localmente.
 2. Elige la lista editable de tareas de tu casa en lugar del ejemplo `todo.home`. Selecciona dispositivos, entidades y lecturas. El orden, los alias y los favoritos se conservan en Habitaciones. Al retirar una entidad también se quitan sus componentes. Puedes deshacerlo.
 3. Pulsa un componente de la columna izquierda para colocarlo en el primer hueco. Arrástralo y ajusta tamaño, color, título y enlace en el inspector. Una posición ocupada conserva el diseño anterior. Usa **＋** junto a Inicio para crear una página. Añade un botón de navegación en Inicio y selecciona la página de destino. El botón inferior Inicio vuelve a la página principal.
-4. **Simular** permite abrir detalles y probar controles locales. Tareas y Ajustes muestran un resumen en la simulación. El reloj usa la hora del navegador. La placa utiliza la hora de Home Assistant y su zona configurada.
+4. **Simular** permite abrir detalles y probar controles locales. Las tareas, el diagnóstico, el reinicio y la prueba de pantalla son simulados. Las tareas locales se descartan al salir de la simulación. El reloj usa la hora del navegador. La placa utiliza la hora de Home Assistant y su zona configurada.
 5. Pulsa **Guardar**. **Historial** recupera una revisión para editarla. Volver a guardar genera otra revisión. Al primer arranque, si existe `.studio/legacy/private/panel.config.json` o el borrador original en `configurator/private/panel.config.json`, Studio importa ese borrador sin escribir en él. Puedes indicar otra ruta con `LEGACY_DRAFT`. Los favoritos pasan a Inicio y a páginas enlazadas si hace falta. Los dispositivos no favoritos quedan en Habitaciones.
 6. **Publicar → Validar** genera el proyecto y comprueba su configuración. **Compilar para USB** prepara la imagen de fábrica. Tras terminar, abre **Instalar por USB** en un navegador con Web Serial. Usa el puerto UART1 y un cable de datos. Elegir el puerto y confirmar reemplaza el programa de la placa. Sigue la [vinculación con Home Assistant](home-assistant.md).
 7. Para actualizar una placa ya vinculada conserva las claves de OTA y de API. Comprueba el destino antes de confirmar **Instalar por OTA**. Mantén la alimentación. La confirmación del worker verifica que vuelve a responder el puerto 6053. Verifica también en la pantalla la conexión de Home Assistant y las lecturas.

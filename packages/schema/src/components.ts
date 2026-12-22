@@ -30,6 +30,8 @@ export const binding = z.object({
     .regex(/^(light|sensor|binary_sensor|switch|cover|fan|valve|climate|todo)\.[a-z0-9_]+$/),
   attribute: z.enum(['current_temperature', 'current_humidity', 'brightness']).optional(),
 })
+export const variants = ['classic', 'minimal', 'control'] as const
+export const roomIcons = ['living', 'kitchen', 'bed', 'terrace'] as const
 export const component = z.object({
   id: identifier,
   version: z.literal(1),
@@ -38,6 +40,8 @@ export const component = z.object({
   bindings: z.record(z.string().regex(/^[a-z][a-z_]*$/), binding).default({}),
   properties: z
     .object({
+      variant: z.enum(variants).optional(),
+      roomIcon: z.enum(roomIcons).optional(),
       title: z.string().max(96).default(''),
       accentColor: z
         .string()
@@ -59,7 +63,9 @@ export function compatible(kind: Kind, entity: Device) {
   if (kind === 'temperature' || kind === 'humidity') {
     if (entity.kind) return entity.kind === kind
     if (entity.unit)
-      return kind === 'humidity' ? entity.unit === '%' : ['°C', '°F', 'K', '°'].includes(entity.unit)
+      return kind === 'humidity'
+        ? entity.unit === '%'
+        : ['°C', '°F', 'K', '°'].includes(entity.unit)
   }
   return true
 }

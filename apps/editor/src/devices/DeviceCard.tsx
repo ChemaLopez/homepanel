@@ -1,3 +1,5 @@
+import { roomAppearance } from '@homepanel/schema'
+import { pictureUrl } from '../preview/icons'
 import { useState } from 'react'
 import type { ClimateValues } from '@homepanel/schema/domain/climate.ts'
 import { actuator, type ActuatorValues } from '@homepanel/schema/domain/actuator.ts'
@@ -34,7 +36,9 @@ function Power({ device: d, change }: { device: Device; change: Simulate }) {
     )
   )
     return null
-  return <PowerSwitch name={title(d)} on={on} onToggle={() => change({ state: on ? 'off' : 'on' })} />
+  return (
+    <PowerSwitch name={title(d)} on={on} onToggle={() => change({ state: on ? 'off' : 'on' })} />
+  )
 }
 
 export function DeviceCard({ card, change, request, onOpen }: Props & { onOpen: () => void }) {
@@ -60,16 +64,72 @@ export function DeviceCard({ card, change, request, onOpen }: Props & { onOpen: 
   )
 }
 
+export function MinimalCard({
+  card,
+  change,
+  request,
+  onOpen,
+  position,
+  count,
+  offline,
+}: Props & { onOpen: () => void; position: number; count: number; offline: boolean }) {
+  const d = card.controls.length === 1 ? card.controls[0] : undefined
+  const value = offline
+    ? 'Sin conexión'
+    : d?.domain === 'cover' && available(d.state) && d.current_position != null
+      ? d.current_position + ' %'
+      : summary(card)
+  const { bounds, background, accent, ink, picture, illustrated } = roomAppearance(
+    card,
+    position,
+    count,
+  )
+  const big = /^[0-9., °CF%-]+$/.test(value)
+  const status =
+    d?.domain === 'climate' && available(d.state)
+      ? readingValue(card.readings.find((r) => r.entity === d && !r.attribute)!)
+      : undefined
+  return (
+    <div
+      className={
+        'tile' + (illustrated ? ' illustrated' : '') + (bounds.height > 200 ? ' tall' : '')
+      }
+      style={{ ...bounds, background, color: ink }}
+    >
+      <button className="card-face" onClick={onOpen}>
+        {picture ? (
+          <img alt="" src={pictureUrl(picture)} />
+        ) : (
+          <i aria-hidden style={{ color: accent }}>
+            {cardIcons[card.kind]}
+          </i>
+        )}
+        <b>{card.name}</b>
+        <span className={big ? 'numeric' : ''} style={{ color: accent }}>
+          {value}
+        </span>
+        <em>{status && status !== value ? status : cardLabels[card.kind]} · Detalle &gt;</em>
+      </button>
+      {d && <Power device={d} change={(patch) => change(d.id, patch)} />}
+      {d && available(d.state) && (d.domain === 'cover' || d.domain === 'valve') && (
+        <TravelButtons device={d} request={request} />
+      )}
+    </div>
+  )
+}
+
 export function CardDetail({
+  minimal = false,
   card,
   change,
   request,
   adjust,
   close,
-}: Props & { adjust: (id: string) => void; close: () => void }) {
+}: Props & { minimal?: boolean; adjust: (id: string) => void; close: () => void }) {
   const [selected, select] = useState('')
   const [page, setPage] = useState(0)
   const { control: d, focus, rows } = detailReadings(card, selected)
+  const { background, ink } = roomAppearance(card, 0, 1)
   const pages = Math.max(1, Math.ceil(rows.length / 5))
   const index = Math.min(page, pages - 1)
   return (
@@ -81,15 +141,21 @@ export function CardDetail({
         <b>{card.name}</b>
         {pages > 1 && (
           <>
-            <button disabled={!index} onClick={() => setPage(index - 1)}>‹</button>
-            <span>{index + 1} / {pages}</span>
-            <button disabled={index + 1 === pages} onClick={() => setPage(index + 1)}>›</button>
+            <button disabled={!index} onClick={() => setPage(index - 1)}>
+              ‹
+            </button>
+            <span>
+              {index + 1} / {pages}
+            </span>
+            <button disabled={index + 1 === pages} onClick={() => setPage(index + 1)}>
+              ›
+            </button>
           </>
         )}
       </div>
       <div className="card-body">
         <div className={d ? 'card-controls' : 'card-controls measurement'} key={d?.id}>
-          <div className="focus-reading">
+          <div className="focus-reading" style={minimal ? { background, color: ink } : undefined}>
             <b>{focus.name}</b>
             <span>{readingValue(focus)}</span>
           </div>
@@ -97,7 +163,11 @@ export function CardDetail({
             <>
               <Power device={d} change={(patch) => change(d.id, patch)} />
               {actuator(d) && (
-                <ActuatorControls device={d} request={request} change={(patch) => change(d.id, patch)} />
+                <ActuatorControls
+                  device={d}
+                  request={request}
+                  change={(patch) => change(d.id, patch)}
+                />
               )}
               {(d.domain === 'climate' || (d.domain === 'light' && !!d.controls.length)) && (
                 <button onClick={() => adjust(d.id)}>Ajustar ›</button>
@@ -109,11 +179,7 @@ export function CardDetail({
           {rows.slice(index * 5, index * 5 + 5).map((r) => {
             const control = !r.attribute && card.controls.includes(r.entity)
             return (
-              <button
-                key={r.id}
-                disabled={!control}
-                onClick={() => select(r.id)}
-              >
+              <button key={r.id} disabled={!control} onClick={() => select(r.id)}>
                 <b>{r.name}</b>
                 <span>
                   {readingValue(r)}

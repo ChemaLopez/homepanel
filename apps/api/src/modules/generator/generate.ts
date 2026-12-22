@@ -9,9 +9,11 @@ import { stringify } from 'yaml'
 import {
   validate,
   panelDocument,
-  pixels,
+  appearance,
+  roomAppearance,
+  drawer,
   source,
-  definitions,
+  panelFonts,
   type PanelDocument,
 } from '@homepanel/schema'
 
@@ -25,7 +27,11 @@ const literal = (s?: string) =>
  * Traduce el diseño validado a suscripciones, acciones y tablas LVGL.
  * @throws Si el diseño o las sustituciones de ESPHome son inválidos.
  */
-export function generate(input: PanelConfig | PanelDocument, settings: Settings): string {
+export function generate(
+  input: PanelConfig | PanelDocument,
+  settings: Settings,
+  minimalDemo = false,
+): string {
   const doc = input.version === 3 ? panelDocument.parse(input) : undefined
   const config = input.version === 3 ? doc!.selection : input
   validate(config)
@@ -44,6 +50,9 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
     timezone,
     screen_timeout,
     todo_entity: config.todo,
+    hp_body_size: String(panelFonts.body),
+    hp_value_size: String(panelFonts.value),
+    hp_digits_size: String(panelFonts.digits),
   }
   const layout = cards(config)
   const init = [
@@ -51,6 +60,14 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
     'hp::cards.reserve(' + layout.length + ');',
   ]
   const sensors = []
+  if (minimalDemo) init.push('hp::drawer_duration = ' + drawer.duration + ';')
+  const pictures = new Set<string>()
+  function imageSource(name?: string) {
+    if (!name) return 'nullptr'
+    pictures.add(name)
+    return '[](){ return id(hp_art_' + name + ')->get_lv_image_dsc(); }'
+  }
+  const hex = (color: string) => '0x' + color.slice(1)
   const actions = new Map<string, Operation>()
   const list = (strings: string[]) => '{' + strings.map(literal).join(',') + '}'
   const groups = rooms(layout)
@@ -68,9 +85,17 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
   let index = 0
   for (const [area, group] of groups.entries()) {
     init.push('hp::areas.push_back(' + literal(group.name) + ');')
-    for (const card of group.devices) {
+    for (const [position, card] of group.devices.entries()) {
+      const roomStyle = roomAppearance(
+        card,
+        position % 4,
+        Math.min(4, group.devices.length - position + (position % 4)),
+      )
+      const { left, top, width, height } = roomStyle.bounds
       const indices = new Map(card.device.entities.map((d, i) => [d.id, index + i]))
-      const ambient = card.readings.find((r) => r.kind === 'temperature' && r.entity.domain === 'sensor')
+      const ambient = card.readings.find(
+        (r) => r.kind === 'temperature' && r.entity.domain === 'sensor',
+      )
       for (const d of card.device.entities) {
         const climate = d.domain === 'climate'
         const { mask, fields, operations } = adapter(d, card.readings)
@@ -82,7 +107,8 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
         const low = d.domain === 'light' ? d.min : undefined
         const high = d.domain === 'light' ? d.max : undefined
         const min = low && Number.isSafeInteger(low) && low > 0 ? low : 2000
-        const max = high && Number.isSafeInteger(high) && high > min ? high : Math.max(6500, min + 1)
+        const max =
+          high && Number.isSafeInteger(high) && high > min ? high : Math.max(6500, min + 1)
         const args = [
           literal(d.id),
           literal(title(d)),
@@ -99,7 +125,9 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
         init.push('hp::items.push_back({' + args.join(',') + '});')
         if (climate) {
           init.push(
-            'hp::add_climate({' + [d.min, d.max, d.step, list(d.modes), list(d.fans)].join(',') + '});',
+            'hp::add_climate({' +
+              [d.min, d.max, d.step, list(d.modes), list(d.fans)].join(',') +
+              '});',
           )
         }
         for (const [slot, attribute] of [undefined, ...fields].entries()) {
@@ -143,6 +171,23 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
         card.controls.length ? indices.get(card.controls[0]!.id) : -1,
         '{' + readings.join(',') + '}',
       ]
+      if (minimalDemo) {
+        const style =
+          '{' +
+          [
+            left,
+            top,
+            width,
+            height,
+            hex(roomStyle.background),
+            hex(roomStyle.accent),
+            hex(roomStyle.ink),
+            roomStyle.illustrated,
+            imageSource(roomStyle.picture),
+          ].join(',') +
+          '}'
+        init.push('hp::room_styles.push_back(' + style + ');')
+      }
       cardIndex++
       init.push('hp::cards.push_back({' + args.join(',') + '});')
     }
@@ -155,19 +200,19 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
     )
     for (const [page, p] of doc.pages.entries())
       for (const c of p.components) {
-        const { left, top, width, height } = pixels(c.layout)
+        const { bounds, label, background, radius, face } = appearance(c)
+        const { left, top, width, height } = bounds
         const b = source(c),
           entity = entities.get(b?.entityId ?? '')
         const props = c.properties
-        const title = c.type === 'icon' ? props.icon : props.title || definitions[c.type][0]
         const args = [
           page,
           left,
           top,
           width,
           height,
-          literal(title),
-          '0x' + props.accentColor.slice(1),
+          literal(label),
+          hex(props.accentColor),
           entity?.card ?? -1,
           (c.type === 'device' || c.type === 'strip') && !b?.attribute ? -1 : (entity?.item ?? -1),
           b?.attribute === 'current_temperature'
@@ -182,6 +227,24 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
           c.type === 'clock',
           c.type === 'todo',
           props.showBrightness,
+          hex(background),
+          radius,
+          face
+            ? '{' +
+              [
+                face.left,
+                face.textWidth,
+                face.titleY,
+                face.valueY,
+                hex(face.titleColor),
+                hex(face.valueColor),
+                face.digits,
+                face.iconX,
+                face.iconY,
+                imageSource(face.picture),
+              ].join(',') +
+              '}'
+            : '{}',
         ]
         init.push('hp::components.push_back({' + args.join(',') + '});')
       }
@@ -204,6 +267,17 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
 ${!parameter || extra ? '' : '            ' + parameter + ': !lambda return payload;\n'}${extra}          on_error:
             - lambda: hp::error_until = millis() + 4000;`
   })
+  const images = pictures.size
+    ? stringify({
+        image: [...pictures].map((name) => ({
+          platform: 'file',
+          id: 'hp_art_' + name,
+          file: 'assets/icons/studio/' + name + '.svg',
+          type: 'RGB',
+          transparency: 'alpha_channel',
+        })),
+      })
+    : ''
   return `# Generado por HomePanel. Editar en el configurador.
 substitutions: ${stringify(substitutions, { collectionStyle: 'flow', lineWidth: 0, defaultStringType: 'QUOTE_DOUBLE' }).trim()}
 packages:
@@ -217,8 +291,8 @@ packages:
   clock: !include core/time.yaml
   tasks: !include integrations/homeassistant/todo.yaml
   operations: !include features/todo/actions.yaml
-esphome:
-  includes: [ui/panel.h]
+${images}esphome:
+  includes: [ui/${minimalDemo ? 'minimal' : 'panel'}.h]
   on_boot:
     priority: 800
     then:

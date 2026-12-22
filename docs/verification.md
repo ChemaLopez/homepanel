@@ -90,3 +90,8 @@ Con datos ficticios se comprobaron la migración, el movimiento en el lienzo, la
 - [ ] Cambiar de página, volver a Inicio y abrir Habitaciones, Tareas y Ajustes. Comprobar lecturas compartidas entre páginas y detalles.
 - [ ] Contrastar las entidades elegidas con Home Assistant. Verificar confirmación y parada en una instalación de prueba segura.
 - [ ] Publicar por OTA, observar la reconexión al puerto 6053 y confirmar la API nativa con el ordenador apagado.
+
+## Comparación de Inicio con las demos
+
+- [ ] Comparar en la Waveshare las [capturas de Minimal y Control](studio.md#comparar-las-dos-demos) con los mismos valores de entrada. Revisar recorte, tipografía, iconos, separación y respuesta táctil.
+- [ ] Alternar páginas clásicas y nuevas. Comprobar que se ocultan imágenes y valores anteriores y que se mantiene la fluidez al cambiar el brillo y la posición de la persiana.

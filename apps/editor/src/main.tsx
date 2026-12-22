@@ -10,6 +10,7 @@ import { Console } from './publishing/Console'
 import { api, note, type Revision } from './api'
 import './preview.css'
 import './studio.css'
+import { Demos } from './preview/Demos'
 
 function App() {
   const { doc, page, past, future, travel, add, edit, note: status } = useEditor()
@@ -123,6 +124,9 @@ function App() {
           ))}
         </select>
         <div className="spacer" />
+        <a className="demo-link" href="?demo=minimal" target="_blank" rel="noopener">
+          Demos ↗
+        </a>
         <button
           onClick={() => {
             preview(!simulate)
@@ -139,7 +143,11 @@ function App() {
         </button>
       </div>
       <aside>
-        <button className="inventory" disabled={simulate} onClick={() => dialog.current?.showModal()}>
+        <button
+          className="inventory"
+          disabled={simulate}
+          onClick={() => dialog.current?.showModal()}
+        >
           <span className={live ? 'online' : ''}>●</span> Inventario <span>↗</span>
         </button>
         <h3>Componentes</h3>
@@ -225,4 +233,7 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+const demo = new URLSearchParams(location.search).get('demo')
+createRoot(document.getElementById('root')!).render(
+  demo === 'minimal' || demo === 'control' ? <Demos initial={demo} /> : <App />,
+)

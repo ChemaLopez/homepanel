@@ -1,6 +1,10 @@
+substitutions:
+  hp_body_size: "26"
+  hp_value_size: "33"
+  hp_digits_size: "55"
 font:
   - file: assets/fonts/LiberationSans-Regular.ttf
     id: body_font
-    size: 26
+    size: ${hp_body_size}
     bpp: 4
     glyphsets: [GF_Latin_Core]

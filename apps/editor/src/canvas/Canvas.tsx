@@ -1,17 +1,24 @@
 import { DndContext, PointerSensor, useDraggable, useSensor, useSensors } from '@dnd-kit/core'
 import { useEffect, useState } from 'react'
-import { definitions, pixels, source, type Component } from '@homepanel/schema'
+import {
+  appearance,
+  panelFonts,
+  source,
+  type Component,
+  type PanelDocument,
+} from '@homepanel/schema'
 import { climateLabel } from '@homepanel/schema/domain/climate.ts'
 import { cards, summary } from '@homepanel/schema/domain/card.ts'
 import { displayed, available } from '@homepanel/schema/domain/device.ts'
 import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
-import { Screen } from '../preview/Screen'
+import { Screen, Header } from '../preview/Screen'
 import { useEditor } from '../store/editor'
 
-function value(c: Component, config: PanelConfig, clock: string) {
+import { pictureUrl } from '../preview/icons'
+
+function value(c: Component, config: PanelConfig, clock: string, styled: boolean) {
   const b = source(c)
   if (c.type === 'clock') return clock
-  if (c.type === 'todo') return '--'
   const d = config.devices.find((d) => d.id === b?.entityId)
   if (!d) return ''
   if (!available(d.state)) return 'No disponible'
@@ -19,13 +26,14 @@ function value(c: Component, config: PanelConfig, clock: string) {
     return d.brightness == null ? '--' : Math.round((d.brightness * 100) / 255) + ' %'
   if (d.domain === 'climate' && b?.attribute && b.attribute !== 'brightness')
     return d[b.attribute] == null
-      ? '--'
+      ? 'No disponible'
       : d[b.attribute] + ' ' + (b.attribute === 'current_humidity' ? '%' : (d.unit ?? '°'))
   if (c.type === 'device' || c.type === 'strip')
     return summary(cards(config).find((x) => x.device.entities.includes(d))!)
   if (d.domain === 'light' && !c.properties.showBrightness)
     return d.state === 'on' ? 'Encendido' : 'Apagado'
-  if (d.domain === 'climate') return climateLabel(d.state!)
+  if (d.domain === 'cover' && styled && d.current_position != null) return d.current_position + ' %'
+  if (d.domain === 'climate') return climateLabel(d.hvac_action || d.state!)
   return displayed(d)
 }
 
@@ -36,11 +44,15 @@ function Tile({
   clock,
   scale,
   activate,
+  pending,
+  offline,
 }: {
   c: Component
   config: PanelConfig
   clock: string
   scale: number
+  pending?: number
+  offline?: boolean
   activate?: Activate
 }) {
   const { selected } = useEditor()
@@ -49,8 +61,16 @@ function Tile({
     disabled: !!activate,
   })
   const props = c.properties
-  const label = c.type === 'icon' ? props.icon : props.title || definitions[c.type][0]
-  const detail = value(c, config, clock)
+  const { label, bounds, background, radius, face } = appearance(c)
+  const detail =
+    c.type === 'todo'
+      ? String(pending ?? '--')
+      : offline && source(c)
+        ? 'Sin conexión'
+        : value(c, config, clock, !!face)
+  const small =
+    face && face.textWidth < 220 && (detail === 'Sin conexión' || detail === 'No disponible')
+  const big = face?.digits && /^[0-9., °CF%-]+$/.test(detail)
   function click() {
     if (!activate) return useEditor.setState({ selected: c.id })
     if (c.type === 'navigation') useEditor.setState({ page: props.target })
@@ -64,7 +84,9 @@ function Tile({
       onClick={click}
       className={'piece ' + (!activate && selected === c.id ? 'picked' : '')}
       style={{
-        ...pixels(c.layout),
+        ...bounds,
+        background,
+        borderRadius: radius,
         color: props.accentColor,
         transform: transform
           ? 'translate(' + transform.x / scale + 'px,' + transform.y / scale + 'px)'
@@ -72,11 +94,52 @@ function Tile({
         zIndex: transform ? 3 : 1,
       }}
     >
-      {label}
-      {detail && (
+      {face ? (
         <>
-          <br />
-          {detail}
+          {face.picture && (
+            <img
+              alt=""
+              draggable={false}
+              src={pictureUrl(face.picture)}
+              style={{ left: face.iconX, top: face.iconY }}
+            />
+          )}
+          <span
+            style={{
+              left: face.left,
+              top: face.titleY,
+              width: face.textWidth,
+              color: face.titleColor,
+              fontSize: panelFonts.body,
+              lineHeight: '32px',
+            }}
+          >
+            {label}
+          </span>
+          {detail && (
+            <span
+              style={{
+                left: face.left,
+                top: face.valueY,
+                width: face.textWidth,
+                color: face.valueColor,
+                fontSize: small ? panelFonts.body : big ? panelFonts.digits : panelFonts.value,
+                lineHeight: big ? '68px' : '42px',
+              }}
+            >
+              {detail}
+            </span>
+          )}
+        </>
+      ) : (
+        <>
+          {label}
+          {detail && (
+            <>
+              <br />
+              {detail}
+            </>
+          )}
         </>
       )}
     </button>
@@ -87,12 +150,19 @@ export function Canvas({
   scale,
   simulate,
   config,
+  demo,
+  offline,
 }: {
   scale: number
+  demo?: PanelDocument
+  offline?: boolean
   simulate: boolean
   config: PanelConfig
 }) {
-  const { doc, page, update } = useEditor()
+  const editor = useEditor()
+  const { update } = editor
+  const doc = demo ?? editor.doc
+  const page = demo?.homePage ?? editor.page
   const [clock, tick] = useState('')
   useEffect(() => {
     const refresh = () =>
@@ -103,15 +173,15 @@ export function Canvas({
   }, [])
   const p = doc.pages.find((p) => p.id === page)!
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
-  const content = (config: PanelConfig, activate?: Activate) => (
+  const content = (config: PanelConfig, activate?: Activate, pending?: number) => (
     <div
       className={'surface ' + (activate ? '' : 'editing')}
       onClick={(e) => {
-        if (e.currentTarget === e.target) useEditor.setState({ selected: undefined })
+        if (!activate && e.currentTarget === e.target) useEditor.setState({ selected: undefined })
       }}
     >
       {p.components.map((c) => (
-        <Tile key={c.id} {...{ c, config, clock, scale, activate }} />
+        <Tile key={c.id} {...{ c, config, clock, scale, activate, pending, offline }} />
       ))}
     </div>
   )
@@ -121,17 +191,16 @@ export function Canvas({
         {simulate ? (
           <Screen
             config={config}
+            demo={!!demo}
+            minimal={demo?.id === 'minimal'}
+            offline={offline}
             renderHome={content}
-            resetHome={() => useEditor.setState({ page: doc.homePage })}
+            resetHome={() => !demo && useEditor.setState({ page: doc.homePage })}
           />
         ) : (
           <div className="frame">
             <div className="screen">
-              <div className="top">
-                <b>HomePanel</b>
-                <span>{clock}</span>
-                <span>Vista local</span>
-              </div>
+              <Header />
               <DndContext
                 sensors={sensors}
                 onDragEnd={({ active, delta }) => {

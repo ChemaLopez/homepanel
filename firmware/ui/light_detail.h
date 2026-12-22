@@ -3,7 +3,8 @@
 #include <esp_heap_caps.h>
 namespace hp {
 struct LightView {
-  lv_obj_t *root = nullptr, *wheel, *cursor, *sample, *white, *sliders[5]{};
+  lv_obj_t *root = nullptr, *wheel, *cursor, *sample, *white, *tracks,
+           *sliders[5]{};
   PowerSwitch power;
   Tile back, title, modes[3], presets[8], whites[3], effect, labels[5],
       values[5];
@@ -109,13 +110,14 @@ struct LightView {
 };
 inline LightView light_view;
 inline void LightView::init(lv_obj_t *parent, lv_obj_t *bar) {
-  root = box(parent, 0, 0, 1024, 456);
+  const int width = minimal_demo() ? 856 : 1024;
+  root = box(parent, 0, 0, width, 456);
   back.init(root, 20, 12, 65, 58);
   back.set("<", [](int) { choose(-1); }, 0, 0x254362);
   sample = box(root, 98, 22, 38, 38);
   lv_obj_set_style_radius(sample, LV_RADIUS_CIRCLE, 0);
   title.init(root, 146, 12, 322, 58);
-  power.init(root, 904, 13);
+  power.init(root, width - 120, 13);
   for (int i = 0; i < 3; i++)
     modes[i].init(root, 477 + i * 132, 12, 125, 58);
   white = box(root, 98, 157, 200, 200);
@@ -127,21 +129,24 @@ inline void LightView::init(lv_obj_t *parent, lv_obj_t *bar) {
     lv_obj_set_style_outline_pad(presets[i].box, 2, 0);
     lv_obj_set_ext_click_area(presets[i].box, 3);
   }
-  box(root, 396, 87, 606, 350, 0x17273c);
+  tracks = box(root, 396, 87, width - 418, 350, 0x17273c);
   for (int i = 0; i < 3; i++)
-    whites[i].init(root, 421 + i * 188, 233, 178, 65);
-  effect.init(root, 425, 159, 545, 80);
+    whites[i].init(root, minimal_demo() ? 402 + i * 144 : 421 + i * 188, 233,
+                   minimal_demo() ? 140 : 178, 65);
+  effect.init(root, minimal_demo() ? 412 : 425, 159, minimal_demo() ? 400 : 545,
+              80);
   const int colors[] = {0xff4959, 0x24e28a, 0x528bff, 0xafd6ff, 0xffe6c6};
   const int ys[] = {134, 216, 298, 165, 386};
   for (int i = 0; i < 5; i++) {
     int y = ys[i];
     labels[i].init(root, 399, y - 30, 111, 60);
-    values[i].init(root, 883, y - 30, 118, 60);
+    values[i].init(root, minimal_demo() ? 724 : 883, y - 30,
+                   minimal_demo() ? 110 : 118, 60);
     if (i == 4)
       lv_obj_set_parent(bar, root);
     auto *s = sliders[i] = i == 4 ? bar : lv_slider_create(root);
-    lv_obj_set_pos(s, 537, y - 17);
-    lv_obj_set_size(s, 326, 34);
+    lv_obj_set_pos(s, minimal_demo() ? 524 : 537, y - 17);
+    lv_obj_set_size(s, minimal_demo() ? 187 : 326, 34);
     lv_slider_set_range(s, i == 4 ? 1 : 0, 255);
     lv_obj_set_ext_click_area(s, 14);
     lv_obj_set_style_bg_opa(s, LV_OPA_COVER, LV_PART_MAIN);
@@ -173,6 +178,18 @@ inline void LightView::open(lv_obj_t *parent, lv_obj_t *bar, Item &item) {
   if (!wheel && (item.mask & 4))
     init_wheel();
   show(root, true);
+  // Una luminaria regulable sin color solo necesita un deslizador.
+  if (minimal_demo()) {
+    bool compact = item.mask == 1;
+    lv_obj_set_width(root, compact ? 478 : 856);
+    lv_obj_set_x(power.button, compact ? 358 : 736);
+    lv_obj_set_pos(white, compact ? 139 : 98, compact ? 98 : 157);
+    show(tracks, !compact);
+    lv_obj_set_pos(labels[4].box, compact ? 12 : 399, 356);
+    lv_obj_set_pos(values[4].box, compact ? 356 : 724, 356);
+    lv_obj_set_x(sliders[4], compact ? 128 : 524);
+    lv_obj_set_width(sliders[4], compact ? 214 : 187);
+  }
   edited = 0;
   dragging = false;
   mode = (item.mask & 4) ? 0 : (item.mask & 2) ? 1 : (item.mask & 8) ? 2 : 3;
@@ -228,7 +245,12 @@ inline void LightView::paint(bool error) {
   const char *names[] = {"Color", "Blancos", "Efectos"};
   const int bits[] = {4, 2, 8};
   int tabs = !!(item.mask & 4) + !!(item.mask & 2) + !!(item.mask & 8);
-  int x = 888 - 132 * tabs;
+  int x = (minimal_demo() ? 724 : 888) - 132 * tabs;
+  if (minimal_demo()) {
+    int width = (tabs > 1 ? x : (item.mask == 1 ? 358 : 724)) - 152;
+    lv_obj_set_width(title.box, width);
+    lv_obj_set_width(title.text, width - 10);
+  }
   for (int i = 0; i < 3; i++) {
     bool visible = ready && tabs > 1 && (item.mask & bits[i]);
     if (visible) {

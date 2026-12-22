@@ -1,0 +1,202 @@
+.panel-content,
+.panel-content > .surface,
+.room-page {
+  position: relative;
+  height: 456px;
+}
+.room-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+}
+.screen .room-tabs button {
+  flex: 1;
+  background: #20334a;
+  height: 72px;
+  white-space: nowrap;
+  border-radius: 12px;
+}
+.screen .room-tabs [aria-pressed='true'] {
+  background: #b5efe3;
+  color: #102b33;
+}
+.room-page .empty {
+  height: 368px;
+  display: grid;
+  place-items: center;
+  color: #a9bdd8;
+}
+.drawer-shade {
+  position: absolute;
+  inset: 62px 0 82px;
+  z-index: 4;
+  overflow: hidden;
+}
+.screen .drawer-shade .dismiss {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 50%);
+  border-radius: 0;
+}
+.drawer {
+  position: absolute;
+  right: 0;
+  height: 456px;
+  overflow: hidden;
+  background: #0b1422;
+  animation: slide-in ease-out;
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer {
+    animation-name: none;
+  }
+}
+.drawer > * {
+  height: 100%;
+}
+.drawer .light-header,
+.drawer .light-body {
+  min-width: 0;
+}
+.drawer .light-header b {
+  min-width: 0;
+}
+.drawer .spectrum,
+.drawer .thermostat {
+  flex: none;
+}
+.drawer.compact .light-body {
+  display: grid;
+  grid-template-rows: 246px 98px;
+  gap: 0;
+}
+.drawer.compact .white-sample {
+  width: 100%;
+  height: 230px;
+  gap: 0;
+  font-size: 0;
+}
+.drawer.compact .white-sample span {
+  box-shadow: none;
+}
+.drawer.compact .light-controls {
+  height: 96px;
+  background: none;
+  padding: 0;
+}
+.drawer .light-slider {
+  grid-template-columns: 84px minmax(0, 1fr) 90px;
+}
+.drawer .light-slider input {
+  min-width: 0;
+}
+.drawer .white-presets button {
+  padding: 12px 4px;
+  font-size: 23px;
+}
+.drawer .confirmation {
+  padding: 20px;
+}
+.screen .room-page .tile {
+  position: absolute;
+  border-radius: 20px;
+}
+.room-page .tile .power-switch {
+  right: 24px;
+  top: calc(50% - 28px);
+}
+.room-page .tile .travel {
+  bottom: 12px;
+  left: 20px;
+  width: 462px;
+  padding: 0;
+}
+.drawer .card-detail .light-header {
+  grid-template-columns: 70px minmax(0, 1fr);
+}
+.drawer .card-detail .light-header:has(button:nth-child(3)) {
+  grid-template-columns: 70px minmax(0, 1fr) 68px 100px 68px;
+}
+.drawer .card-body {
+  grid-template-columns: 438px minmax(0, 1fr);
+}
+.drawer .measurement .focus-reading {
+  top: 0;
+  height: 356px;
+  gap: 20px;
+}
+.room-page {
+  .card-face > * {
+    position: absolute;
+    left: 28px;
+    right: 32px;
+    text-align: left;
+    font-style: normal;
+  }
+  .card-face i,
+  .card-face img {
+    left: 22px;
+    top: calc(50% - 56px);
+    font-size: 33px;
+  }
+  .illustrated .card-face img {
+    left: auto;
+    right: 22px;
+    top: calc(50% - 72px);
+  }
+  .card-face b {
+    top: calc(50% - 53px);
+    left: 72px;
+  }
+  .illustrated .card-face b {
+    left: 28px;
+  }
+  .illustrated .card-face :is(b, span, em) {
+    right: 184px;
+  }
+  .card-face span {
+    top: calc(50% - 6px);
+    font-size: 33px;
+    transform: none;
+  }
+  .card-face .numeric {
+    top: calc(50% - 12px);
+    font-size: 55px;
+  }
+  .tile:has(.power-switch) .card-face :is(b, span, em) {
+    right: 144px;
+  }
+  .card-face em {
+    top: calc(100% - 60px);
+  }
+  .tile:has(.travel) .card-face > * {
+    transform: translateY(-30px);
+  }
+  .tile:has(.travel) .card-face span {
+    top: calc(50% - 6px);
+    font-size: 33px;
+  }
+  .tile:not(.tall) em,
+  .tile:has(.travel) em {
+    display: none;
+  }
+  .tile.illustrated .card-face img {
+    transform: none;
+  }
+  .tile.illustrated .power-switch {
+    top: auto;
+    bottom: 22px;
+    right: 44px;
+  }
+  .tile.illustrated:has(.power-switch) .card-face :is(b, span, em) {
+    right: 184px;
+  }
+}

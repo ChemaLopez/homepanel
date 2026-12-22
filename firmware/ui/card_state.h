@@ -109,6 +109,15 @@ struct Reading {
                : v + " " + (slot == 5 ? "%" : d.unit);
   }
 };
+struct RoomStyle {
+  int x, y, width, height, background, accent, ink;
+  bool illustrated;
+  lv_image_dsc_t *(*picture)();
+};
+// La vista de prueba se activa exclusivamente desde el generador de la demo.
+inline std::vector<RoomStyle> room_styles;
+inline int drawer_duration = 0;
+inline bool minimal_demo() { return drawer_duration > 0; }
 struct Card {
   int area;
   bool favorite;
@@ -116,6 +125,17 @@ struct Card {
   bool strip;
   int primary, quick, first;
   std::vector<Reading> readings;
+
+  // El termostato ya presenta su propia lectura de temperatura ambiente.
+  bool direct() const {
+    if (readings.size() == 1)
+      return true;
+    return minimal_demo() && quick >= 0 && items[quick].climate >= 0 &&
+           std::all_of(
+               readings.begin(), readings.end(), [this](const Reading &r) {
+                 return r.index == quick && (r.slot == 0 || r.slot == 2);
+               });
+  }
   int focus_index(int target) const {
     if (target >= 0)
       for (int i = 0; i < int(readings.size()); ++i)
@@ -165,12 +185,13 @@ inline void open_card(int index) {
   reading_page = 0;
   auto &card = cards[index];
   target_item = card.first;
-  if (card.readings.size() == 1 && card.quick >= 0 &&
+  if (card.direct() && card.quick >= 0 && (!minimal_demo() || connected) &&
       items[card.quick].ready() &&
       (items[card.quick].climate >= 0 ||
        (items[card.quick].is("light.") && items[card.quick].mask)))
     detail = card.quick;
-  open_rooms();
+  if (!minimal_demo())
+    open_rooms();
 }
 inline void command(int index, string key, string value = "") {
   if (connected && index >= 0 && items[index].ready())
@@ -178,7 +199,7 @@ inline void command(int index, string key, string value = "") {
 }
 inline void choose(int index) {
   detail = index;
-  if (index < 0 && active_card >= 0 && cards[active_card].readings.size() == 1)
+  if (index < 0 && active_card >= 0 && cards[active_card].direct())
     close_card();
   dirty = true;
 }

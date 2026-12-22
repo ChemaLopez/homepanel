@@ -29,12 +29,16 @@ jobs:
           npm run setup
           node --input-type=module <<'JS'
           import { writeFileSync } from 'node:fs'
-          import { migrateDocument } from '@homepanel/schema'
+          import { demoDocument, migrateDocument } from '@homepanel/schema'
           import { generate } from './apps/api/src/modules/generator/generate.ts'
           import { readSettings } from './apps/api/src/modules/generator/settings.ts'
-          const doc = migrateDocument({version: 2, todo: 'todo.home', devices: []})
-          const yaml = generate(doc, readSettings('firmware/settings.yaml'))
-          writeFileSync('firmware/panel.yaml', yaml, {flag: 'wx'})
+          const settings = readSettings('firmware/settings.yaml')
+          const classic = migrateDocument({version: 2, todo: 'todo.home', devices: []})
+          for (const doc of [classic, demoDocument('minimal'), demoDocument('control')]) {
+            writeFileSync('firmware/' + doc.id + '.yaml', generate(doc, settings, doc.id === 'minimal'), {flag: 'wx'})
+          }
           JS
-          esphome config firmware/panel.yaml >/dev/null
-          esphome compile firmware/panel.yaml
+          for name in homepanel minimal control; do
+            esphome config "firmware/$name.yaml" >/dev/null
+            esphome compile "firmware/$name.yaml"
+          done

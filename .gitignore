@@ -10,7 +10,6 @@ __pycache__/
 *.log
 .vscode/
 .DS_Store
-/arduino-ide-bin/
 /firmware/panel.yaml
 /firmware/panel.yaml.tmp
 

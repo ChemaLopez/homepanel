@@ -32,10 +32,11 @@ struct ClimateView {
     bool with_icons;
     void init(lv_obj_t *parent, int y, const char *text, bool icons) {
       with_icons = icons;
-      label.init(parent, 22, y, 540, 40);
+      label.init(parent, 22, y, minimal_demo() ? 386 : 540, 40);
       lv_obj_set_style_text_align(label.text, LV_TEXT_ALIGN_LEFT, 0);
       label.set(text, nullptr, 0, 0x17273C);
-      container = box(parent, 20, y + 47, 566, icons ? 113 : 75, 0x17273C);
+      container = box(parent, 20, y + 47, minimal_demo() ? 398 : 566,
+                      icons ? 113 : 75, 0x17273C);
       lv_obj_set_scrollable(container, true);
       lv_obj_set_scroll_dir(container, LV_DIR_HOR);
     }
@@ -46,7 +47,8 @@ struct ClimateView {
       show(label.box, !choices.empty());
       show(container, !choices.empty());
       lv_obj_scroll_to_x(container, 0, LV_ANIM_OFF);
-      int width = 566 / std::clamp(int(choices.size()), 1, 5);
+      int width = (minimal_demo() ? 398 : 566) /
+                  std::clamp(int(choices.size()), 1, minimal_demo() ? 3 : 5);
       for (int i = 0; i < int(buttons.size()); i++) {
         auto &button = buttons[i];
         const auto &key = choices[i];
@@ -126,12 +128,14 @@ struct ClimateView {
            mode != "dry";
   }
   void init(lv_obj_t *parent) {
-    root = box(parent, 0, 0, 1024, 456);
+    const int width = minimal_demo() ? 856 : 1024;
+    root = box(parent, 0, 0, width, 456);
     back.init(root, 20, 12, 70, 60);
     back.set("<", [](int) { choose(-1); }, 0, 0x254362);
-    name.init(root, 96, 12, 505, 60);
-    action.init(root, 604, 12, 264, 60);
-    power.init(root, 904, 13);
+    name.init(root, 96, 12, minimal_demo() ? 378 : 505, 60);
+    action.init(root, minimal_demo() ? 482 : 604, 12,
+                minimal_demo() ? 242 : 264, 60);
+    power.init(root, width - 120, 13);
     lv_obj_set_style_bg_opa(action.box, LV_OPA_TRANSP, 0);
     dial = box(root, 48, 90, 300, 300);
     lv_obj_add_event_cb(dial, arc, LV_EVENT_DRAW_MAIN, this);
@@ -141,7 +145,7 @@ struct ClimateView {
     room_temp.init(dial, 38, 180, 224, 45);
     minus.init(root, 98, 365, 92, 68);
     plus.init(root, 204, 365, 92, 68);
-    options = box(root, 396, 88, 606, 348, 0x17273C);
+    options = box(root, 396, 88, width - 418, 348, 0x17273C);
     modes.init(options, 21, "Modo", true);
     fans.init(options, 202, "Ventilador", false);
   }

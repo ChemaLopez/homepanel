@@ -1,4 +1,13 @@
-import { compatible, definitions, pixels, source, type Component } from '@homepanel/schema'
+import {
+  appearance,
+  variants,
+  roomIcons,
+  compatible,
+  definitions,
+  pixels,
+  source,
+  type Component,
+} from '@homepanel/schema'
 import { rooms } from '@homepanel/schema/domain/room.ts'
 import { useEditor } from '../store/editor'
 
@@ -34,8 +43,8 @@ export function Inspector() {
         {p.id !== doc.homePage && (
           <>
             <p>
-              Para abrir esta página desde Inicio añade un componente de navegación y elige esta página
-              como destino.
+              Para abrir esta página desde Inicio añade un componente de navegación y elige esta
+              página como destino.
             </p>
             <button
               onClick={() => {
@@ -56,7 +65,11 @@ export function Inspector() {
         )}
         <h3>Componentes · {p.components.length}</h3>
         {p.components.map((x) => (
-          <button key={x.id} className="list" onClick={() => useEditor.setState({ selected: x.id })}>
+          <button
+            key={x.id}
+            className="list"
+            onClick={() => useEditor.setState({ selected: x.id })}
+          >
             {x.properties.title || definitions[x.type][0]}
           </button>
         ))}
@@ -70,6 +83,7 @@ export function Inspector() {
     update(c!.id, { properties: { ...props, ...patch } })
   }
   const dim = pixels(c.layout)
+  const { face } = appearance(c)
   return (
     <>
       <div className="line">
@@ -98,14 +112,49 @@ export function Inspector() {
           />
         </label>
       )}
-      <label>
-        Color
-        <input
-          type="color"
-          value={props.accentColor}
-          onChange={(e) => change({ accentColor: e.target.value })}
-        />
-      </label>
+      {c.type !== 'icon' && c.layout.columns >= 2 && (
+        <label>
+          Estilo
+          <select
+            value={props.variant ?? 'classic'}
+            onChange={(e) => change({ variant: e.target.value as typeof props.variant })}
+          >
+            {variants.map((v, i) => (
+              <option key={v} value={v}>
+                {['Clásico', 'Minimal', 'Control'][i]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {c.type === 'room' && face && (
+        <label>
+          Icono
+          <select
+            value={props.roomIcon ?? ''}
+            onChange={(e) =>
+              change({ roomIcon: (e.target.value || undefined) as typeof props.roomIcon })
+            }
+          >
+            <option value="">Sin icono</option>
+            {roomIcons.map((v, i) => (
+              <option key={v} value={v}>
+                {['Salón', 'Cocina', 'Dormitorio', 'Terraza'][i]}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {(!face || ((domain || c.type === 'clock') && face.valueColor === props.accentColor)) && (
+        <label>
+          Color
+          <input
+            type="color"
+            value={props.accentColor}
+            onChange={(e) => change({ accentColor: e.target.value })}
+          />
+        </label>
+      )}
       {c.type === 'light-card' && (
         <label>
           <input
@@ -197,7 +246,10 @@ export function Inspector() {
           edit(
             {
               ...doc,
-              pages: doc.pages.map((x) => ({ ...x, components: x.components.filter((x) => x !== c) })),
+              pages: doc.pages.map((x) => ({
+                ...x,
+                components: x.components.filter((x) => x !== c),
+              })),
             },
             '',
           )

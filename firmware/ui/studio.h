@@ -4,11 +4,19 @@
 namespace hp {
 // Índices estables de las tablas que genera Studio. Un enlace no duplica
 // ni la suscripción de la entidad ni los controles del detalle.
+struct Face {
+  int left, width, title_y, value_y, title_color, value_color;
+  bool digits;
+  int icon_x, icon_y;
+  lv_image_dsc_t *(*picture)();
+};
 struct Component {
   int page, x, y, width, height;
   const char *title;
   int color, card, item, slot, destination, area;
   bool clock, tasks, brightness;
+  int background, radius;
+  Face face;
 };
 inline std::vector<Component> components;
 inline int home_page = -1, studio_page = -1;
@@ -32,44 +40,130 @@ inline void activate_component(int index) {
   }
 }
 
+// Una celda puede cambiar de estilo al navegar. Reutiliza sus hijos y
+// restablece también el centrado al regresar a un diseño clásico.
+struct StudioTile : Tile {
+  lv_obj_t *picture = nullptr, *reading = nullptr;
+  int previous = -1;
+  void layout(const Component &c, int index) {
+    if (previous == index)
+      return;
+    previous = index;
+    const auto &f = c.face;
+    lv_obj_set_pos(box, c.x, c.y);
+    lv_obj_set_size(box, c.width, c.height);
+    lv_obj_set_style_radius(box, c.radius, 0);
+    if (f.picture) {
+      if (!picture) {
+        picture = lv_obj_create(box);
+        lv_obj_remove_style_all(picture);
+        lv_obj_set_clickable(picture, false);
+        lv_obj_set_scrollable(picture, false);
+      }
+      auto *image = f.picture();
+      lv_obj_set_size(picture, image->header.w, image->header.h);
+      lv_obj_set_style_bg_image_src(picture, image, 0);
+      lv_obj_set_pos(picture, f.icon_x, f.icon_y);
+    }
+    if (picture)
+      show(picture, f.picture != nullptr);
+    if (reading)
+      show(reading, false);
+    if (!f.width) {
+      lv_obj_set_width(text, c.width - 10);
+      lv_obj_set_style_max_height(text, c.height - 8, 0);
+      lv_obj_set_style_text_font(text, ::hp_value->get_lv_font(), 0);
+      lv_obj_set_style_text_color(text, lv_color_hex(c.color), 0);
+      lv_obj_set_style_text_align(text, LV_TEXT_ALIGN_CENTER, 0);
+      lv_obj_center(text);
+      return;
+    }
+    lv_obj_set_width(text, f.width);
+    lv_obj_set_style_max_height(text, 32, 0);
+    lv_obj_set_style_text_font(text, ::body_font->get_lv_font(), 0);
+    lv_obj_set_style_text_color(text, lv_color_hex(f.title_color), 0);
+    lv_obj_set_style_text_align(text, LV_TEXT_ALIGN_LEFT, 0);
+    lv_obj_align(text, LV_ALIGN_TOP_LEFT, f.left, f.title_y);
+  }
+  void paint(const Component &c, int index, const string &value) {
+    bool changed = previous != index;
+    layout(c, index);
+    const auto &f = c.face;
+    string label = c.title;
+    if (!f.width && !value.empty())
+      label += "\n" + value;
+    set(label, activate_component, index, c.background);
+    if (!f.width)
+      return;
+    if (value.empty()) {
+      if (reading)
+        show(reading, false);
+      return;
+    }
+    if (!reading) {
+      reading = lv_label_create(box);
+      lv_label_set_long_mode(reading, LV_LABEL_LONG_DOT);
+    }
+    if (!changed && value == lv_label_get_text(reading)) {
+      show(reading, true);
+      return;
+    }
+    const bool small =
+        f.width < 220 && (value == "Sin conexión" || value == "No disponible");
+    const bool big = f.digits && value.find_first_not_of(
+                                     "0123456789.,- °CF%") == string::npos;
+    lv_obj_set_style_text_font(reading,
+                               small ? ::body_font->get_lv_font()
+                               : big ? ::hp_digits->get_lv_font()
+                                     : ::hp_value->get_lv_font(),
+                               0);
+    lv_obj_set_style_text_color(reading, lv_color_hex(f.value_color), 0);
+    lv_obj_set_width(reading, f.width);
+    lv_obj_set_style_max_height(reading, big ? 68 : 42, 0);
+    lv_obj_set_pos(reading, f.left, f.value_y);
+    if (value != lv_label_get_text(reading))
+      lv_label_set_text(reading, value.c_str());
+    show(reading, true);
+  }
+};
+
 // Solo se crean los objetos visibles y sus direcciones se mantienen para LVGL.
 inline void paint_studio(lv_obj_t *home, float pending) {
-  static Tile tiles[32];
+  static StudioTile tiles[32];
   int used = 0;
   for (int i = 0; i < int(components.size()); i++) {
     auto &c = components[i];
     if (c.page != studio_page)
       continue;
     auto &tile = tiles[used++];
-    if (!tile.box) {
+    if (!tile.box)
       tile.init(home, c.x, c.y, c.width, c.height);
-      lv_obj_set_style_text_font(tile.text, ::hp_value->get_lv_font(), 0);
-    }
-    lv_obj_set_pos(tile.box, c.x, c.y);
-    lv_obj_set_size(tile.box, c.width, c.height);
-    lv_obj_set_width(tile.text, c.width - 10);
-    lv_obj_set_style_max_height(tile.text, c.height - 8, 0);
-    lv_obj_set_style_text_color(tile.text, lv_color_hex(c.color), 0);
-    string label = c.title, value;
+    string value;
     if (c.clock)
       value = studio_clock;
     else if (c.tasks)
-      value = connected && std::isfinite(pending) ? std::to_string(int(pending)) : "--";
+      value = connected && std::isfinite(pending) ? std::to_string(int(pending))
+                                                  : "--";
     else if (c.item >= 0) {
       const auto &d = items[c.item];
       if (!connected || !d.ready())
         value = connected ? "No disponible" : "Sin conexión";
+      else if (c.face.width && d.is("cover.") && !d.values[1].empty() &&
+               d.values[1].find_first_not_of("0123456789") == string::npos)
+        value = d.values[1] + " %";
       else if (c.slot == 1)
-        value = d.values[1].empty() ? "--" : std::to_string((atoi(d.values[1].c_str()) * 100 + 127) / 255) + " %";
+        value = d.values[1].empty()
+                    ? "--"
+                    : std::to_string((atoi(d.values[1].c_str()) * 100 + 127) /
+                                     255) +
+                          " %";
       else if (!c.brightness && d.is("light."))
         value = d.values[0] == "on" ? "Encendido" : "Apagado";
       else
         value = Reading{c.item, c.slot, nullptr}.value();
     } else if (c.card >= 0)
       value = cards[c.card].summary();
-    if (!value.empty())
-      label += "\n" + value;
-    tile.set(label, activate_component, i);
+    tile.paint(c, i, value);
   }
   for (; used < 32 && tiles[used].box; used++)
     show(tiles[used].box, false);

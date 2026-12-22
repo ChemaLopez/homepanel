@@ -1,0 +1,115 @@
+@font-face {
+  font-family: Panel;
+  src: url('../../../../firmware/assets/fonts/LiberationSans-Regular.ttf');
+}
+.panel .screen,
+.screen .surface button.piece {
+  font-family: Panel, sans-serif;
+}
+.piece img,
+.piece span {
+  position: absolute;
+  pointer-events: none;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.demo-link,
+.demos a {
+  text-decoration: none;
+  padding: 8px;
+}
+.demos {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  background: #10151e;
+}
+.demos header,
+.demos footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 3vw;
+  flex-wrap: wrap;
+  background: #19212d;
+}
+.demos header {
+  justify-content: space-between;
+}
+.demos header strong {
+  font-size: 18px;
+}
+.demos :is(header, footer) span {
+  color: #b4c5d8;
+}
+.demos footer > span {
+  margin-right: auto;
+}
+.demos :is(header, footer) button {
+  background: #253343;
+  color: #dfeafa;
+  border: none;
+  padding: 10px 18px;
+  font: inherit;
+}
+.demos header [role='group'] {
+  display: flex;
+  gap: 4px;
+}
+.demos :is(header, footer) button[aria-pressed='true'] {
+  background: #80ead2;
+  color: #12312d;
+}
+.demo-stage {
+  display: flex;
+  padding: 18px;
+  min-width: 0;
+  overflow: auto;
+}
+.demo-stage > div {
+  flex: none;
+}
+.utility,
+.panel .screen {
+  position: relative;
+}
+.utility > *,
+.screen .test-screen button {
+  position: absolute;
+}
+.screen .utility input {
+  font: inherit;
+}
+.screen .utility button {
+  padding: 0 15px;
+}
+.task-keys {
+  top: 126px;
+  width: 100%;
+  text-align: center;
+}
+.task-keys > div {
+  display: flex;
+}
+.task-keys button {
+  height: 76px;
+  margin: 2px;
+}
+.test-screen {
+  position: absolute;
+  inset: 0;
+  background: #0b1422;
+  z-index: 5;
+  white-space: pre;
+  text-align: center;
+  padding-top: 174px;
+}
+.screen .test-screen button {
+  border-radius: 0;
+}
+.panel .top {
+  white-space: pre;
+}
