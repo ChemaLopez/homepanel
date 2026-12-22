@@ -1,5 +1,5 @@
 {
-  "name": "@homepanel/domain",
+  "name": "@homepanel/schema",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,6 +10,6 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./*.ts": "./src/*.ts"
+    "./domain/*": "./src/domain/*"
   }
 }

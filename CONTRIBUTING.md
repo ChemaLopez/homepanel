@@ -28,7 +28,7 @@ Activa el entorno de ESPHome y usa una copia de las fuentes públicas. Desde la 
   npm run setup
   node --input-type=module <<'JS'
 import { writeFileSync } from 'node:fs'
-import { migrateDocument } from '@homepanel/domain'
+import { migrateDocument } from '@homepanel/schema'
 import { generate } from './apps/api/src/modules/generator/generate.ts'
 import { readSettings } from './apps/api/src/modules/generator/settings.ts'
 const folder = process.env.HOMEPANEL_CONFIG

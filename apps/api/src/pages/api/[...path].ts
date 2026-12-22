@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro'
-import { action, definitions, identifier, jobRequest } from '@homepanel/domain'
+import { action, definitions, identifier, jobRequest } from '@homepanel/schema'
 import { ZodError } from 'zod'
 import { runtime } from '../../runtime.ts'
 import { input } from '../../input.ts'

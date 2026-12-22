@@ -1,6 +1,6 @@
-import { actionLabels } from '@homepanel/domain/actuator.ts'
-import type { ClimateControl } from '@homepanel/domain/climate.ts'
-import type { LightControl } from '@homepanel/domain/device.ts'
+import { actionLabels } from '@homepanel/schema/domain/actuator.ts'
+import type { ClimateControl } from '@homepanel/schema/domain/climate.ts'
+import type { LightControl } from '@homepanel/schema/domain/device.ts'
 
 export const labels: Record<LightControl | ClimateControl | keyof typeof actionLabels, string> = {
   ...actionLabels,

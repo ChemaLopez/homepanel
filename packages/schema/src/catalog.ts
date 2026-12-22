@@ -1,8 +1,8 @@
 import { z } from 'zod'
-import { actions, type Actuator } from './actuator.ts'
-import type { ClimateControl } from './climate.ts'
-import type { LightControl } from './device.ts'
-import type { Catalog, Exclusion } from './panel.ts'
+import { actions, type Actuator } from './domain/actuator.ts'
+import type { ClimateControl } from './domain/climate.ts'
+import type { LightControl } from './domain/device.ts'
+import type { Catalog, Exclusion } from './domain/panel.ts'
 
 const text = z.string().nullish()
 const number = z.number().nullish()

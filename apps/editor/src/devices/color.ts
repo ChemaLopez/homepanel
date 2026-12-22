@@ -1,4 +1,4 @@
-import type { RGB } from '@homepanel/domain/device.ts'
+import type { RGB } from '@homepanel/schema/domain/device.ts'
 
 // The rim is pure hue, the centre is white. Brightness is an independent HA attribute.
 export function wheelColor(x: number, y: number): RGB {

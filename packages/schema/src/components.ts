@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import type { Device } from './device.ts'
+import type { Device } from './domain/device.ts'
 import { layout } from './layout.ts'
 
 export const definitions = {

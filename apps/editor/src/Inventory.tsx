@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { reconcile } from '@homepanel/domain/panel.ts'
-import type { Discovery, ConnectionInfo } from '@homepanel/domain/api.ts'
+import { reconcile } from '@homepanel/schema/domain/panel.ts'
+import type { Discovery, ConnectionInfo } from '@homepanel/schema/domain/api.ts'
 import { DevicePicker } from './devices/DevicePicker'
 import { TaskListPicker } from './tasks/TaskListPicker'
 import { api, note } from './api'

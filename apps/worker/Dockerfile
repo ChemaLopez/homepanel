@@ -7,7 +7,7 @@ FROM ghcr.io/esphome/esphome:2026.12.0
 COPY --from=build /usr/local/bin/node /usr/local/bin/node
 WORKDIR /studio
 COPY --from=build /studio/node_modules node_modules
-COPY --from=build /studio/apps/domain apps/domain
+COPY --from=build /studio/packages packages
 COPY --from=build /studio/apps/worker apps/worker
 COPY --from=build /studio/firmware firmware
 ENV WORKER_HOST=0.0.0.0

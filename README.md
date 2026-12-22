@@ -19,7 +19,7 @@ Necesitas una Waveshare ESP32-S3-Touch-LCD-7B, un cable USB-C de datos para la p
 | [apps/editor](apps/editor) | Diseñador React, inventario, simulación y consola |
 | [apps/api](apps/api) | Astro SSR, conexión WebSocket, SQLite, generador y cola |
 | [apps/worker](apps/worker) | Validación, compilación y publicación con ESPHome |
-| [apps/domain](apps/domain) | Contratos, componentes, geometría y migraciones de diseños |
+| [packages/schema](packages/schema) | Contratos, componentes, geometría y migraciones de diseños |
 | [firmware](firmware) | Perfil 7B, controladores, funciones del panel e interfaz LVGL |
 
 [Documentación](docs/README.md) · [Arquitectura](docs/05-architecture.md) · [Diagnóstico](docs/12-troubleshooting.md) · [Contribuciones](CONTRIBUTING.md) · [Cambios](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md)

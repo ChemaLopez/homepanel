@@ -1,6 +1,6 @@
 import { createServer } from 'node:http'
 import { resolve } from 'node:path'
-import { work, type Progress } from '@homepanel/domain'
+import { work, type Progress } from '@homepanel/schema'
 import { execute } from './jobs/execute.ts'
 
 const key = process.env.WORKER_TOKEN

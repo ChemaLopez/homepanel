@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { actionLabels, type Actuator, type Action } from '@homepanel/domain/actuator.ts'
-import { title } from '@homepanel/domain/device.ts'
+import { actionLabels, type Actuator, type Action } from '@homepanel/schema/domain/actuator.ts'
+import { title } from '@homepanel/schema/domain/device.ts'
 import type { Simulation, Simulate } from './DeviceCard'
 
 export type RequestAction = (d: Actuator, key: Action, patch: Simulation, value?: number) => void

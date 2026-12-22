@@ -66,7 +66,7 @@ flowchart TB
         Cache[(Caché persistente)]
     end
 
-    Schema[apps/domain]
+    Schema[packages/schema]
 
     Schema --> Editor
     Schema --> API
@@ -133,18 +133,17 @@ homepanel/
 │   │   ├── database/
 │   │   ├── middleware.ts
 │   │   └── runtime.ts
-│   ├── worker/src/
-│   │   ├── jobs/
-│   │   ├── esphome/
-│   │   ├── setup.ts
-│   │   └── main.ts
-│   └── domain/src/
-│       ├── card.ts
-│       ├── device.ts
-│       ├── components.ts
-│       ├── layout.ts
-│       ├── document.ts
-│       └── contracts.ts
+│   └── worker/src/
+│       ├── jobs/
+│       ├── esphome/
+│       ├── setup.ts
+│       └── main.ts
+├── packages/schema/src/
+│   ├── domain/
+│   ├── components.ts
+│   ├── layout.ts
+│   ├── document.ts
+│   └── contracts.ts
 ├── firmware/
 │   ├── assets/
 │   ├── core/
@@ -160,7 +159,7 @@ homepanel/
 
 ## 5. Responsabilidades de cada aplicación
 
-### `apps/domain`
+### `packages/schema`
 
 Fuente compartida de definiciones y reglas.
 
@@ -476,4 +475,4 @@ El [manual de Studio](studio.md) explica el flujo de llamadas. El [tutorial de c
 
 ## 15. Consolidación de Studio
 
-El editor, la API y el worker comparten la capa de dominio de `apps/domain/` mediante el workspace `@homepanel/domain`. La preparación local se ejecuta con `npm run setup:local`. El editor se distribuye con Astro. Se retiraron el configurador anterior, la interfaz independiente, las prácticas, las variantes de firmware ajenas a Studio y los archivos de pruebas. La migración de documentos v1 y v2 se conserva en el esquema compartido.
+El editor, la API y el worker comparten el esquema de `packages/schema/` mediante el workspace `@homepanel/schema`. La preparación local se ejecuta con `npm run setup:local`. El editor se distribuye con Astro. Se retiraron el configurador anterior, la interfaz independiente, las prácticas, las variantes de firmware ajenas a Studio y los archivos de pruebas. La migración de documentos v1 y v2 se conserva en el esquema compartido.

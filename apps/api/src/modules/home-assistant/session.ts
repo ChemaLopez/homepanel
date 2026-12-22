@@ -1,5 +1,5 @@
-import { discover, registriesSchema, statesSchema } from '@homepanel/domain'
-import type { Credentials, Discovery } from '@homepanel/domain/api.ts'
+import { discover, registriesSchema, statesSchema } from '@homepanel/schema'
+import type { Credentials, Discovery } from '@homepanel/schema/domain/api.ts'
 
 /** Mantiene una única sesión de lectura. Los cambios de registro invalidan la caché. */
 export function session() {

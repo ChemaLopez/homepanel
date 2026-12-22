@@ -1,5 +1,5 @@
 import { ZodError } from 'zod'
-import type { PanelDocument } from '@homepanel/domain'
+import type { PanelDocument } from '@homepanel/schema'
 export type Revision = { revision: number; document: PanelDocument }
 export async function api<T>(path: string, body?: unknown, method = 'POST'): Promise<T> {
   const response = await fetch(

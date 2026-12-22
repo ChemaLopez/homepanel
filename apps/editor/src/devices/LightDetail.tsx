@@ -1,5 +1,5 @@
 import { useState, type CSSProperties } from 'react'
-import { title, type Light, type RGB } from '@homepanel/domain/device.ts'
+import { title, type Light, type RGB } from '@homepanel/schema/domain/device.ts'
 import type { Simulate } from './DeviceCard'
 import { PowerSwitch } from './PowerSwitch'
 import { ColorWheel } from './ColorWheel'

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { progress, type Work } from '@homepanel/domain'
+import { progress, type Work } from '@homepanel/schema'
 import { api, note } from '../api'
 
 export function Console({ save }: { save: () => Promise<number> }) {

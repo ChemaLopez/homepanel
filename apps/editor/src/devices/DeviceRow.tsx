@@ -7,8 +7,8 @@ import {
   type DeviceCard,
   type CardPreferences,
   type PhysicalDevice,
-} from '@homepanel/domain/card.ts'
-import type { Device } from '@homepanel/domain/device.ts'
+} from '@homepanel/schema/domain/card.ts'
+import type { Device } from '@homepanel/schema/domain/device.ts'
 import { labels } from './labels'
 
 interface Props {

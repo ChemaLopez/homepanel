@@ -1,4 +1,4 @@
-import type { TaskList } from '@homepanel/domain/panel.ts'
+import type { TaskList } from '@homepanel/schema/domain/panel.ts'
 
 interface Props {
   selected: string

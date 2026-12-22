@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react'
-import { adjustable, climateLabel, target, type Climate } from '@homepanel/domain/climate.ts'
-import { title } from '@homepanel/domain/device.ts'
+import { adjustable, climateLabel, target, type Climate } from '@homepanel/schema/domain/climate.ts'
+import { title } from '@homepanel/schema/domain/device.ts'
 import type { Simulate } from '../devices/DeviceCard'
 import './climate.css'
 

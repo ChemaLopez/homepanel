@@ -1,4 +1,4 @@
-import { migrateDocument, progress, work, type Work } from '@homepanel/domain'
+import { migrateDocument, progress, work, type Work } from '@homepanel/schema'
 import type { Repository } from '../../database/repository.ts'
 import { generate } from '../generator/generate.ts'
 import type { Settings } from '../generator/settings.ts'

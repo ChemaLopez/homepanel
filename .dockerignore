@@ -4,6 +4,8 @@
 !tsconfig.base.json
 !apps/
 !apps/**/*
+!packages/
+!packages/**/*
 !firmware/
 !firmware/**/*
 **/node_modules

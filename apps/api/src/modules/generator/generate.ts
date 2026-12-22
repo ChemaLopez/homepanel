@@ -1,9 +1,9 @@
-import { cards, cardLabels, cardIcons } from '@homepanel/domain/card.ts'
-import { actuator, sensitive } from '@homepanel/domain/actuator.ts'
-import { adapter, type Operation } from '@homepanel/domain/adapters.ts'
-import { rooms } from '@homepanel/domain/room.ts'
-import { title } from '@homepanel/domain/device.ts'
-import type { PanelConfig } from '@homepanel/domain/panel.ts'
+import { cards, cardLabels, cardIcons } from '@homepanel/schema/domain/card.ts'
+import { actuator, sensitive } from '@homepanel/schema/domain/actuator.ts'
+import { adapter, type Operation } from '@homepanel/schema/domain/adapters.ts'
+import { rooms } from '@homepanel/schema/domain/room.ts'
+import { title } from '@homepanel/schema/domain/device.ts'
+import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 import type { Settings } from './settings.ts'
 import { stringify } from 'yaml'
 import {
@@ -13,7 +13,7 @@ import {
   source,
   definitions,
   type PanelDocument,
-} from '@homepanel/domain'
+} from '@homepanel/schema'
 
 // Escapar también las sustituciones de ESPHome al insertar metadatos UTF-8.
 const literal = (s?: string) =>

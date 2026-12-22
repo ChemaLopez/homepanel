@@ -1,5 +1,5 @@
 import type { PointerEvent } from 'react'
-import type { RGB } from '@homepanel/domain/device.ts'
+import type { RGB } from '@homepanel/schema/domain/device.ts'
 import { marker, paint, presets, wheelColor } from './color'
 
 interface Props {

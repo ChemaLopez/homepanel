@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { ClimateValues } from '@homepanel/domain/climate.ts'
-import { actuator, type ActuatorValues } from '@homepanel/domain/actuator.ts'
+import type { ClimateValues } from '@homepanel/schema/domain/climate.ts'
+import { actuator, type ActuatorValues } from '@homepanel/schema/domain/actuator.ts'
 import {
   cardIcons,
   cardLabels,
@@ -8,8 +8,8 @@ import {
   readingValue,
   summary,
   type DeviceCard as Card,
-} from '@homepanel/domain/card.ts'
-import { available, title, type Device, type LightValues } from '@homepanel/domain/device.ts'
+} from '@homepanel/schema/domain/card.ts'
+import { available, title, type Device, type LightValues } from '@homepanel/schema/domain/device.ts'
 import { PowerSwitch } from './PowerSwitch'
 import { ActuatorControls, TravelButtons, type RequestAction } from './ActuatorControls'
 import './card.css'

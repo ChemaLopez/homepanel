@@ -1,5 +1,5 @@
-import { compatible, definitions, pixels, source, type Component } from '@homepanel/domain'
-import { rooms } from '@homepanel/domain/room.ts'
+import { compatible, definitions, pixels, source, type Component } from '@homepanel/schema'
+import { rooms } from '@homepanel/schema/domain/room.ts'
 import { useEditor } from '../store/editor'
 
 export function Inspector() {

@@ -1,10 +1,10 @@
-import { attributes } from './adapters.ts'
-import { actions, actuator } from './actuator.ts'
-import { physicalDevices, readingsFor } from './card.ts'
-import type { Device } from './device.ts'
-import { climateControls, type ClimateControl } from './climate.ts'
-import type { LightControl } from './device.ts'
-import type { PanelConfig } from './panel.ts'
+import { attributes } from './domain/adapters.ts'
+import { actions, actuator } from './domain/actuator.ts'
+import { physicalDevices, readingsFor } from './domain/card.ts'
+import type { Device } from './domain/device.ts'
+import { climateControls, type ClimateControl } from './domain/climate.ts'
+import type { LightControl } from './domain/device.ts'
+import type { PanelConfig } from './domain/panel.ts'
 
 const validId = /^(climate|light|sensor|binary_sensor|switch|fan|cover|valve)\.[a-z0-9_]+$/
 

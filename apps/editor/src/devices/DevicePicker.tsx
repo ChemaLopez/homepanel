@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { available, selectDevices, type Device } from '@homepanel/domain/device.ts'
-import { liftRoom, moveDevice, rooms } from '@homepanel/domain/room.ts'
+import { available, selectDevices, type Device } from '@homepanel/schema/domain/device.ts'
+import { liftRoom, moveDevice, rooms } from '@homepanel/schema/domain/room.ts'
 import { RoomSection } from '../rooms/RoomSection'
 import { DeviceRow } from './DeviceRow'
 import {
@@ -12,8 +12,8 @@ import {
   type PhysicalDevice,
   type DeviceCard,
   type CardPreferences,
-} from '@homepanel/domain/card.ts'
-import type { PanelConfig } from '@homepanel/domain/panel.ts'
+} from '@homepanel/schema/domain/card.ts'
+import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 
 interface Props {
   config: PanelConfig

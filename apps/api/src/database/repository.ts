@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite'
 import { randomUUID } from 'node:crypto'
-import { migrateDocument, snapshot, type Progress, type Work } from '@homepanel/domain'
+import { migrateDocument, snapshot, type Progress, type Work } from '@homepanel/schema'
 
 /** Un solo proceso Astro escribe en SQLite. Cada revisión se inserta una sola vez. */
 export function repository(file: string, device: string) {

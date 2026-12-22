@@ -1,6 +1,6 @@
 import { z } from 'zod'
-import { cards, versionTwo } from './card.ts'
-import type { PanelConfig } from './panel.ts'
+import { cards, versionTwo } from './domain/card.ts'
+import type { PanelConfig } from './domain/panel.ts'
 import { validate } from './validate.ts'
 import { compatible, component, definitions, identifier, source, type Component } from './components.ts'
 import { fits, vacant } from './layout.ts'

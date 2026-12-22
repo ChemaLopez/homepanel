@@ -1,4 +1,4 @@
-import type { ConnectionInfo, Credentials } from '@homepanel/domain/api.ts'
+import type { ConnectionInfo, Credentials } from '@homepanel/schema/domain/api.ts'
 
 function normalize(value: string): string {
   const url = URL.parse(value)

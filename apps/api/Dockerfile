@@ -7,7 +7,7 @@ RUN npm ci && npm run build && npm prune --omit=dev
 FROM node:24-bookworm-slim
 WORKDIR /studio
 COPY --from=build /studio/node_modules node_modules
-COPY --from=build /studio/apps/domain apps/domain
+COPY --from=build /studio/packages packages
 COPY --from=build /studio/apps/api/dist apps/api/dist
 COPY --from=build /studio/firmware/settings.example.yaml firmware/settings.example.yaml
 COPY --from=build /studio/firmware/common.yaml firmware/common.yaml

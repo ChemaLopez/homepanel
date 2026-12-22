@@ -14,17 +14,17 @@ flowchart LR
   P <-->|API nativa| HA
 ```
 
-1. El [cliente WebSocket](../apps/api/src/modules/home-assistant/session.ts) mantiene los estados y registros. El [catálogo](../apps/domain/src/catalog.ts) identifica las capacidades de cada entidad.
-2. El [lienzo](../apps/editor/src/canvas/Canvas.tsx) y el [generador](../apps/api/src/modules/generator/generate.ts) comparten la [geometría](../apps/domain/src/layout.ts). La [simulación](../apps/editor/src/preview/Screen.tsx) conserva los cambios en el navegador.
+1. El [cliente WebSocket](../apps/api/src/modules/home-assistant/session.ts) mantiene los estados y registros. El [catálogo](../packages/schema/src/catalog.ts) identifica las capacidades de cada entidad.
+2. El [lienzo](../apps/editor/src/canvas/Canvas.tsx) y el [generador](../apps/api/src/modules/generator/generate.ts) comparten la [geometría](../packages/schema/src/layout.ts). La [simulación](../apps/editor/src/preview/Screen.tsx) conserva los cambios en el navegador.
 3. Al guardar, el [repositorio](../apps/api/src/database/repository.ts) registra una revisión sin estados transitorios. Al publicar, la [cola](../apps/api/src/modules/publishing/queue.ts) elige la revisión solicitada y encarga el trabajo al [worker](../apps/worker/src/jobs/execute.ts). La [guía de Studio](studio.md#flujo-de-llamadas) detalla el progreso y la recuperación.
 
 ## Identidad, presentación y distribución
 
-- Una [entidad](../apps/domain/src/device.ts) contiene los datos de Home Assistant. El registro aporta su clave estable, el identificador de dispositivo, el nombre personalizado o registrado y la estancia. El área explícita de la entidad tiene prioridad.
-- [PhysicalDevice](../apps/domain/src/card.ts) agrupa por dispositivo y estancia. La clave de registro o el identificador de la entidad sirven de alternativa cuando falta el dispositivo. El nombre y la posición pueden cambiar sin unir equipos homónimos.
-- `DeviceCard` resuelve el tipo, los controles y la lectura destacada a partir de las entidades seleccionadas y de `CardPreferences`. Un sensor de temperatura o humedad independiente sustituye el atributo equivalente del climatizador. La [reconciliación](../apps/domain/src/panel.ts) remapea las referencias tras un cambio de nombre de entidad y migra los diseños anteriores. El historial conserva la selección y las capacidades, sin guardar estados instantáneos.
-- La [distribución](../apps/domain/src/room.ts) trabaja con tarjetas ya resueltas. La primera aparición del dispositivo determina el orden. Al importar un borrador v1 o v2, los favoritos se colocan en Inicio. Los dos recorridos comparten el estado de cada entidad.
-- Los [adaptadores](../apps/domain/src/adapters.ts) relacionan los [bits de capacidad](../apps/domain/src/actuator.ts) con los atributos y las acciones. El generador escribe una sola suscripción por entidad y atributo seleccionado. Una posición publicada sin permiso de ajuste se muestra en modo de lectura.
+- Una [entidad](../packages/schema/src/domain/device.ts) contiene los datos de Home Assistant. El registro aporta su clave estable, el identificador de dispositivo, el nombre personalizado o registrado y la estancia. El área explícita de la entidad tiene prioridad.
+- [PhysicalDevice](../packages/schema/src/domain/card.ts) agrupa por dispositivo y estancia. La clave de registro o el identificador de la entidad sirven de alternativa cuando falta el dispositivo. El nombre y la posición pueden cambiar sin unir equipos homónimos.
+- `DeviceCard` resuelve el tipo, los controles y la lectura destacada a partir de las entidades seleccionadas y de `CardPreferences`. Un sensor de temperatura o humedad independiente sustituye el atributo equivalente del climatizador. La [reconciliación](../packages/schema/src/domain/panel.ts) remapea las referencias tras un cambio de nombre de entidad y migra los diseños anteriores. El historial conserva la selección y las capacidades, sin guardar estados instantáneos.
+- La [distribución](../packages/schema/src/domain/room.ts) trabaja con tarjetas ya resueltas. La primera aparición del dispositivo determina el orden. Al importar un borrador v1 o v2, los favoritos se colocan en Inicio. Los dos recorridos comparten el estado de cada entidad.
+- Los [adaptadores](../packages/schema/src/domain/adapters.ts) relacionan los [bits de capacidad](../packages/schema/src/domain/actuator.ts) con los atributos y las acciones. El generador escribe una sola suscripción por entidad y atributo seleccionado. Una posición publicada sin permiso de ajuste se muestra en modo de lectura.
 
 ## En la pantalla
 

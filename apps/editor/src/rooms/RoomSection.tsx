@@ -1,6 +1,6 @@
-import type { PhysicalDevice } from '@homepanel/domain/card.ts'
+import type { PhysicalDevice } from '@homepanel/schema/domain/card.ts'
 import type { ReactNode } from 'react'
-import type { Room } from '@homepanel/domain/room.ts'
+import type { Room } from '@homepanel/schema/domain/room.ts'
 interface Props {
   room: Room<PhysicalDevice>
   selected: Set<string>

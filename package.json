@@ -6,7 +6,8 @@
     "node": ">=24.14"
   },
   "workspaces": [
-    "apps/*"
+    "apps/*",
+    "packages/*"
   ],
   "scripts": {
     "build": "npm run typecheck && npm run build -w @homepanel/editor && npm run build -w @homepanel/api",

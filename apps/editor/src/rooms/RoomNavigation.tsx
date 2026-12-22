@@ -1,5 +1,5 @@
-import type { DeviceCard } from '@homepanel/domain/card.ts'
-import type { Room } from '@homepanel/domain/room.ts'
+import type { DeviceCard } from '@homepanel/schema/domain/card.ts'
+import type { Room } from '@homepanel/schema/domain/room.ts'
 interface Props {
   rooms: Room<DeviceCard>[]
   current: number

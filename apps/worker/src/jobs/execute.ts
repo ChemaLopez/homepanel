@@ -1,7 +1,7 @@
 import { copyFileSync, cpSync, mkdirSync, writeFileSync, renameSync } from 'node:fs'
 import { join } from 'node:path'
 import { isIP } from 'node:net'
-import type { Work } from '@homepanel/domain'
+import type { Work } from '@homepanel/schema'
 import { run, reconnect } from '../esphome/esphome.ts'
 
 /** Solo copia fuentes públicas y usa un directorio de compilación persistente y exclusivo. */

@@ -10,8 +10,8 @@ import {
   type Kind,
   type Component,
   type PanelDocument,
-} from '@homepanel/domain'
-import type { PanelConfig } from '@homepanel/domain/panel.ts'
+} from '@homepanel/schema'
+import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 
 const initial = panelDocument.parse({
   id: 'homepanel',
