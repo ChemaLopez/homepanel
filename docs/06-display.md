@@ -14,7 +14,7 @@ En [lcd.yaml](../firmware/hardware/waveshare-7b/lcd.yaml) se configura la caché
 
 ## Práctica y resultado esperado
 
-Instala el ejemplo 02. Debes ver cuatro franjas iguales de izquierda a derecha, roja, verde, azul y blanca.
+En Ajustes abre **Probar pantalla**. Revisa la uniformidad de los cinco colores y observa si aparecen líneas o parpadeos.
 
 **Si algo falla.** Si los colores se intercambian revisa el modelo y el orden RGB. Si la imagen se desplaza revisa alimentación, reloj y perfil antes de cambiar los estilos.
 

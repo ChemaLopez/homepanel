@@ -1,0 +1,22 @@
+---
+import { runtime } from '../runtime.ts'
+const { db } = runtime()
+const id = Astro.url.searchParams.get('job') ?? ''
+if (db.job(id)?.format !== 'factory') return Astro.redirect('/')
+---
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"/><link rel="icon" href="/favicon.svg"/><title>Instalar por USB</title><link rel="stylesheet" href="/studio/main.css"/></head>
+<body>
+  <article>
+    <a href="/">← Volver a Studio</a>
+    <h1>Instalar por USB</h1>
+    <p>Conecta la Waveshare 7B por UART1. La instalación reemplazará el programa de la placa seleccionada.</p>
+    <esp-web-install-button manifest={'/api/artifacts/'+id+'/manifest.json'}>
+      <button slot="activate">Elegir puerto e instalar</button>
+      <span slot="unsupported">Usa un navegador con Web Serial.</span>
+    </esp-web-install-button>
+  </article>
+  <script>import 'esp-web-tools/dist/install-button.js'</script>
+</body>
+</html>

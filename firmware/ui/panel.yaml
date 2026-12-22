@@ -37,13 +37,19 @@ image:
 
 font:
   - file: assets/fonts/LiberationSans-Regular.ttf
+    id: hp_value
+    size: 33
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: "≈☼≡◘↕⌂♦◐□↔◊●"
+  - file: assets/fonts/LiberationSans-Regular.ttf
     id: hp_digits
     size: 55
     bpp: 4
     glyphs: "0123456789.,- °CF"
 
 esphome:
-  includes: [ui/panel_base.h, ui/climate_detail.h, ui/light_detail.h]
+  includes: [ui/card_state.h, ui/panel_base.h, ui/studio.h, ui/card_detail.h, ui/climate_detail.h, ui/light_detail.h]
 
 lvgl:
   displays: [lcd_panel]

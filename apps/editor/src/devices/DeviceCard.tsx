@@ -1,0 +1,129 @@
+import { useState } from 'react'
+import type { ClimateValues } from '@homepanel/domain/climate.ts'
+import { actuator, type ActuatorValues } from '@homepanel/domain/actuator.ts'
+import {
+  cardIcons,
+  cardLabels,
+  detailReadings,
+  readingValue,
+  summary,
+  type DeviceCard as Card,
+} from '@homepanel/domain/card.ts'
+import { available, title, type Device, type LightValues } from '@homepanel/domain/device.ts'
+import { PowerSwitch } from './PowerSwitch'
+import { ActuatorControls, TravelButtons, type RequestAction } from './ActuatorControls'
+import './card.css'
+
+export type Simulation = LightValues & ClimateValues & ActuatorValues & { state?: string }
+export type Simulate = (values: Simulation) => void
+
+interface Props {
+  card: Card
+  change: (id: string, patch: Simulation) => void
+  request: RequestAction
+}
+
+function Power({ device: d, change }: { device: Device; change: Simulate }) {
+  const on = d.state === 'on'
+  if (
+    !available(d.state) ||
+    !(
+      d.domain === 'light' ||
+      d.domain === 'switch' ||
+      (d.domain === 'fan' && d.controls.includes(on ? 'turn_off' : 'turn_on'))
+    )
+  )
+    return null
+  return <PowerSwitch name={title(d)} on={on} onToggle={() => change({ state: on ? 'off' : 'on' })} />
+}
+
+export function DeviceCard({ card, change, request, onOpen }: Props & { onOpen: () => void }) {
+  const d = card.controls.length === 1 ? card.controls[0] : undefined
+  const value = summary(card)
+  const status =
+    d?.domain === 'climate' && available(d.state)
+      ? readingValue(card.readings.find((r) => r.entity === d && !r.attribute)!)
+      : undefined
+  return (
+    <div className="tile">
+      <button className="card-face" onClick={onOpen}>
+        <i aria-hidden>{cardIcons[card.kind]}</i>
+        <b>{card.name}</b>
+        <span>{value}</span>
+        <em>{status && status !== value ? status : cardLabels[card.kind]} · Detalle &gt;</em>
+      </button>
+      {d && <Power device={d} change={(patch) => change(d.id, patch)} />}
+      {d && available(d.state) && (d.domain === 'cover' || d.domain === 'valve') && (
+        <TravelButtons device={d} request={request} />
+      )}
+    </div>
+  )
+}
+
+export function CardDetail({
+  card,
+  change,
+  request,
+  adjust,
+  close,
+}: Props & { adjust: (id: string) => void; close: () => void }) {
+  const [selected, select] = useState('')
+  const [page, setPage] = useState(0)
+  const { control: d, focus, rows } = detailReadings(card, selected)
+  const pages = Math.max(1, Math.ceil(rows.length / 5))
+  const index = Math.min(page, pages - 1)
+  return (
+    <div className="light-detail card-detail">
+      <div className="light-header">
+        <button className="light-back" aria-label="Volver" onClick={close}>
+          ‹
+        </button>
+        <b>{card.name}</b>
+        {pages > 1 && (
+          <>
+            <button disabled={!index} onClick={() => setPage(index - 1)}>‹</button>
+            <span>{index + 1} / {pages}</span>
+            <button disabled={index + 1 === pages} onClick={() => setPage(index + 1)}>›</button>
+          </>
+        )}
+      </div>
+      <div className="card-body">
+        <div className={d ? 'card-controls' : 'card-controls measurement'} key={d?.id}>
+          <div className="focus-reading">
+            <b>{focus.name}</b>
+            <span>{readingValue(focus)}</span>
+          </div>
+          {d && available(d.state) && (
+            <>
+              <Power device={d} change={(patch) => change(d.id, patch)} />
+              {actuator(d) && (
+                <ActuatorControls device={d} request={request} change={(patch) => change(d.id, patch)} />
+              )}
+              {(d.domain === 'climate' || (d.domain === 'light' && !!d.controls.length)) && (
+                <button onClick={() => adjust(d.id)}>Ajustar ›</button>
+              )}
+            </>
+          )}
+        </div>
+        <div className="card-list">
+          {rows.slice(index * 5, index * 5 + 5).map((r) => {
+            const control = !r.attribute && card.controls.includes(r.entity)
+            return (
+              <button
+                key={r.id}
+                disabled={!control}
+                onClick={() => select(r.id)}
+              >
+                <b>{r.name}</b>
+                <span>
+                  {readingValue(r)}
+                  {control ? '   >' : ''}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+    </div>
+  )
+}

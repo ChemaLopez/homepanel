@@ -1,28 +1,16 @@
-# Trabajar en HomePanel
+# Trabajar en HomePanel Studio
 
-HomePanel es un panel táctil de 1024 × 600 para la Waveshare ESP32-S3-Touch-LCD-7B. El configurador se usa en el ordenador para descubrir entidades y preparar el firmware. Una vez instalado, el ESP32 se comunica directamente con Home Assistant por la API nativa de ESPHome.
-
-## Antes de cambiar código
-
-1. Revisa `git status --short` y conserva los cambios locales. Identifica la variante que afecta al cambio en el [README](README.md).
-2. Consulta el [flujo de datos](docs/05-architecture.md) y la guía de [configurator](configurator/AGENTS.md) o [firmware](firmware/AGENTS.md). Para cambios que crucen la generación de YAML, lee ambas.
-3. Escribe documentación y comentarios didácticos en español y nombres técnicos en inglés. Sigue [.editorconfig](.editorconfig) y el estilo del módulo.
+Antes de editar revisa `git status --short` y conserva los cambios locales. Consulta el [README](README.md), el [flujo de datos](docs/05-architecture.md) y el [plan de arquitectura de la rama](docs/plan-full-node.md). Sigue [.editorconfig](.editorconfig). Escribe documentación y comentarios didácticos en español y nombres técnicos en inglés.
 
 ## Dónde intervenir
 
-| Cambio | Punto de partida |
-| --- | --- |
-| Entidades, habitaciones, controles o vista previa | `configurator/domain/`, catálogo, React, generador y vistas LVGL |
-| Dispositivo, pantalla o táctil | `firmware/hardware/waveshare-7b/` y [prácticas USB](docs/README.md#laboratorio-por-usb) |
-| Navegación, reposo y tareas | `firmware/features/` y `firmware/ui/`. Comprueba las tres variantes |
-| Preparación local y diagnóstico | `scripts/` y [guía de recuperación](docs/12-troubleshooting.md) |
+- En la [capa de dominio](apps/domain/src) mantén separadas las entidades, los dispositivos, las tarjetas y la distribución. Revisa [card.ts](apps/domain/src/card.ts) y [card_state.h](firmware/ui/card_state.h). Conserva alias, lecturas, orden y favoritos al migrar diseños v1 y v2 a v3.
+- En [editor](apps/editor/src) conserva la geometría compartida y la simulación local. La vista previa nunca debe accionar dispositivos.
+- En [api](apps/api/src) separa las rutas de la lógica de negocio. Mantén la escucha local, la comprobación de origen y las credenciales en el servidor. Distingue revisión guardada, trabajo en curso y publicación confirmada.
+- El [worker](apps/worker/src) ejecuta ESPHome. Para cambios de generación o de placa sigue también la [guía de firmware](firmware/AGENTS.md).
 
-## Datos y dispositivos
+## Datos y verificación
 
-- Trabaja con las plantillas y datos ficticios. Mantén fuera de Git las credenciales, el inventario real, los registros, el historial privado y los binarios. Evita imprimirlos o copiarlos en informes.
-- El configurador regenera `firmware/panel.yaml`. Modifica las fuentes y deja intactos los borradores locales. Para probar la generación usa la [copia temporal](CONTRIBUTING.md#validar-el-firmware-en-una-copia-temporal).
-- Para validar usa `esphome config` o `esphome compile`. Solicita autorización explícita antes de instalar por USB u OTA, borrar la flash o enviar acciones a dispositivos reales. `esphome run` también instala.
+Usa las plantillas y datos ficticios. Mantén fuera de Git las credenciales, el inventario real, los registros, el historial privado y los binarios. Evita imprimirlos o copiarlos en informes. No modifiques los borradores locales ni el YAML generado por el worker.
 
-## Antes de entregar
-
-Desde la raíz, con el entorno virtual activado, ejecuta `python tests/check.py`. Añade las pruebas del componente afectado según [CONTRIBUTING](CONTRIBUTING.md) y [CI](.github/workflows/validate.yml). Actualiza las guías, ejemplos y plantillas que cambien. Revisa `git diff --check` y los archivos nuevos. Indica qué has verificado y qué queda pendiente en [placa](tests/manual-test-plan.md).
+Ejecuta `npm run build`, comprueba los enlaces y revisa `git diff --check` y los archivos nuevos. Valida el firmware en una [copia temporal](CONTRIBUTING.md#validar-el-firmware-en-una-copia-temporal) cuando corresponda. Indica qué queda pendiente en [placa](docs/verification.md). Solicita autorización explícita antes de instalar por USB u OTA, borrar la flash o enviar acciones a dispositivos reales. `esphome run` también instala.

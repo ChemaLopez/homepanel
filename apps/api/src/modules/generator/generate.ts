@@ -1,0 +1,255 @@
+import { cards, cardLabels, cardIcons } from '@homepanel/domain/card.ts'
+import { actuator, sensitive } from '@homepanel/domain/actuator.ts'
+import { adapter, type Operation } from '@homepanel/domain/adapters.ts'
+import { rooms } from '@homepanel/domain/room.ts'
+import { title } from '@homepanel/domain/device.ts'
+import type { PanelConfig } from '@homepanel/domain/panel.ts'
+import type { Settings } from './settings.ts'
+import { stringify } from 'yaml'
+import {
+  validate,
+  panelDocument,
+  pixels,
+  source,
+  definitions,
+  type PanelDocument,
+} from '@homepanel/domain'
+
+// Escapar también las sustituciones de ESPHome al insertar metadatos UTF-8.
+const literal = (s?: string) =>
+  '"' +
+  Array.from(Buffer.from(String(s || '')), (b) => '\\' + b.toString(8).padStart(3, '0')).join('') +
+  '"'
+
+/**
+ * Traduce el diseño validado a suscripciones, acciones y tablas LVGL.
+ * @throws Si el diseño o las sustituciones de ESPHome son inválidos.
+ */
+export function generate(input: PanelConfig | PanelDocument, settings: Settings): string {
+  const doc = input.version === 3 ? panelDocument.parse(input) : undefined
+  const config = input.version === 3 ? doc!.selection : input
+  validate(config)
+  const { device_name, friendly_name, timezone, screen_timeout } = settings
+  if (
+    !/^[a-z0-9][a-z0-9-]{0,62}$/.test(device_name || '') ||
+    !/^[\w/+:-]+$/.test(timezone || '') ||
+    !/^\d+(ms|s|min|h)$/.test(screen_timeout || '') ||
+    !friendly_name ||
+    /[\n\r$]/.test(friendly_name)
+  )
+    throw Error('Revisa los ajustes del panel en settings.yaml')
+  const substitutions = {
+    device_name,
+    friendly_name,
+    timezone,
+    screen_timeout,
+    todo_entity: config.todo,
+  }
+  const layout = cards(config)
+  const init = [
+    'hp::items.reserve(' + config.devices.length + ');',
+    'hp::cards.reserve(' + layout.length + ');',
+  ]
+  const sensors = []
+  const actions = new Map<string, Operation>()
+  const list = (strings: string[]) => '{' + strings.map(literal).join(',') + '}'
+  const groups = rooms(layout)
+  const entities = new Map<string, { item: number; card: number }>()
+  const boundAttributes = new Map<string, Set<string>>()
+  for (const page of doc?.pages ?? [])
+    for (const component of page.components) {
+      const b = source(component)
+      if (!b?.attribute) continue
+      const names = boundAttributes.get(b.entityId) ?? new Set<string>()
+      names.add(b.attribute)
+      boundAttributes.set(b.entityId, names)
+    }
+  let cardIndex = 0
+  let index = 0
+  for (const [area, group] of groups.entries()) {
+    init.push('hp::areas.push_back(' + literal(group.name) + ');')
+    for (const card of group.devices) {
+      const indices = new Map(card.device.entities.map((d, i) => [d.id, index + i]))
+      const ambient = card.readings.find((r) => r.kind === 'temperature' && r.entity.domain === 'sensor')
+      for (const d of card.device.entities) {
+        const climate = d.domain === 'climate'
+        const { mask, fields, operations } = adapter(d, card.readings)
+        entities.set(d.id, { item: index, card: cardIndex })
+        // Un atributo enlazado desde Inicio puede estar oculto en la tarjeta de estancia.
+        for (const name of boundAttributes.get(d.id) ?? [])
+          fields[name === 'brightness' ? 0 : name === 'current_temperature' ? 1 : 4] = name
+        for (const op of operations) actions.set(op.key, op)
+        const low = d.domain === 'light' ? d.min : undefined
+        const high = d.domain === 'light' ? d.max : undefined
+        const min = low && Number.isSafeInteger(low) && low > 0 ? low : 2000
+        const max = high && Number.isSafeInteger(high) && high > min ? high : Math.max(6500, min + 1)
+        const args = [
+          literal(d.id),
+          literal(title(d)),
+          literal(d.unit),
+          literal(d.kind),
+          mask,
+          min,
+          max,
+          list(actuator(d) ? d.presets : d.domain === 'light' ? d.effects : []),
+          sensitive(d),
+          actuator(d) ? d.percentageStep : 1,
+          climate && ambient ? indices.get(ambient.entity.id) : -1,
+        ]
+        init.push('hp::items.push_back({' + args.join(',') + '});')
+        if (climate) {
+          init.push(
+            'hp::add_climate({' + [d.min, d.max, d.step, list(d.modes), list(d.fans)].join(',') + '});',
+          )
+        }
+        for (const [slot, attribute] of [undefined, ...fields].entries()) {
+          if (slot && !attribute) continue
+          sensors.push({
+            id: 'hp_state_' + sensors.length,
+            platform: 'homeassistant',
+            internal: true,
+            entity_id: d.id,
+            attribute,
+            on_value: [
+              {
+                lambda:
+                  'auto &value = hp::items.at(' +
+                  index +
+                  ').values[' +
+                  slot +
+                  ']; if (value != x) { value = x; hp::dirty = true; }',
+              },
+            ],
+          })
+        }
+        index++
+      }
+      const readings = card.readings.map((r) => {
+        const slot =
+          r.attribute === 'current_temperature' ? 2 : r.attribute === 'current_humidity' ? 5 : 0
+        const label = slot || r.name !== title(r.entity) ? literal(r.name) : 'nullptr'
+        const alert = r.batteryAlert ? indices.get(r.batteryAlert.id) : -1
+        return '{' + [indices.get(r.entity.id), slot, label, alert].join(',') + '}'
+      })
+      const args = [
+        area,
+        card.favorite,
+        literal(card.name),
+        literal(cardLabels[card.kind]),
+        literal(cardIcons[card.kind]),
+        card.kind === 'strip' && !card.preferences.primary,
+        card.readings.indexOf(card.primary),
+        card.controls.length === 1 ? indices.get(card.controls[0]!.id) : -1,
+        card.controls.length ? indices.get(card.controls[0]!.id) : -1,
+        '{' + readings.join(',') + '}',
+      ]
+      cardIndex++
+      init.push('hp::cards.push_back({' + args.join(',') + '});')
+    }
+  }
+  if (doc) {
+    const pageIndex = (id?: string) => doc.pages.findIndex((p) => p.id === id)
+    init.push(
+      'hp::studio_page = hp::home_page = ' + pageIndex(doc.homePage) + ';',
+      'hp::open_tasks_view = [](){ id(open_tasks).execute(); };',
+    )
+    for (const [page, p] of doc.pages.entries())
+      for (const c of p.components) {
+        const { left, top, width, height } = pixels(c.layout)
+        const b = source(c),
+          entity = entities.get(b?.entityId ?? '')
+        const props = c.properties
+        const title = c.type === 'icon' ? props.icon : props.title || definitions[c.type][0]
+        const args = [
+          page,
+          left,
+          top,
+          width,
+          height,
+          literal(title),
+          '0x' + props.accentColor.slice(1),
+          entity?.card ?? -1,
+          (c.type === 'device' || c.type === 'strip') && !b?.attribute ? -1 : (entity?.item ?? -1),
+          b?.attribute === 'current_temperature'
+            ? 2
+            : b?.attribute === 'current_humidity'
+              ? 5
+              : b?.attribute === 'brightness'
+                ? 1
+                : 0,
+          c.type === 'navigation' ? pageIndex(props.target) : -1,
+          c.type === 'room' ? groups.findIndex((g) => g.id === props.target) : -1,
+          c.type === 'clock',
+          c.type === 'todo',
+          props.showBrightness,
+        ]
+        init.push('hp::components.push_back({' + args.join(',') + '});')
+      }
+  }
+  const commands = [...actions.keys()]
+  const scripts = commands.map((key) => {
+    const { service: action, parameter } = actions.get(key)!
+    const extra =
+      key === 'rgb_color'
+        ? '          data_template: {rgb_color: "{{ colour | from_json }}"}\n          variables: {colour: !lambda "return payload;"}\n'
+        : ''
+    return `  - id: hp_${key}
+    mode: parallel
+    parameters: {target_id: string, payload: string}
+    then:
+      - homeassistant.action:
+          action: ${action}
+          data:
+            entity_id: !lambda return target_id;
+${!parameter || extra ? '' : '            ' + parameter + ': !lambda return payload;\n'}${extra}          on_error:
+            - lambda: hp::error_until = millis() + 4000;`
+  })
+  return `# Generado por HomePanel. Editar en el configurador.
+substitutions: ${stringify(substitutions, { collectionStyle: 'flow', lineWidth: 0, defaultStringType: 'QUOTE_DOUBLE' }).trim()}
+packages:
+  board: !include hardware/waveshare-7b/board.yaml
+  common: !include common.yaml
+  screen: !include ui/panel.yaml
+  status: !include core/status.yaml
+  network: !include core/wifi.yaml
+  api: !include core/api.yaml
+  updates: !include core/ota.yaml
+  clock: !include core/time.yaml
+  tasks: !include integrations/homeassistant/todo.yaml
+  operations: !include features/todo/actions.yaml
+esphome:
+  includes: [ui/panel.h]
+  on_boot:
+    priority: 800
+    then:
+      - lambda: |-
+          ${init.join('\n          ')}
+          hp::open_rooms = [](){ id(go_page).execute(1); };
+          hp::send = [](std::string key, std::string entity, std::string value) {
+            if (!id(ha_online)) return;
+            ${commands.map((k) => 'if (key == "' + k + '") id(hp_' + k + ').execute(entity, value);').join('\n            ')}
+          };
+text_sensor:
+${sensors.length ? sensors.map((s) => '  - ' + JSON.stringify(s)).join('\n') : '  []'}
+script:
+${scripts.length ? scripts.join('\n') : '  []'}
+interval:
+  - interval: 250ms
+    then:
+      - lambda: |-
+          ${
+            doc
+              ? `static bool initialized = false;
+          if (!initialized) {
+            lv_obj_add_event_cb(id(nav_0), [](lv_event_t *){ hp::studio_page = hp::home_page; hp::dirty = true; }, LV_EVENT_CLICKED, nullptr);
+            initialized = true;
+          }
+          auto now = id(house_time).now();
+          std::string clock = now.is_valid() ? now.strftime("%H:%M") : "--:--";
+          if (hp::studio_clock != clock) { hp::studio_clock = clock; hp::dirty = true; }`
+              : ''
+          }
+          hp::render(id(home_root), id(rooms_root), id(light_slider), id(current_tab),
+                     id(ha_online), id(todo_count).state);
+`
+}

@@ -17,7 +17,7 @@ La flash conserva el firmware al apagar. La PSRAM actúa como memoria de trabajo
 
 ## Práctica y resultado esperado
 
-Ejecuta 02 y localiza en el registro la inicialización de la memoria y del bus I²C. Comprueba la presencia de PSRAM.
+Al arrancar la placa localiza en el registro la inicialización de la memoria y del bus I²C. Comprueba la presencia de PSRAM.
 
 **Si algo falla.** Si la placa es de otra resolución, detente y cambia el perfil. La documentación general distingue también una variante sin táctil.
 

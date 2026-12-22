@@ -12,7 +12,7 @@ El estado `busy` bloquea operaciones simultáneas. A los 20 segundos se libera u
 
 ## Práctica y resultado esperado
 
-Ejecuta `python tests/check.py` con los requisitos de pruebas instalados. Después crea siete tareas, dos con el mismo título. Completa la séptima y comprueba que vuelves a la primera página.
+En una lista de prueba crea siete tareas, dos con el mismo título. Completa la séptima y comprueba que vuelves a la primera página.
 
 **Si algo falla.** Si falla la lectura con contador válido, comprueba los campos UID y summary, la compatibilidad con respuestas y el permiso para ejecutar acciones.
 

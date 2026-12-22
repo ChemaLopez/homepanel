@@ -1,0 +1,303 @@
+body {
+  background: #12161e;
+  color: #eef3fa;
+  font:
+    14px/1.45 system-ui,
+    sans-serif;
+  accent-color: #66e6ca;
+}
+.studio {
+  height: 100dvh;
+  min-width: 940px;
+  display: grid;
+  grid-template-columns: 217px minmax(0, 1fr) 248px;
+  grid-template-rows: 66px minmax(0, 1fr);
+  --edge: 1px solid #303743;
+}
+.toolbar,
+.tabs,
+.foot,
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.toolbar {
+  grid-column: 1/-1;
+  background: #1c222c;
+  padding: 0 20px;
+  border-bottom: var(--edge);
+}
+.toolbar strong {
+  font-size: 18px;
+  letter-spacing: -0.6px;
+  margin-right: 28px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.toolbar strong span,
+.online,
+a {
+  color: #71e6cb;
+}
+.toolbar i {
+  background: #71e6cb;
+  color: #102624;
+  width: 32px;
+  text-align: center;
+  border-radius: 9px;
+  font: bold 27px/32px Arial;
+  margin-right: 6px;
+}
+.spacer {
+  flex: 1;
+}
+.studio :is(.toolbar, aside, .tabs, .foot) :is(button, input, select),
+article button {
+  background: #262e3b;
+  border: 1px solid #364051;
+  color: #e3eaf5;
+  padding: 8px 11px;
+  font: inherit;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.studio .toolbar .primary,
+article button {
+  background: #71e6cb;
+  color: #112620;
+  font-weight: 650;
+}
+.studio :is(.toolbar, aside, .tabs, .foot) button:hover:not(:disabled) {
+  background: #344757;
+  color: #80ebd7;
+}
+.studio :is(.toolbar, aside, .tabs) button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.studio .toolbar select {
+  width: 115px;
+}
+aside {
+  display: block;
+  position: static;
+  background: #1b212b;
+  border-right: var(--edge);
+  overflow: auto;
+  padding: 20px 15px;
+  scrollbar-width: thin;
+}
+aside:last-of-type {
+  border-left: var(--edge);
+  border-right: none;
+}
+aside h3 {
+  margin: 24px 6px 12px;
+  color: #97a9bf;
+  text-transform: uppercase;
+  letter-spacing: 1.6px;
+  font-size: 11px;
+}
+aside h2 {
+  font-size: 16px;
+}
+aside p {
+  color: #a7b6c8;
+  margin: 16px 0;
+  line-height: 1.6;
+  font-size: 13px;
+}
+.studio aside button.list {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  background: none;
+  border: none;
+  gap: 12px;
+  padding: 8px;
+  overflow-wrap: anywhere;
+}
+.list i {
+  font: 18px/21px Arial;
+  width: 19px;
+  color: #96afc7;
+  text-align: center;
+}
+.studio aside .inventory {
+  width: 100%;
+  text-align: left;
+  padding: 11px 12px;
+}
+.inventory span:last-child {
+  float: right;
+}
+.inventory span:first-child {
+  margin-right: 6px;
+  font-size: 12px;
+}
+.workspace {
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 49px minmax(0, 1fr) 48px;
+}
+.tabs,
+.foot {
+  background: #191f29;
+  padding: 0 14px;
+  overflow: auto;
+  white-space: nowrap;
+}
+.studio :is(.tabs, .foot) button {
+  background: transparent;
+  border: 0;
+  color: #aab8ca;
+}
+.studio .tabs button.active {
+  background: #2b4047;
+  color: #82ead6;
+}
+.foot,
+.line {
+  justify-content: space-between;
+}
+.foot {
+  border-top: var(--edge);
+  font-size: 12px;
+  color: #a5b4c8;
+}
+.foot [role='status'] {
+  color: #87dccb;
+  white-space: normal;
+}
+.stage {
+  display: flex;
+  overflow: auto;
+  padding: 30px;
+  background: radial-gradient(#303744 1px, transparent 1px) 0 0/18px 18px;
+}
+.panel {
+  width: 1024px;
+  height: 600px;
+  transform-origin: top left;
+  box-shadow:
+    0 0 0 8px #080c12,
+    0 0 0 10px #38404c,
+    0 22px 65px #070d18;
+  border-radius: 16px;
+}
+.panel .frame {
+  margin: 0;
+}
+.panel .screen {
+  grid-template-rows: 62px 456px 82px;
+}
+.panel nav button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.surface {
+  position: relative;
+}
+.editing {
+  background:
+    linear-gradient(to right, #36506655 1px, transparent 1px) 0 0/128px 114px,
+    linear-gradient(#36506655 1px, transparent 1px) 0 0/128px 114px;
+}
+.screen .surface button.piece {
+  position: absolute;
+  background: #192a40;
+  font: 33px/1.1 Arial;
+  border-radius: 12px;
+  padding: 4px;
+  touch-action: none;
+}
+.editing .piece {
+  cursor: grab;
+}
+.piece.picked {
+  outline: 3px solid #71e6cb;
+  outline-offset: 1px;
+}
+aside label {
+  display: block;
+  color: #aebbce;
+  font-size: 13px;
+  margin: 17px 0;
+}
+.studio aside :is(select, input:not([type='checkbox'])) {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+  cursor: auto;
+  height: 38px;
+}
+.studio aside input[type='color'] {
+  padding: 4px;
+}
+.dimensions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.dimensions label {
+  margin: 0;
+}
+.studio aside .remove {
+  margin-top: 24px;
+  color: #ffaaa8;
+}
+.console button,
+.console a {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+}
+.console pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 40vh;
+  overflow: auto;
+  font-size: 12px;
+  color: #a5eede;
+}
+.studio dialog {
+  width: min(900px, 92vw);
+  border: none;
+  border-radius: 14px;
+  background: #f2f6f7;
+  color: #14323e;
+  padding: 30px;
+}
+dialog::backdrop {
+  background: #050a14aa;
+}
+dialog .close {
+  float: right;
+}
+dialog form,
+dialog p,
+dialog section {
+  margin: 16px 0;
+}
+article {
+  max-width: 640px;
+  margin: 10vh auto;
+}
+article p {
+  margin: 20px 0;
+  color: #adc1da;
+}
+@media (max-width: 1150px) {
+  .studio {
+    grid-template-columns: 192px minmax(0, 1fr) 207px;
+  }
+  .stage {
+    padding: 18px;
+  }
+  .foot > span:first-child {
+    display: none;
+  }
+}

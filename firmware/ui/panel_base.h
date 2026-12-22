@@ -1,75 +1,10 @@
 #pragma once
-#include <array>
-#include <string>
-#include <vector>
+#include "card_state.h"
 
 namespace hp {
-using std::string;
-inline string climate_label(const string &key) {
-  static const char *names[][2] = {
-      {"off", "Apagado"},       {"auto", "Auto"},
-      {"cool", "Frío"},         {"heat", "Calor"},
-      {"fan_only", "Ventilar"}, {"dry", "Secar"},
-      {"heat_cool", "Mixto"},   {"low", "Baja"},
-      {"medium", "Media"},      {"middle", "Media"},
-      {"high", "Alta"},         {"heating", "Calentando"},
-      {"cooling", "Enfriando"}, {"idle", "En espera"},
-      {"fan", "Ventilando"},    {"drying", "Secando"}};
-  for (auto &pair : names)
-    if (key == pair[0])
-      return pair[1];
-  return key;
-}
-struct Item {
-  int area;
-  bool favorite;
-  string entity, name, unit, kind;
-  int mask, low, high;
-  std::vector<string> effects;
-  std::array<string, 5> values{}; // State and four domain-specific attributes
-  int climate = -1;
-  bool is(const char *domain) const { return entity.rfind(domain, 0) == 0; }
-  bool ready() const {
-    const auto &s = values[0];
-    return !s.empty() && s != "unavailable" && s != "unknown";
-  }
-  string status() const {
-    const bool on = values[0] == "on";
-    if (is("climate.")) {
-      auto &temp = values[2];
-      return climate_label(values[0]) +
-             (temp.empty() || temp == "None" ? "" : " · " + temp + unit);
-    }
-    if (is("sensor."))
-      return values[0] + " " + unit;
-    if (is("binary_sensor.")) {
-      if (kind == "door" || kind == "window" || kind == "opening")
-        return on ? "Abierta" : "Cerrada";
-      if (kind == "motion")
-        return on ? "Movimiento" : "Sin movimiento";
-      return on ? "Activo" : "Inactivo";
-    }
-    if (on && atoi(values[1].c_str()) > 0)
-      return std::to_string((atoi(values[1].c_str()) * 100 + 127) / 255) + " %";
-    return on ? "Encendido" : "Apagado";
-  }
-};
-inline std::vector<Item> items;
-inline std::vector<string> areas;
-inline void (*send)(string, string, string);
-inline void (*open_rooms)();
-inline uint32_t error_until = 0;
-inline int room = 0, page[2]{}, detail = -1;
-inline bool connected = false;
 inline void show(lv_obj_t *obj, bool visible) {
   lv_obj_set_hidden(obj, !visible);
 }
-inline void command(int index, string key, string value = "") {
-  if (connected && index >= 0 && items[index].ready())
-    send(key, items[index].entity, value);
-}
-inline void choose(int index) { detail = index; }
-
 inline lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h,
                      int color = 0x0B1422) {
   auto *obj = lv_obj_create(parent);
@@ -104,6 +39,7 @@ struct Tile {
         box,
         [](lv_event_t *ev) {
           auto *self = static_cast<Tile *>(lv_event_get_user_data(ev));
+          dirty = true;
           if (self->action)
             self->action(self->arg);
         },
@@ -145,6 +81,7 @@ struct PowerSwitch {
         [](lv_event_t *event) {
           auto &self =
               *static_cast<PowerSwitch *>(lv_event_get_user_data(event));
+          dirty = true;
           if (self.action)
             self.action(self.arg);
         },

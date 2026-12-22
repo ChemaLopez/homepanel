@@ -11,14 +11,16 @@ __pycache__/
 .vscode/
 .DS_Store
 /arduino-ide-bin/
-/configurator/node_modules/
-/configurator/web/dist/
-/configurator/private/
 /firmware/panel.yaml
 /firmware/panel.yaml.tmp
-/configurator/env.file
-/configurator/.env.*
-!/configurator/.env.example
 
-# Borrador de diseño local. La documentación vigente está en docs/configurador.md.
+# Borrador de diseño local. La documentación vigente está en docs/studio.md.
 /docs/plan-homepanel-2.0.md
+node_modules/
+apps/*/dist/
+apps/api/.astro/
+apps/api/public/studio/
+.studio/
+*.sqlite*
+
+/configurator/

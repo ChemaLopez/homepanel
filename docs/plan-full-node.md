@@ -19,7 +19,6 @@ Mantener este plan como documento vivo dentro del repositorio para poder retomar
 - Registrar las decisiones arquitectónicas y sus motivos.
 - Distinguir funcionalidades implementadas, pendientes y futuras.
 
-
 ## Estado del proyecto
 
 - [x] Fase 1. Monorepo
@@ -67,7 +66,7 @@ flowchart TB
         Cache[(Caché persistente)]
     end
 
-    Schema[packages/schema]
+    Schema[apps/domain]
 
     Schema --> Editor
     Schema --> API
@@ -106,7 +105,7 @@ flowchart TB
 | Compilación | ESPHome |
 | Instalación USB | ESP Web Tools |
 | Pantalla | LVGL |
-| Pruebas | Vitest + Playwright |
+| Validación | TypeScript, compilación de Studio, Docker y ESPHome |
 | Despliegue | Docker Compose |
 
 ## 4. Estructura del monorepo
@@ -114,65 +113,46 @@ flowchart TB
 ```text
 homepanel/
 ├── apps/
-│   ├── editor/
-│   │   ├── src/
-│   │   │   ├── canvas/
-│   │   │   ├── components/
-│   │   │   ├── inspector/
-│   │   │   ├── inventory/
-│   │   │   ├── pages/
-│   │   │   ├── preview/
+│   ├── editor/src/
+│   │   ├── canvas/
+│   │   ├── climate/
+│   │   ├── devices/
+│   │   ├── inspector/
+│   │   ├── preview/
+│   │   ├── publishing/
+│   │   ├── rooms/
+│   │   ├── store/
+│   │   └── tasks/
+│   ├── api/src/
+│   │   ├── pages/
+│   │   ├── modules/
+│   │   │   ├── home-assistant/
+│   │   │   ├── generator/
 │   │   │   ├── publishing/
-│   │   │   ├── store/
-│   │   │   └── api/
-│   │   └── package.json
-│   │
-│   ├── api/
-│   │   ├── src/
-│   │   │   ├── pages/
-│   │   │   │   ├── api/
-│   │   │   │   ├── index.astro
-│   │   │   │   └── usb.astro
-│   │   │   ├── modules/
-│   │   │   │   ├── home-assistant/
-│   │   │   │   ├── designs/
-│   │   │   │   ├── generator/
-│   │   │   │   ├── publishing/
-│   │   │   │   └── devices/
-│   │   │   ├── database/
-│   │   │   ├── infrastructure/
-│   │   │   ├── middleware.ts
-│   │   │   └── runtime.ts
-│   │   ├── astro.config.mjs
-│   │   └── package.json
-│   │
-│   └── worker/
-│       ├── src/
-│       │   ├── jobs/
-│       │   ├── esphome/
-│       │   └── artifacts/
-│       ├── Dockerfile
-│       └── package.json
-│
-├── packages/
-│   └── schema/
-│       ├── src/
-│       │   ├── components/
-│       │   ├── bindings/
-│       │   ├── layout/
-│       │   ├── documents/
-│       │   └── contracts/
-│       └── package.json
-│
+│   │   │   └── devices/
+│   │   ├── database/
+│   │   ├── middleware.ts
+│   │   └── runtime.ts
+│   ├── worker/src/
+│   │   ├── jobs/
+│   │   ├── esphome/
+│   │   ├── setup.ts
+│   │   └── main.ts
+│   └── domain/src/
+│       ├── card.ts
+│       ├── device.ts
+│       ├── components.ts
+│       ├── layout.ts
+│       ├── document.ts
+│       └── contracts.ts
 ├── firmware/
-│   ├── hardware/
-│   ├── components/
+│   ├── assets/
+│   ├── core/
 │   ├── features/
-│   ├── templates/
+│   ├── hardware/
+│   ├── integrations/
 │   └── ui/
-│
 ├── docs/
-├── tests/
 ├── compose.yaml
 ├── package.json
 └── tsconfig.base.json
@@ -180,7 +160,7 @@ homepanel/
 
 ## 5. Responsabilidades de cada aplicación
 
-### `packages/schema`
+### `apps/domain`
 
 Fuente compartida de definiciones y reglas.
 
@@ -431,8 +411,8 @@ Persistir diseños, revisiones, configuración, artefactos y cachés. Mantener a
 - JSDoc en español.
 - Identificadores técnicos en inglés.
 - Validación Zod.
-- Pruebas unitarias e integración.
-- Pruebas visuales con Playwright.
+- Comprobación de los contratos compartidos y la integración del editor con la API.
+- Revisión visual en el navegador.
 - Correspondencia entre React y LVGL.
 - Validación de firmware con datos ficticios.
 - Integración continua.
@@ -487,9 +467,13 @@ Persistir diseños, revisiones, configuración, artefactos y cachés. Mantener a
 
 - **Fases 0–2**. La rama contiene los cuatro paquetes con un lockfile común. El documento v3 añade `selection` para conservar los metadatos de v2. Los enlaces simples admiten también el ejemplo mínimo de esta guía.
 - **Fases 3–4**. Astro sirve la aplicación y la API. SQLite mantiene las siete tablas. El inventario se inicia al descubrir y conserva una sesión de lectura. La reconexión y los permisos de una instancia real siguen pendientes de prueba.
-- **Fase 5**. El lienzo usa arrastre y ajuste a celdas. El inspector redimensiona con ancho y alto. La simulación reutiliza la interfaz de habitaciones existente en `frontend/src`. Las pantallas de sistema Tareas y Ajustes tienen una vista resumida en el navegador.
+- **Fase 5**. El lienzo usa arrastre y ajuste a celdas. El inspector redimensiona con ancho y alto. La simulación y el inventario se mantienen en `apps/editor/src`. Las pantallas de sistema Tareas y Ajustes tienen una vista resumida en el navegador.
 - **Fases 6–7**. La generación se ejecuta en Astro y el worker compila una copia propia. Las tablas se incluyen en el bloque C++ de arranque. Se validaron la compilación, el manifiesto USB y la descarga de la imagen de fábrica con datos ficticios.
 - **Fases 8–9**. El flujo OTA exige confirmación y comprueba el puerto 6053. El manifiesto de USB usa la imagen de fábrica de un trabajo concreto. Quedan pendientes las instalaciones físicas y la ejecución de los contenedores en un equipo con Docker.
-- **Fase 10**. Hay pruebas de contrato, migración, persistencia, renderizado y navegador. CI incorpora la construcción de las imágenes. Falta observar una ejecución remota de CI.
+- **Fase 10**. Durante el desarrollo se verificaron los contratos, la migración, la persistencia, el renderizado y la navegación. Tras retirar las pruebas auxiliares, CI conserva la comprobación de tipos y la construcción de Studio, las imágenes y el firmware. Falta observar una ejecución remota de CI.
 
-El [manual de Studio](studio.md) explica el flujo de llamadas. El [tutorial de componentes](studio-components.md) recorre el catálogo, los enlaces, la representación y las pruebas. Las comprobaciones en placa se mantienen en el [plan manual](../tests/manual-test-plan.md). Las propuestas de la sección 12 quedan fuera de esta entrega.
+El [manual de Studio](studio.md) explica el flujo de llamadas. El [tutorial de componentes](studio-components.md) recorre el catálogo, los enlaces, la representación y las pruebas. Las comprobaciones en placa se mantienen en el [plan manual](verification.md). Las propuestas de la sección 12 quedan fuera de esta entrega.
+
+## 15. Consolidación de Studio
+
+El editor, la API y el worker comparten la capa de dominio de `apps/domain/` mediante el workspace `@homepanel/domain`. La preparación local se ejecuta con `npm run setup:local`. El editor se distribuye con Astro. Se retiraron el configurador anterior, la interfaz independiente, las prácticas, las variantes de firmware ajenas a Studio y los archivos de pruebas. La migración de documentos v1 y v2 se conserva en el esquema compartido.

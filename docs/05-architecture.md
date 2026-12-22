@@ -1,32 +1,37 @@
 # 05 · Responsabilidades y flujo de datos
 
-El configurador interviene cuando cambia la selección. Después de instalar el firmware, los estados y las acciones viajan entre Home Assistant y la Waveshare.
+Studio prepara el diseño. Una vez instalado, el ESP32 funciona de forma autónoma mientras Home Assistant siga disponible.
 
 ```mermaid
 flowchart LR
-  Web[React] --> Node[Servidor local]
-  Node -->|REST y WebSocket| HA[Home Assistant]
-  Node -->|Guardar| YAML[firmware/panel.yaml]
-  YAML --> ESPHome
-  ESPHome -->|USB u OTA| P[Waveshare]
+  Editor[React] <-->|HTTP y SSE| API[Astro]
+  API <-->|WebSocket| HA[Home Assistant]
+  API --> DB[(SQLite)]
+  API -->|YAML y tablas LVGL| Worker[Worker ESPHome]
+  Worker -->|OTA| P[Waveshare]
+  Worker -->|Imagen de fábrica| Editor
+  Editor -->|USB| P
   P <-->|API nativa| HA
 ```
 
-## En el ordenador
+1. El [cliente WebSocket](../apps/api/src/modules/home-assistant/session.ts) mantiene los estados y registros. El [catálogo](../apps/domain/src/catalog.ts) identifica las capacidades de cada entidad.
+2. El [lienzo](../apps/editor/src/canvas/Canvas.tsx) y el [generador](../apps/api/src/modules/generator/generate.ts) comparten la [geometría](../apps/domain/src/layout.ts). La [simulación](../apps/editor/src/preview/Screen.tsx) conserva los cambios en el navegador.
+3. Al guardar, el [repositorio](../apps/api/src/database/repository.ts) registra una revisión sin estados transitorios. Al publicar, la [cola](../apps/api/src/modules/publishing/queue.ts) elige la revisión solicitada y encarga el trabajo al [worker](../apps/worker/src/jobs/execute.ts). La [guía de Studio](studio.md#flujo-de-llamadas) detalla el progreso y la recuperación.
 
-1. El [cliente de Home Assistant](../configurator/backend/home-assistant/client.ts) lee los estados y los registros de áreas, dispositivos y entidades. El [catálogo](../configurator/backend/home-assistant/catalog.ts) identifica las capacidades de cada entidad.
-2. La [vista previa](../configurator/web/panel/PanelPreview.tsx) y el [generador](../configurator/backend/firmware/generate.ts) comparten el [orden de las habitaciones](../configurator/domain/room.ts). La simulación se queda en el navegador.
-3. Al guardar, el servidor valida la selección y genera las suscripciones y acciones del firmware. El [almacén local](../configurator/backend/configuration/store.ts) conserva el diseño en JSON y escribe la entrada de ESPHome. Los estados temporales se descartan.
-4. El [instalador](../configurator/backend/firmware/deploy.ts) solo se ejecuta al elegir la opción OTA. El [flujo de progreso](configurador.md#api-local) distingue el guardado del borrador de la confirmación de la instalación.
+## Identidad, presentación y distribución
+
+- Una [entidad](../apps/domain/src/device.ts) contiene los datos de Home Assistant. El registro aporta su clave estable, el identificador de dispositivo, el nombre personalizado o registrado y la estancia. El área explícita de la entidad tiene prioridad.
+- [PhysicalDevice](../apps/domain/src/card.ts) agrupa por dispositivo y estancia. La clave de registro o el identificador de la entidad sirven de alternativa cuando falta el dispositivo. El nombre y la posición pueden cambiar sin unir equipos homónimos.
+- `DeviceCard` resuelve el tipo, los controles y la lectura destacada a partir de las entidades seleccionadas y de `CardPreferences`. Un sensor de temperatura o humedad independiente sustituye el atributo equivalente del climatizador. La [reconciliación](../apps/domain/src/panel.ts) remapea las referencias tras un cambio de nombre de entidad y migra los diseños anteriores. El historial conserva la selección y las capacidades, sin guardar estados instantáneos.
+- La [distribución](../apps/domain/src/room.ts) trabaja con tarjetas ya resueltas. La primera aparición del dispositivo determina el orden. Al importar un borrador v1 o v2, los favoritos se colocan en Inicio. Los dos recorridos comparten el estado de cada entidad.
+- Los [adaptadores](../apps/domain/src/adapters.ts) relacionan los [bits de capacidad](../apps/domain/src/actuator.ts) con los atributos y las acciones. El generador escribe una sola suscripción por entidad y atributo seleccionado. Una posición publicada sin permiso de ajuste se muestra en modo de lectura.
 
 ## En la pantalla
 
-[common.yaml](../firmware/common.yaml) reúne servicios, navegación y tareas para las tres variantes. El panel por habitaciones usa [ui/panel.yaml](../firmware/ui/panel.yaml) para definir las páginas. Cada 250 ms, [panel.h](../firmware/ui/panel.h) actualiza las cuatro tarjetas visibles o la pantalla de detalle. Las notificaciones de Home Assistant actualizan el estado local de cada entidad.
+[common.yaml](../firmware/common.yaml) reúne servicios, navegación y tareas del panel. El panel por habitaciones usa [ui/panel.yaml](../firmware/ui/panel.yaml) para definir las páginas. El [estado](../firmware/ui/card_state.h) separa las entidades de las tarjetas. Cada lectura apunta a una entidad y a una posición de su tabla de valores. La posición cero contiene el estado. Los avisos de Home Assistant marcan los cambios cuando el valor es distinto. Cada 250 ms, [panel.h](../firmware/ui/panel.h) comprueba si debe actualizar la cuadrícula o el [detalle](../firmware/ui/card_detail.h). Reutiliza cuatro tarjetas en Habitaciones y cinco filas en el detalle. [studio.h](../firmware/ui/studio.h) gestiona hasta 32 componentes visibles por página editable. Los editores de luz y clima conservan sus actualizaciones mientras se usan.
 
-El panel clásico y la demo añaden [shared.yaml](../firmware/shared.yaml) con las tarjetas fijas y [legacy.yaml](../firmware/ui/legacy.yaml). El renderizado común actualiza la navegación y la lista de tareas cada 500 ms. El sondeo remoto de tareas se realiza cada 30 segundos si la lista está abierta.
+Cada orden lleva un único destino. Al confirmar una maniobra se vuelve a comprobar la disponibilidad de esa entidad. Cambiar de vista, cancelar o parar descarta la orden pendiente. La simulación en React conserva los cambios en memoria por identificador de entidad.
 
-## Práctica y resultado esperado
+El renderizado común actualiza la navegación y la lista de tareas cada 500 ms. El sondeo remoto de tareas se realiza cada 30 segundos si la lista está abierta.
 
-Selecciona dos luces de la misma estancia, cambia su orden y guarda un borrador. Compara el orden de la vista previa con las suscripciones de `firmware/panel.yaml`. Una luz favorita utiliza las mismas suscripciones en Inicio y en Habitaciones.
-
-[Guía del configurador](configurador.md) · [Volver al índice](README.md)
+[Guía de Studio](studio.md) · [Volver al índice](README.md)

@@ -1,0 +1,232 @@
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <cstdlib>
+#include <string>
+#include <vector>
+
+namespace hp {
+using std::string;
+inline string climate_label(const string &key) {
+  static const char *names[][2] = {
+      {"off", "Apagado"},       {"auto", "Auto"},
+      {"cool", "Frío"},         {"heat", "Calor"},
+      {"fan_only", "Ventilar"}, {"dry", "Secar"},
+      {"heat_cool", "Mixto"},   {"low", "Baja"},
+      {"medium", "Media"},      {"middle", "Media"},
+      {"high", "Alta"},         {"heating", "Calentando"},
+      {"cooling", "Enfriando"}, {"idle", "En espera"},
+      {"fan", "Ventilando"},    {"drying", "Secando"}};
+  for (auto &pair : names)
+    if (key == pair[0])
+      return pair[1];
+  return key;
+}
+struct Item {
+  string entity, name, unit, kind;
+  int mask, low, high;
+  std::vector<string> effects;
+  bool sensitive;
+  double step;
+  int ambient;
+  std::array<string, 6> values{};
+  int climate = -1;
+  bool is(const char *domain) const { return entity.rfind(domain, 0) == 0; }
+  bool ready() const {
+    const auto &s = values[0];
+    return !s.empty() && s != "unavailable" && s != "unknown";
+  }
+  bool controllable() const { return !is("sensor.") && !is("binary_sensor."); }
+  string status() const {
+    const bool on = values[0] == "on";
+    if (is("climate."))
+      return climate_label(
+          values[4].empty() || values[4] == "None" ? values[0] : values[4]);
+    if (is("valve.") || is("cover.")) {
+      if (values[0] == "open")
+        return "Abierta";
+      if (values[0] == "closed")
+        return "Cerrada";
+      if (values[0] == "opening")
+        return "Abriendo";
+      if (values[0] == "closing")
+        return "Cerrando";
+      return values[0];
+    }
+    if (is("sensor."))
+      return values[0] + " " + unit;
+    if (is("binary_sensor.")) {
+      if (kind == "battery")
+        return on ? "Sí" : "No";
+      if (kind == "door" || kind == "window" || kind == "opening" ||
+          kind == "garage_door")
+        return on ? "Abierta" : "Cerrada";
+      if (kind == "occupancy" || kind == "presence")
+        return on ? "Presencia" : "Sin presencia";
+      if (kind == "motion")
+        return on ? "Movimiento" : "Sin movimiento";
+      return on ? "Activo" : "Inactivo";
+    }
+    if (is("light.") && on && atoi(values[1].c_str()) > 0)
+      return std::to_string((atoi(values[1].c_str()) * 100 + 127) / 255) + " %";
+    return on ? "Encendido" : "Apagado";
+  }
+};
+inline std::vector<Item> items;
+inline std::vector<string> areas;
+inline void (*send)(string, string, string);
+inline void (*open_rooms)();
+inline uint32_t error_until = 0;
+inline int room = 0, page[2]{}, detail = -1;
+inline bool connected = false, dirty = true;
+inline int active_card = -1, reading_page = 0, target_item = -1;
+struct Reading {
+  int index, slot;
+  const char *label;
+  int battery_alert = -1;
+  string name() const { return label ? string(label) : items[index].name; }
+  string value() const {
+    const auto &d = items[index];
+    if (!connected)
+      return "Sin conexión";
+    if (battery_alert >= 0) {
+      const auto &alert = items[battery_alert].values[0];
+      if (d.ready())
+        return d.status() + (alert == "on" ? " · Baja" : "");
+      if (alert == "on")
+        return "Baja";
+      if (alert == "off")
+        return "Normal";
+    }
+    if (!d.ready())
+      return "No disponible";
+    if (!slot)
+      return d.status();
+    const auto &v = d.values[slot];
+    return v.empty() || v == "None" || v == "unknown" || v == "unavailable"
+               ? "No disponible"
+               : v + " " + (slot == 5 ? "%" : d.unit);
+  }
+};
+struct Card {
+  int area;
+  bool favorite;
+  const char *name, *kind, *icon;
+  bool strip;
+  int primary, quick, first;
+  std::vector<Reading> readings;
+  int focus_index(int target) const {
+    if (target >= 0)
+      for (int i = 0; i < int(readings.size()); ++i)
+        if (readings[i].index == target && !readings[i].slot)
+          return i;
+    return primary;
+  }
+  // Excluir el bloque destacado antes de dividir la lista en páginas.
+  int row_count() const { return int(readings.size()) - 1; }
+  int detail_pages() const { return std::max(1, (row_count() + 4) / 5); }
+  const Reading &detail_row(int position, int focus) const {
+    return readings[position < focus ? position : position + 1];
+  }
+  string summary() const {
+    if (!strip)
+      return readings[primary].value();
+    int total = 0, on = 0;
+    for (const auto &r : readings) {
+      const auto &d = items[r.index];
+      if (!d.is("switch.") || !d.ready())
+        continue;
+      ++total;
+      if (d.values[0] == "on")
+        ++on;
+    }
+    if (!connected)
+      return "Sin conexión";
+    return total ? std::to_string(on) + " de " + std::to_string(total) +
+                       " activos"
+                 : "No disponible";
+  }
+};
+inline std::vector<Card> cards;
+struct Confirmation {
+  int index = -1;
+  string key, value, caption;
+};
+inline Confirmation pending_action;
+inline void close_card() {
+  pending_action = {};
+  active_card = detail = target_item = -1;
+  dirty = true;
+}
+inline void open_card(int index) {
+  close_card();
+  active_card = index;
+  reading_page = 0;
+  auto &card = cards[index];
+  target_item = card.first;
+  if (card.readings.size() == 1 && card.quick >= 0 &&
+      items[card.quick].ready() &&
+      (items[card.quick].climate >= 0 ||
+       (items[card.quick].is("light.") && items[card.quick].mask)))
+    detail = card.quick;
+  open_rooms();
+}
+inline void command(int index, string key, string value = "") {
+  if (connected && index >= 0 && items[index].ready())
+    send(key, items[index].entity, value);
+}
+inline void choose(int index) {
+  detail = index;
+  if (index < 0 && active_card >= 0 && cards[active_card].readings.size() == 1)
+    close_card();
+  dirty = true;
+}
+
+// Conservamos la entidad y el valor exactos hasta confirmar. Parar cancela
+// cualquier orden pendiente y nunca pasa por la confirmación.
+inline void movement(int index, string key, string caption, string value = "") {
+  auto &d = items[index];
+  if (!connected || !d.ready())
+    return;
+  if (d.sensitive && key.rfind("stop_", 0) != 0) {
+    pending_action = {index, key, value, caption};
+    return;
+  }
+  pending_action = {};
+  command(index, key, value);
+}
+
+inline void travel(int index, int action) {
+  auto &d = items[index];
+  const char *keys[] = {"open_", "stop_", "close_"};
+  const char *names[] = {"Abrir", "Parar", "Cerrar"};
+  bool tilt = action >= 3;
+  int n = action % 3;
+  if (tilt && !d.is("cover."))
+    return;
+  string key = string(keys[n]) + (d.is("cover.") ? "cover" : "valve") +
+               (tilt ? "_tilt" : "");
+  movement(index, key, string(names[n]) + (tilt ? " láminas" : ""));
+}
+
+inline bool power_available(const Item &d) {
+  if (!connected || !d.ready())
+    return false;
+  return d.is("switch.") || d.is("light.") ||
+         (d.is("fan.") && (d.mask & (d.values[0] == "on" ? 16 : 32)));
+}
+inline void power_action(int index) {
+  auto &d = items[index];
+  if (power_available(d))
+    command(index, d.is("fan.") ? (d.values[0] == "on" ? "turn_off" : "turn_on")
+                                : "toggle");
+}
+
+inline void accept_action() {
+  auto &p = pending_action;
+  if (p.index >= 0 && p.index == target_item)
+    command(p.index, p.key, p.value);
+  p = {};
+}
+} // namespace hp

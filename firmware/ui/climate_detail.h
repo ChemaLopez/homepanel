@@ -233,6 +233,11 @@ inline void ClimateView::paint(bool error) {
       (!ready || v[2].empty() || v[2] == "None" || v[2] == "unavailable")
           ? "--"
           : v[2] + item.unit;
+  if (item.ambient >= 0) {
+    const auto &sensor = items[item.ambient];
+    ambient =
+        connected && sensor.ready() ? sensor.values[0] + sensor.unit : "--";
+  }
   caption.set(adjust ? "Objetivo" : "Ambiente", nullptr, 0, 0x0B1422);
   temp.set(adjust ? number(target) + item.unit : ambient, nullptr, 0, 0x0B1422);
   room_temp.set(adjust ? "Ambiente " + ambient : "", nullptr, 0, 0x0B1422);

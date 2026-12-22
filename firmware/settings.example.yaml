@@ -3,13 +3,3 @@ device_name: homepanel
 friendly_name: Panel de casa
 timezone: Europe/Madrid
 screen_timeout: 120s
-
-light_living_room: light.salon
-living_name: Salón
-light_kitchen: light.cocina
-kitchen_name: Cocina
-switch_office: switch.despacho
-office_name: Despacho
-temperature_sensor: sensor.temperatura_salon
-humidity_sensor: sensor.humedad_salon
-todo_entity: todo.tareas_casa
