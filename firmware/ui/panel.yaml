@@ -2,37 +2,37 @@ image:
   - platform: file
     id: hp_power_on
     file: assets/icons/power-on.svg
-    type: GRAYSCALE
+    type: RGB
     transparency: alpha_channel
   - platform: file
     id: hp_power_off
     file: assets/icons/power-off.svg
-    type: GRAYSCALE
+    type: RGB
     transparency: alpha_channel
   - platform: file
     id: hp_cool
     file: assets/icons/cool.svg
-    type: GRAYSCALE
+    type: RGB565
     transparency: alpha_channel
   - platform: file
     id: hp_heat
     file: assets/icons/heat.svg
-    type: GRAYSCALE
+    type: RGB565
     transparency: alpha_channel
   - platform: file
     id: hp_dry
     file: assets/icons/dry.svg
-    type: GRAYSCALE
+    type: RGB565
     transparency: alpha_channel
   - platform: file
     id: hp_fan_only
     file: assets/icons/fan_only.svg
-    type: GRAYSCALE
+    type: RGB565
     transparency: alpha_channel
   - platform: file
     id: hp_auto
     file: assets/icons/auto.svg
-    type: GRAYSCALE
+    type: RGB565
     transparency: alpha_channel
 
 font:
@@ -54,7 +54,7 @@ esphome:
 lvgl:
   displays: [lcd_panel]
   touchscreens: [touch_panel]
-  buffer_size: 12%
+  buffer_size: 30%
   default_font: body_font
   style_definitions: !include theme/styles.yaml
   on_idle: !include ../features/screensaver.yaml
