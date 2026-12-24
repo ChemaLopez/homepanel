@@ -13,9 +13,9 @@ inline int home_page = -1, studio_page = -1;
 struct Pager {
   // Ponlo en false para cambiar de página al soltar (swipe instantáneo, sin
   // arrastrar cada frame en vivo).
-  static constexpr bool live_drag = true;
+  static constexpr bool live_drag = false;
   // Duración del ajuste final en ms (180–260 ms).
-  static constexpr int settle_ms = 180;
+  static constexpr int settle_ms = 120;
   static constexpr int settle_den = settle_ms * settle_ms;
 
   int area = -2, current = 0, count = 1, stride = 0;
