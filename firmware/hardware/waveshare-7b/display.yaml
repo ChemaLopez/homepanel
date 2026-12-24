@@ -6,7 +6,7 @@ display:
     model: RPI
     dimensions: {width: 1024, height: 600}
     # Menor demanda de datos que a 30 MHz. Se conservan los porches de la 7B.
-    pclk_frequency: 26MHz
+    pclk_frequency: 20MHz
     pclk_inverted: true
     de_pin: GPIO5
     pclk_pin: GPIO7

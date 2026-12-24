@@ -3,6 +3,9 @@ interval:
   - interval: 500ms
     then:
       - lambda: |-
+          if (auto *t = lv_display_get_refr_timer(nullptr)) {
+            lv_timer_set_period(t, 35); // Ajustar ~35 ms a 26 MHz, o ~45 ms a 20 MHz
+          }
           auto label = [](lv_obj_t *obj, const std::string &text) {
             if (text != lv_label_get_text(obj)) lv_label_set_text(obj, text.c_str());
           };
@@ -41,3 +44,5 @@ interval:
             label(titles[i], t.rows[i].uid.empty() ? "" :
                   (t.completed ? "[x]    " : "[   ]    ") + t.rows[i].title);
           }
+
+
