@@ -2,16 +2,17 @@
 esp32:
   board: esp32-s3-devkitc-1
   flash_size: 16MB
+  cpu_frequency: 240MHz
   framework:
     type: esp-idf
-    # Mantener la caché disponible durante escrituras en flash y permitir que
-    # el controlador RGB recupere la sincronización en cada borrado vertical.
     advanced:
       execute_from_psram: true
+      compiler_optimization: PERF   # Cambia de SIZE (-Os) a PERF (-O2)
     sdkconfig_options:
       CONFIG_LCD_RGB_RESTART_IN_VSYNC: "y"
       CONFIG_ESP32S3_DATA_CACHE_64KB: "y"
       CONFIG_ESP32S3_DATA_CACHE_LINE_64B: "y"
+      CONFIG_ESP32S3_INSTRUCTION_CACHE_32KB: "y"
 
 psram:
   mode: octal
