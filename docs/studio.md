@@ -26,7 +26,9 @@ Con Studio en marcha, pulsa **Demos** o abre directamente una de las vistas sigu
 | [![Inicio con temperatura y humedad destacadas](images/minimal.png)](images/minimal.png) | [![Inicio con estancias a la izquierda y controles a la derecha](images/control.png)](images/control.png) |
 | Consulta el ambiente de un vistazo y entra en una habitación. | Accede directamente a la iluminación, el clima, la persiana y el ventilador. |
 
-**Minimal es la demo de referencia para iterar el producto.** Abre [Salón](images/minimal-salon.png) para ver cómo se distribuyen las tarjetas según los dispositivos de la estancia. Las pestañas superiores cambian de habitación. Cada página admite hasta cuatro dispositivos. Los detalles se abren en el lateral derecho sobre la pantalla de origen, sin animación. Pulsa la flecha, toca el fondo oscurecido o usa Escape en el navegador para volver.
+**Minimal es la demo de referencia para iterar el producto.** Abre [Salón](images/minimal-salon.png) para ver cómo se distribuyen las tarjetas según los dispositivos de la estancia. Las pestañas superiores cambian de habitación. Cada página admite hasta cuatro dispositivos. Los detalles se abren en el lateral derecho sobre la pantalla de origen, sin animación. Pulsa la flecha, toca fuera del detalle o usa Escape en el navegador para volver.
+
+Los sensores muestran el estado directamente. Un sensor ambiental con temperatura y humedad ocupa una sola plaza y muestra dos lecturas con los iconos de Inicio. La ventana indica si está abierta o cerrada. Para cambiar el estado de un enchufe sencillo, pulsa su interruptor en Inicio o en la habitación. El resto de la tarjeta es informativo. Las regletas conservan el detalle para elegir cada toma.
 
 | [Clima](images/minimal-clima.png) | [Luces](images/minimal-luces.png) |
 | --- | --- |
@@ -34,7 +36,7 @@ Con Studio en marcha, pulsa **Demos** o abre directamente una de las vistas sigu
 
 Estas dos vistas son las referencias aprobadas de Minimal. La distribución por estancias y el panel lateral se activan solo en la demo Minimal. Control y los proyectos guardados mantienen su navegación habitual.
 
-Prueba el mismo recorrido en ambos diseños. Abre la persiana, ciérrala y vuelve a **Inicio**. La lectura debe cambiar al 0 %. Añade una tarea y comprueba el contador. Pulsa **Simular desconexión** para revisar los avisos. **Escala 1:1** muestra los 1024 × 600 píxeles de la pantalla. Los controles de comparación quedan fuera del panel.
+En Minimal prueba el enchufe desde **Inicio** y comprueba el estado en **Cocina**. En **Dormitorio** puedes abrir y cerrar la persiana. En Control puedes probar la persiana directamente desde **Inicio**. Añade una tarea y comprueba el contador. Pulsa **Simular desconexión** para revisar los avisos. **Escala 1:1** muestra los 1024 × 600 píxeles de la pantalla. Los controles de comparación quedan fuera del panel.
 
 Para usar estos estilos en tu propio diseño, selecciona una tarjeta de al menos dos columnas y cambia **Estilo** en el inspector. Minimal destaca temperatura y humedad a partir de 4 × 2 celdas. Las tarjetas de una columna, los iconos independientes y los diseños sin estilo explícito usan la presentación clásica.
 
