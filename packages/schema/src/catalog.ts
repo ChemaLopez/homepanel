@@ -1,3 +1,4 @@
+import { metric, normalized, vacuumActions, type Profile } from './domain/appliance.ts'
 import { z } from 'zod'
 import { actions, type Actuator } from './domain/actuator.ts'
 import type { ClimateControl } from './domain/climate.ts'
@@ -8,6 +9,8 @@ const text = z.string().nullish()
 const number = z.number().nullish()
 const list = z.array(z.string()).nullish()
 const attributes = z.object({
+  fan_speed_list: list,
+  fan_speed: text,
   preset_modes: list,
   percentage_step: number,
   hvac_modes: list,
@@ -46,7 +49,17 @@ export const statesSchema = z.array(
   z.object({
     entity_id: z.string(),
     state: z.string(),
-    attributes: attributes.optional(),
+    // Un atributo ajeno con el mismo nombre no debe invalidar todo el inventario.
+    attributes: z.preprocess((value) => {
+      if (!value || typeof value !== 'object') return undefined
+      return Object.fromEntries(
+        Object.entries(value).filter(
+          ([key, field]) =>
+            Object.hasOwn(attributes.shape, key) &&
+            attributes.shape[key as keyof Attributes].safeParse(field).success,
+        ),
+      )
+    }, attributes.optional()),
   }),
 )
 
@@ -54,7 +67,16 @@ export const statesSchema = z.array(
 export const registriesSchema = z.tuple([
   z.array(z.object({ area_id: z.string(), name: z.string() })),
   z.array(
-    z.object({ id: z.string(), name: text, name_by_user: text, disabled_by: text, area_id: text }),
+    z.object({
+      id: z.string(),
+      name: text,
+      name_by_user: text,
+      manufacturer: text,
+      model: text,
+      serial_number: text,
+      disabled_by: text,
+      area_id: text,
+    }),
   ),
   z.array(
     z.object({
@@ -75,7 +97,8 @@ function lighting(a: Attributes) {
   const modes = a.supported_color_modes ?? []
   const controls: LightControl[] = []
   if (modes.some((m) => !['onoff', 'unknown', 'white'].includes(m))) controls.push('brightness')
-  if (modes.some((m) => ['rgb', 'rgbw', 'rgbww', 'xy', 'hs'].includes(m))) controls.push('rgb_color')
+  if (modes.some((m) => ['rgb', 'rgbw', 'rgbww', 'xy', 'hs'].includes(m)))
+    controls.push('rgb_color')
   if (modes.includes('color_temp')) controls.push('color_temp_kelvin')
   const effects = a.effect_list ?? []
   if (effects.length) controls.push('effect')
@@ -129,6 +152,39 @@ export function discover(
 ): Catalog {
   const rooms = new Map(areas.map((a) => [a.area_id, a.name]))
   const registryDevices = new Map(devices.map((d) => [d.id, d]))
+  // La serie solo se utiliza en el servidor. Nunca se copia al catálogo.
+  const printers = new Map<string, Registries[1][number]>()
+  const profiles = new Map<string, Profile>()
+  for (const d of devices) {
+    if (d.disabled_by) continue
+    const name = normalized([d.manufacturer, d.model, d.name, d.name_by_user].join(' '))
+    if (
+      /\bhp\b|hewlett packard/.test(name) &&
+      /print|impresora|deskjet|officejet|laserjet|envy|smart tank|photosmart|\bipp\b/.test(name)
+    ) {
+      profiles.set(d.id, 'printer')
+      const serial = d.serial_number?.trim().toUpperCase()
+      if (serial && !/^(UNKNOWN|NONE|N\/A|0+)$/.test(serial)) {
+        const first = printers.get(serial)
+        if (
+          !first ||
+          (d.area_id && !first.area_id) ||
+          (!!d.area_id === !!first.area_id && d.id < first.id)
+        )
+          printers.set(serial, d)
+      }
+    } else if (/\bx50\b/.test(name)) profiles.set(d.id, 'router')
+    else if (/roborock/.test(name)) profiles.set(d.id, 'vacuum')
+  }
+  for (const e of entries)
+    if (e.device_id && e.entity_id.startsWith('vacuum.')) profiles.set(e.device_id, 'vacuum')
+  const printerAreas = new Map<string, string>()
+  for (const entry of entries) {
+    const d = registryDevices.get(entry.device_id ?? '')
+    const serial = d?.serial_number?.trim().toUpperCase()
+    if (serial && printers.has(serial) && entry.area_id && !printerAreas.has(serial))
+      printerAreas.set(serial, entry.area_id)
+  }
   const registry = new Map(entries.map((e) => [e.entity_id, e]))
   const catalog: Catalog = []
   // Las entidades deshabilitadas pueden faltar también en /api/states.
@@ -146,17 +202,36 @@ export function discover(
     const entry = registry.get(id)
     const device = registryDevices.get(entry?.device_id ?? '')
     if (device?.disabled_by || entry?.disabled_by || entry?.hidden_by) continue
-    const room = entry?.area_id || device?.area_id || '-'
+    const serial = device?.serial_number?.trim().toUpperCase() ?? ''
+    const printer = printers.get(serial)
+    const profile =
+      domain === 'vacuum' ? 'vacuum' : printer ? 'printer' : profiles.get(device?.id ?? '')
+    const physical = printer ?? device
+    const room = printer
+      ? printer.area_id || printerAreas.get(serial) || '-'
+      : entry?.area_id || physical?.area_id || '-'
     const entity = { id, key: entry?.id, name: entry?.name || a.friendly_name || id }
     if (domain === 'todo') {
       catalog.push({ ...entity, domain })
       continue
     }
+    const text = normalized([id, entity.name, a.device_class].join(' '))
+    if (
+      profile === 'router' &&
+      (/\b(ip|ipv4|ipv6)\b/.test(text) || /^(?:\d{1,3}\.){3}\d{1,3}$/.test(state))
+    ) {
+      excluded?.push({ id, key: entry?.id })
+      continue
+    }
+    const role = profile ? metric(profile, text, domain!, a.unit_of_measurement ?? '') : ''
     const base = {
       ...entity,
-      deviceId: entry?.device_id || undefined,
-      deviceName: device?.name_by_user || device?.name || undefined,
+      profile,
+      metric: role,
+      deviceId: physical?.id || entry?.device_id || undefined,
+      deviceName: physical?.name_by_user || physical?.name || undefined,
       diagnostic:
+        !role &&
         a.device_class !== 'battery' &&
         !(/battery|batería/i.test(id + ' ' + entity.name) && a.unit_of_measurement === '%') &&
         (entry?.entity_category === 'diagnostic' ||
@@ -168,6 +243,18 @@ export function discover(
       state,
       unit: a.unit_of_measurement || '',
       kind: a.device_class || '',
+    }
+    if (domain === 'vacuum') {
+      const speeds = a.fan_speed_list ?? []
+      const features = a.supported_features ?? 0
+      catalog.push({
+        ...base,
+        domain,
+        features,
+        speeds,
+        controls: vacuumActions(features, speeds),
+        fan_speed: a.fan_speed,
+      })
     }
     if (domain === 'climate')
       catalog.push({ ...base, domain, unit: base.unit || temperatureUnit, ...climate(a) })

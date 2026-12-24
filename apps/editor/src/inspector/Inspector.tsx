@@ -1,10 +1,9 @@
 import {
   appearance,
-  variants,
   roomIcons,
   compatible,
   definitions,
-  pixels,
+  homeFrame,
   source,
   type Component,
 } from '@homepanel/schema'
@@ -42,10 +41,7 @@ export function Inspector() {
         </label>
         {p.id !== doc.homePage && (
           <>
-            <p>
-              Para abrir esta página desde Inicio añade un componente de navegación y elige esta
-              página como destino.
-            </p>
+            <p>En Simular, desliza a los lados para recorrer las páginas.</p>
             <button
               onClick={() => {
                 const linked = doc.pages.some((x) =>
@@ -82,8 +78,7 @@ export function Inspector() {
   function change(patch: Partial<Component['properties']>) {
     update(c!.id, { properties: { ...props, ...patch } })
   }
-  const dim = pixels(c.layout)
-  const { face } = appearance(c)
+  const { bounds: dim, face } = appearance(c, homeFrame(doc, page))
   return (
     <>
       <div className="line">
@@ -110,21 +105,6 @@ export function Inspector() {
             maxLength={96}
             onChange={(e) => change({ title: e.target.value })}
           />
-        </label>
-      )}
-      {c.type !== 'icon' && c.layout.columns >= 2 && (
-        <label>
-          Estilo
-          <select
-            value={props.variant ?? 'classic'}
-            onChange={(e) => change({ variant: e.target.value as typeof props.variant })}
-          >
-            {variants.map((v, i) => (
-              <option key={v} value={v}>
-                {['Clásico', 'Minimal', 'Control'][i]}
-              </option>
-            ))}
-          </select>
         </label>
       )}
       {c.type === 'room' && face && (
@@ -219,6 +199,17 @@ export function Inspector() {
           </select>
         </label>
       )}
+      <label>
+        Mover a página
+        <select value={page} onChange={(e) => useEditor.getState().move(c, e.target.value)}>
+          {doc.pages.map((p) => (
+            <option value={p.id} key={p.id}>
+              {p.name}
+            </option>
+          ))}
+          {doc.pages.length < 64 && <option value="">Nueva página</option>}
+        </select>
+      </label>
       <h3>
         Cuadrícula · {dim.width} × {dim.height}
       </h3>

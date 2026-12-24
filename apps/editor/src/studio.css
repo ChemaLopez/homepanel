@@ -1,10 +1,11 @@
 body {
-  background: #12161e;
-  color: #eef3fa;
+  color-scheme: dark;
+  background: var(--color-background);
+  color: var(--color-text);
   font:
-    14px/1.45 system-ui,
+    14px/1.45 Panel,
     sans-serif;
-  accent-color: #66e6ca;
+  accent-color: var(--color-primary);
 }
 .studio {
   height: 100dvh;
@@ -12,7 +13,7 @@ body {
   display: grid;
   grid-template-columns: 217px minmax(0, 1fr) 248px;
   grid-template-rows: 66px minmax(0, 1fr);
-  --edge: 1px solid #303743;
+  --edge: 1px solid var(--color-edge);
 }
 .toolbar,
 .tabs,
@@ -24,7 +25,7 @@ body {
 }
 .toolbar {
   grid-column: 1/-1;
-  background: #1c222c;
+  background: var(--color-surface);
   padding: 0 20px;
   border-bottom: var(--edge);
 }
@@ -39,11 +40,11 @@ body {
 .toolbar strong span,
 .online,
 a {
-  color: #71e6cb;
+  color: var(--color-primary);
 }
 .toolbar i {
-  background: #71e6cb;
-  color: #102624;
+  background: var(--color-primary);
+  color: var(--color-ink);
   width: 32px;
   text-align: center;
   border-radius: 9px;
@@ -54,24 +55,24 @@ a {
   flex: 1;
 }
 .studio :is(.toolbar, aside, .tabs, .foot) :is(button, input, select),
-article button {
-  background: #262e3b;
-  border: 1px solid #364051;
-  color: #e3eaf5;
+body > article button {
+  background: var(--color-raised);
+  border: 1px solid var(--color-edge);
+  color: var(--color-text);
   padding: 8px 11px;
   font: inherit;
-  border-radius: 7px;
+  border-radius: 10px;
   cursor: pointer;
 }
 .studio .toolbar .primary,
-article button {
-  background: #71e6cb;
-  color: #112620;
+body > article button {
+  background: var(--color-primary);
+  color: var(--color-ink);
   font-weight: 650;
 }
 .studio :is(.toolbar, aside, .tabs, .foot) button:hover:not(:disabled) {
-  background: #344757;
-  color: #80ebd7;
+  background: var(--color-button);
+  color: var(--color-focus);
 }
 .studio :is(.toolbar, aside, .tabs) button:disabled {
   opacity: 0.55;
@@ -83,7 +84,7 @@ article button {
 aside {
   display: block;
   position: static;
-  background: #1b212b;
+  background: var(--color-surface);
   border-right: var(--edge);
   overflow: auto;
   padding: 20px 15px;
@@ -95,7 +96,7 @@ aside:last-of-type {
 }
 aside h3 {
   margin: 24px 6px 12px;
-  color: #97a9bf;
+  color: var(--color-secondary);
   text-transform: uppercase;
   letter-spacing: 1.6px;
   font-size: 11px;
@@ -104,7 +105,7 @@ aside h2 {
   font-size: 16px;
 }
 aside p {
-  color: #a7b6c8;
+  color: var(--color-secondary);
   margin: 16px 0;
   line-height: 1.6;
   font-size: 13px;
@@ -117,13 +118,13 @@ aside p {
   background: none;
   border: none;
   gap: 12px;
-  padding: 8px;
+  padding: 9px;
   overflow-wrap: anywhere;
 }
 .list i {
   font: 18px/21px Arial;
   width: 19px;
-  color: #96afc7;
+  color: var(--color-secondary);
   text-align: center;
 }
 .studio aside .inventory {
@@ -145,7 +146,7 @@ aside p {
 }
 .tabs,
 .foot {
-  background: #191f29;
+  background: var(--color-surface);
   padding: 0 14px;
   overflow: auto;
   white-space: nowrap;
@@ -153,11 +154,11 @@ aside p {
 .studio :is(.tabs, .foot) button {
   background: transparent;
   border: 0;
-  color: #aab8ca;
+  color: var(--color-secondary);
 }
 .studio .tabs button.active {
-  background: #2b4047;
-  color: #82ead6;
+  background: var(--color-selected);
+  color: var(--color-focus);
 }
 .foot,
 .line {
@@ -166,17 +167,18 @@ aside p {
 .foot {
   border-top: var(--edge);
   font-size: 12px;
-  color: #a5b4c8;
+  color: var(--color-secondary);
 }
 .foot [role='status'] {
-  color: #87dccb;
+  color: var(--color-primary);
   white-space: normal;
 }
 .stage {
   display: flex;
   overflow: auto;
   padding: 30px;
-  background: radial-gradient(#303744 1px, transparent 1px) 0 0/18px 18px;
+  position: relative;
+  background: radial-gradient(var(--color-surface) 1px, transparent 1px) 0 0/18px 18px;
 }
 .panel {
   width: 1024px;
@@ -201,29 +203,35 @@ aside p {
 .surface {
   position: relative;
 }
-.editing {
+.editing::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
   background:
     linear-gradient(to right, #36506655 1px, transparent 1px) 0 0/128px 114px,
     linear-gradient(#36506655 1px, transparent 1px) 0 0/128px 114px;
 }
 .screen .surface .piece {
   position: absolute;
-  background: #192a40;
-  font: 33px/1.1 Arial;
+  background: transparent;
   border-radius: 12px;
-  padding: 4px;
+  padding: 0;
   touch-action: none;
 }
 .editing .piece {
   cursor: grab;
 }
+.editing .piece:hover {
+  outline: 2px dashed var(--color-primary);
+}
 .piece.picked {
-  outline: 3px solid #71e6cb;
+  outline: 3px solid var(--color-primary);
   outline-offset: 1px;
 }
 aside label {
   display: block;
-  color: #aebbce;
+  color: var(--color-secondary);
   font-size: 13px;
   margin: 17px 0;
 }
@@ -247,7 +255,7 @@ aside label {
 }
 .studio aside .remove {
   margin-top: 24px;
-  color: #ffaaa8;
+  color: var(--color-error);
 }
 .console button,
 .console a {
@@ -261,34 +269,31 @@ aside label {
   max-height: 40vh;
   overflow: auto;
   font-size: 12px;
-  color: #a5eede;
+  color: var(--color-focus);
 }
 .studio dialog {
   width: min(900px, 92vw);
-  border: none;
-  border-radius: 14px;
-  background: #f2f6f7;
-  color: #14323e;
+  border: var(--edge);
+  border-radius: 20px;
+  background: var(--color-background);
+  color: var(--color-text);
   padding: 30px;
 }
 dialog::backdrop {
   background: #050a14aa;
 }
-dialog .close {
-  float: right;
-}
 dialog form,
-dialog p,
-dialog section {
+.inventory-dialog p,
+.inventory-dialog section {
   margin: 16px 0;
 }
-article {
+body > article {
   max-width: 640px;
   margin: 10vh auto;
 }
-article p {
+body > article p {
   margin: 20px 0;
-  color: #adc1da;
+  color: var(--color-secondary);
 }
 @media (max-width: 1150px) {
   .studio {
@@ -300,4 +305,53 @@ article p {
   .foot > span:first-child {
     display: none;
   }
+}
+.studio aside .generate {
+  width: 100%;
+  margin-top: 8px;
+  color: var(--color-primary);
+  background: transparent;
+}
+.studio .start {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--color-primary);
+  background: var(--color-raised);
+  border: var(--edge);
+  padding: 16px 22px;
+  border-radius: 16px;
+}
+.studio :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.inventory-dialog article {
+  margin: 0;
+  max-width: none;
+}
+.inventory-dialog summary {
+  cursor: pointer;
+  color: var(--color-primary);
+}
+.inventory-header {
+  position: sticky;
+  top: -30px;
+  margin: -30px -30px 20px;
+  padding: 14px 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--color-background);
+  border-bottom: var(--edge);
+  z-index: 1;
+}
+.inventory-header button {
+  background: var(--color-primary);
+  color: var(--color-ink);
+}
+.stage > div {
+  flex: none;
 }

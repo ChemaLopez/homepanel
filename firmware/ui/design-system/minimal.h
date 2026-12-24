@@ -31,12 +31,9 @@ struct CardTile {
     for (auto *label : {value, status})
       lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
     lv_obj_set_style_max_height(status, 34, 0);
-    power.init(face.box, 0, 0);
-    buttons.init(face.box, 20, 0, 468);
   }
-  void paint(int index, int slot, bool favorite) {
-    const int start =
-        index < 0 || favorite ? -1 : room_styles[index].ambient_start;
+  void paint(int index, int shift) {
+    const int start = index < 0 ? -1 : room_styles[index].ambient_start;
     if (start >= 0) {
       show(face.box, false);
       for (int i = 0; i < 2; ++i) {
@@ -46,6 +43,7 @@ struct CardTile {
           tile.init(lv_obj_get_parent(face.box), panel.x, panel.y, panel.width,
                     panel.height);
         tile.paint(panel, start + i, Reading{panel.item, 0, nullptr}.value());
+        lv_obj_set_x(tile.box, panel.x + shift);
       }
       return;
     }
@@ -58,17 +56,50 @@ struct CardTile {
     }
     const auto &c = cards[index];
     auto s = room_styles[index];
-    if (favorite) {
-      s.x = 4 + 512 * (slot % 2);
-      s.y = 84 + 188 * (slot / 2);
-      s.width = 504;
-      s.height = 180;
-    }
+    s.x += shift;
     const int target = c.quick;
     auto *d = target >= 0 ? &items[target] : nullptr;
-    bool toggle = d && power_available(*d);
-    bool travel = d && connected && d->ready() &&
-                  (d->is("cover.") || d->is("valve.")) && (d->mask & 11);
+    bool toggle =
+        d && power_available(*d) && (c.simple_switch() || s.width >= 472);
+    if (toggle && !power.button)
+      power.init(face.box, 0, 0);
+    bool travel = s.width >= 472 && s.height >= 180 && d && connected &&
+                  d->ready() && (d->is("cover.") || d->is("valve.")) &&
+                  (d->mask & 11);
+    if (s.width < 472 || s.height < 180) {
+      show(art, false);
+      show(icon, false);
+      show(status, false);
+      if (power.button) {
+        lv_obj_set_pos(power.button,
+                       s.width >= 220 ? s.width - 112 : (s.width - 100) / 2,
+                       (s.height - 56) / 2);
+        power.set(toggle, toggle && d->values[0] == "on", power_action, target);
+      }
+      if (buttons.buttons[0].box)
+        buttons.paint(-1);
+      lv_obj_set_pos(face.box, s.x, s.y);
+      lv_obj_set_size(face.box, s.width, s.height);
+      face.set(c.name, [](int n) { open_card(n); }, index, s.background);
+      lv_obj_set_clickable(face.box, c.has_detail());
+      show(face.text, !toggle || s.width >= 220);
+      show(value, !toggle);
+      lv_obj_set_width(face.text, s.width - (toggle ? 128 : 20));
+      lv_obj_set_style_text_color(face.text, lv_color_hex(s.ink), 0);
+      lv_obj_align(face.text, LV_ALIGN_TOP_LEFT, 10,
+                   toggle ? (s.height - 32) / 2 : 10);
+      lv_obj_set_width(value, s.width - 20);
+      lv_obj_set_style_text_font(value, ::body_font->get_lv_font(), 0);
+      lv_obj_set_style_text_color(value, lv_color_hex(s.accent), 0);
+      lv_obj_set_style_max_height(value, s.height - 50, 0);
+      lv_obj_set_pos(value, 10, 46);
+      auto summary = c.summary();
+      if (summary != lv_label_get_text(value))
+        lv_label_set_text(value, summary.c_str());
+      return;
+    }
+    show(face.text, true);
+    show(value, true);
     int middle = s.height / 2;
     int offset = travel ? middle - 30 : middle;
     lv_obj_set_pos(face.box, s.x, s.y);
@@ -120,21 +151,34 @@ struct CardTile {
     caption += "   ·   Detalle >";
     if (caption != lv_label_get_text(status))
       lv_label_set_text(status, caption.c_str());
-    lv_obj_set_pos(power.button, s.width - (s.illustrated ? 144 : 124),
-                   s.illustrated ? s.height - 78 : middle - 28);
-    power.set(toggle, toggle && d->values[0] == "on", power_action, target);
-    for (auto &button : buttons.buttons)
-      lv_obj_set_y(button.box, s.height - 62);
+    if (power.button) {
+      lv_obj_set_pos(power.button, s.width - (s.illustrated ? 144 : 124),
+                     s.illustrated ? s.height - 78 : middle - 28);
+      power.set(toggle, toggle && d->values[0] == "on", power_action, target);
+    }
+    if (travel && !buttons.buttons[0].box)
+      buttons.init(face.box, 20, 0, 468);
+    if (!buttons.buttons[0].box)
+      return;
+    for (int i = 0; i < 3; i++) {
+      auto &b = buttons.buttons[i];
+      int step = (s.width - 36) / 3;
+      lv_obj_set_pos(b.box, 20 + i * step, s.height - 62);
+      lv_obj_set_width(b.box, step - 6);
+      lv_obj_set_width(b.text, step - 16);
+    }
     buttons.paint(target);
   }
 };
 
 struct Grid {
-  CardTile tiles[4];
+  Pool<CardTile> tiles;
+  Pool<ApplianceTile> appliances;
+  lv_obj_t *parent;
   Tile tabs[6], message;
   void init(lv_obj_t *root) {
-    for (auto &tile : tiles)
-      tile.init(root);
+    parent = root;
+    pager.listen(root);
     for (auto &tab : tabs)
       tab.init(root, 0, 4, 248, 72);
     message.init(root, 4, 84, 1016, 368);
@@ -144,16 +188,15 @@ struct Grid {
     page[1] = 0;
     open_rooms();
   }
-  void paint(int tab, bool error) {
-    const int total = areas.size(), start = tab ? room / 4 * 4 : 0;
+  void paint(bool error) {
+    const int total = areas.size(), start = room / 4 * 4;
     int count = 0;
     for (const auto &c : cards)
-      if (tab ? c.area == room : c.favorite)
+      if (c.area == room)
         ++count;
-    int pages = std::max(1, (count + 3) / 4);
-    page[tab] = std::clamp(page[tab], 0, pages - 1);
+
     int visible = std::min(4, total - start);
-    int slots = visible + (total > 4) + (pages > 1);
+    int slots = visible + (total > 4);
     int used = 0;
     auto add = [&](const string &name, void (*action)(int), int arg,
                    bool active = false) {
@@ -169,33 +212,35 @@ struct Grid {
       ++used;
     };
     for (int i = start; i < start + visible; i++)
-      add(areas[i], select, i, tab && i == room);
+      add(areas[i], select, i, i == room);
     if (total > 4)
       add("Más >", select, (start + 4 >= total) ? 0 : start + 4);
-    if (pages > 1)
-      add(
-          std::to_string(page[tab] + 1) + " / " + std::to_string(pages) + " >",
-          [](int arg) {
-            int t = arg % 2;
-            page[t] = (page[t] + 1) % (arg / 2);
-          },
-          2 * pages + tab);
     for (; used < 6; ++used)
       tabs[used].set("");
-    int slot = 0, skip = page[tab] * 4;
-    for (int i = 0; i < int(cards.size()) && slot < 4; i++) {
+
+    for (int i = 0; i < int(cards.size()); ++i) {
       const auto &c = cards[i];
-      if (!(tab ? c.area == room : c.favorite) || skip-- > 0)
+      const auto &s = room_styles[i];
+      if (c.area != room || !pager.visible(s.page, s.x, s.width))
         continue;
-      tiles[slot].paint(i, slot, !tab);
-      ++slot;
+      int shift = pager.shift(s.page);
+      if (c.appliance()) {
+        appliances.next().paint(parent, i, c.name, s.x + shift, s.y, s.width,
+                                s.height);
+      } else {
+        auto &tile = tiles.next();
+        if (!tile.face.box)
+          tile.init(parent);
+        tile.paint(i, shift);
+      }
     }
-    for (; slot < 4; ++slot)
-      tiles[slot].paint(-1, slot, false);
+    for (size_t i = tiles.used; i < tiles.slots.size(); ++i)
+      tiles.slots[i].paint(-1, 0);
+    tiles.finish();
+    appliances.finish();
     message.set(error   ? "Error de Home Assistant"
                 : count ? ""
-                : tab   ? "Sin dispositivos"
-                        : "Sin favoritos");
+                        : "Sin dispositivos");
   }
 };
 
@@ -204,7 +249,7 @@ struct Grid {
 inline bool render_due() {
   static uint32_t previous = 0;
   const uint32_t now = millis();
-  if (!dirty && now - previous < 250)
+  if (!pager.settling && !dirty && now - previous < 250)
     return false;
   previous = now;
   return true;
@@ -300,9 +345,11 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
   auto *parent = tab ? rooms : home;
   if (!root) {
     prepare_draw_buffer();
+    pager.listen(home);
     root = box(parent, 0, 0, 1024, 456);
     grid.init(root);
   }
+  pager.tick();
   int count = std::isfinite(pending) ? int(pending) : -1;
   bool error = error_until && int32_t(error_until - millis()) > 0;
   if (last_tab != tab || online != connected || error != last_error ||
@@ -311,6 +358,7 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
   connected = online;
   const bool changed_tab = tab != last_tab;
   if (changed_tab) {
+    pager.reset();
     close_card();
     if (tab <= 1)
       lv_obj_set_parent(root, parent);
@@ -339,13 +387,16 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
   // Evitar recalcular las tarjetas de fondo mientras el detalle está abierto.
   if (dirty && active_card < 0) {
     bool studio = !tab && home_page >= 0;
+    pager.select(studio ? -1 : room, studio ? studio_page : page[tab]);
     show(root, !studio);
     if (studio)
       paint_studio(home, pending);
     else
-      grid.paint(tab, error);
+      grid.paint(error);
     if (changed_tab)
       drawer.attach(parent);
+    else
+      lv_obj_move_foreground(drawer.outside);
   }
   dirty = false;
   if (active_card < 0) {

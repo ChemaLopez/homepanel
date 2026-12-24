@@ -8,3 +8,4 @@ font:
     size: ${hp_body_size}
     bpp: 4
     glyphsets: [GF_Latin_Core]
+    glyphs: "²"

@@ -21,6 +21,7 @@ export async function execute(
   copyFileSync(join(process.env.HOMEPANEL_CONFIG || root, 'secrets.yaml'), join(project, 'secrets.yaml'))
   writeFileSync(join(project, 'panel.yaml'), job.yaml, { mode: 0o600 })
   report('Validando con ESPHome')
+  console.log('Ejecutando ESPHome', cli, 'config panel.yaml')
   await run(cli, project, report, 'config')
   if (job.action === 'validate') return
   report('Compilando')

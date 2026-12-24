@@ -1,3 +1,4 @@
+import type { Profile, Vacuum } from './appliance.ts'
 import type { Actuator } from './actuator.ts'
 import { climateLabel, type Climate } from './climate.ts'
 export interface Entity {
@@ -16,6 +17,8 @@ export interface LightValues {
 export type LightControl = keyof LightValues
 
 export interface BaseDevice extends Entity {
+  profile?: Profile | undefined
+  metric?: string | undefined
   deviceId?: string | undefined
   deviceName?: string | undefined
   diagnostic?: boolean
@@ -38,6 +41,7 @@ export interface Light extends BaseDevice, LightValues {
 }
 
 export type DeviceEntity =
+  | Vacuum
   | Actuator
   | Light
   | Climate
@@ -66,6 +70,7 @@ export function displayed(d: Device): string {
     }
     return names[d.state!] ?? d.state!
   }
+  if (d.domain === 'vacuum') return d.state!
   if (d.domain === 'sensor') return (d.state + ' ' + (d.unit || '')).trim()
   if (d.domain === 'binary_sensor') {
     const on = d.state === 'on'

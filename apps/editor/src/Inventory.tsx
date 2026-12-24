@@ -6,8 +6,16 @@ import { TaskListPicker } from './tasks/TaskListPicker'
 import { api, note } from './api'
 import { useEditor } from './store/editor'
 
-export function Inventory({ live, refresh }: { live?: Discovery; refresh: (d: Discovery) => void }) {
+export function Inventory({
+  live,
+  refresh,
+}: {
+  live?: Discovery
+  refresh: (d: Discovery) => void
+}) {
   const { doc, inventory } = useEditor()
+  const devices = live?.catalog.filter((d) => d.domain !== 'todo')
+  const selection = live ? reconcile(doc.selection, live.catalog, live.excluded) : doc.selection
   const [url, setUrl] = useState(''),
     [token, setToken] = useState(''),
     [saved, setSaved] = useState(false)
@@ -32,7 +40,7 @@ export function Inventory({ live, refresh }: { live?: Discovery; refresh: (d: Di
             refresh(data)
             inventory(reconcile(useEditor.getState().doc.selection, data.catalog, data.excluded))
             setToken('')
-            setStatus('Conectado · ' + data.catalog.length + ' entidades')
+            setStatus('')
           } catch (error) {
             setStatus(note(error))
           }
@@ -54,11 +62,28 @@ export function Inventory({ live, refresh }: { live?: Discovery; refresh: (d: Di
         />
         <button>Descubrir</button>
       </form>
-      <p>{status}</p>
+      {status && <p role="status">{status}</p>}
+      {devices && live && (
+        <details>
+          <summary>
+            {new Set(devices.map((d) => d.deviceId ?? d.id)).size} equipos detectados ·{' '}
+            {devices.length} entidades compatibles
+          </summary>
+          <p>
+            Cada equipo se agrupa por estancia. Las listas de tareas se muestran aparte. Hay{' '}
+            {live.summary.diagnostic} entidades de diagnóstico que puedes elegir individualmente.
+          </p>
+          <p>
+            Registro de Home Assistant · {live.summary.hidden} entidades ocultas y{' '}
+            {live.summary.disabled} deshabilitadas. Estados de dominios sin soporte ·{' '}
+            {live.summary.unsupported}.
+          </p>
+        </details>
+      )}
       <TaskListPicker
         lists={live?.catalog.filter((e) => e.domain === 'todo')}
-        selected={doc.selection.todo}
-        onChange={(todo, todoKey) => todo && inventory({ ...doc.selection, todo, todoKey })}
+        selected={selection.todo}
+        onChange={(todo, todoKey) => todo && inventory({ ...selection, todo, todoKey })}
       />
       <p>
         Selecciona las entidades antes de añadirlas al lienzo. Al quitarlas se eliminan también sus
@@ -66,8 +91,8 @@ export function Inventory({ live, refresh }: { live?: Discovery; refresh: (d: Di
       </p>
       <DevicePicker
         key={live ? 'connected' : 'saved'}
-        config={doc.selection}
-        catalog={live?.catalog.filter((e) => e.domain !== 'todo')}
+        config={selection}
+        catalog={devices}
         onChange={inventory}
       />
     </>

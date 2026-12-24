@@ -6,12 +6,13 @@ Trabaja desde la raíz con Node.js 24.14 o posterior. Usa TypeScript estricto, n
 
 ```bash
 npm ci
+npm test
 npm run build
 git diff --check
 git diff --cached --check
 ```
 
-El build comprueba tipos en los cuatro paquetes, genera el editor Vite y construye el servidor Astro. Para cambios de interfaz revisa el recorrido en [Studio](docs/studio.md). Comprueba que los cambios en el simulador quedan en el navegador.
+La compilación incluye el [visor LVGL](packages/design-system/README.md) y sus pruebas de píxeles. Comprueba tipos en los cuatro paquetes, genera el editor Vite y construye el servidor Astro. Para cambios de interfaz revisa el recorrido en [Studio](docs/studio.md). Comprueba que los cambios en el simulador quedan en el navegador.
 
 ## Validar el firmware en una copia temporal
 

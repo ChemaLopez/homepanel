@@ -13,7 +13,7 @@ El panel por habitaciones usa [ui/panel.yaml](../firmware/ui/panel.yaml). El pan
 
 `styles: card` comparte fondo, esquinas y relleno. [colors.yaml](../firmware/ui/theme/colors.yaml) define la paleta. Liberation Sans muestra castellano y Montserrat incorpora símbolos del teclado. El teclado estándar de LVGL tiene una distribución básica, sin teclas dedicadas para todas las tildes.
 
-En Habitaciones, [panel.h](../firmware/ui/panel.h) asocia cada tarjeta a la entidad visible mediante los controles de [panel_base.h](../firmware/ui/panel_base.h). Si tiene ajustes disponibles, al tocar su nombre se abre el [selector de luz](../firmware/ui/light_detail.h) o el [termostato](../firmware/ui/climate_detail.h). La rueda de color se genera al abrir una luz RGB y se reutiliza en las siguientes aperturas.
+En Habitaciones, [minimal.h](../firmware/ui/design-system/minimal.h) asocia cada tarjeta a la entidad visible mediante los controles de [panel_base.h](../firmware/ui/design-system/panel_base.h). Si tiene ajustes disponibles, al tocar su nombre se abre el [selector de luz](../firmware/ui/design-system/light_detail.h) o el [termostato](../firmware/ui/design-system/climate_detail.h). La rueda de color se genera al abrir una luz RGB y se reutiliza en las siguientes aperturas.
 
 El código de renderizado compara el texto anterior antes de reemplazarlo para limitar el trabajo gráfico.
 

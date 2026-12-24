@@ -11,4 +11,10 @@ export interface ConnectionInfo {
 export interface Discovery {
   catalog: Catalog
   excluded: Exclusion[]
+  summary: {
+    hidden: number
+    disabled: number
+    unsupported: number
+    diagnostic: number
+  }
 }

@@ -87,13 +87,35 @@ export function repository(file: string, device: string) {
     save,
     read,
     record,
+    screen(id: string, reference: number) {
+      const last = db
+        .prepare(
+          `SELECT j.revision FROM deployments d JOIN jobs j ON j.id=d.job
+        WHERE j.panel=? ORDER BY d.rowid DESC LIMIT 1`,
+        )
+        .get(device)
+      const revision = last ? Number(last.revision) : reference
+      if (!Number.isSafeInteger(revision) || revision < 1) return null
+      const result = read(id, revision)
+      if (!result || (!last && !result.document.homeStyle)) return null
+      return { ...result, published: !!last }
+    },
     close: () => db.close(),
     panels: () => db.prepare('SELECT * FROM panels').all(),
     designs: () => db.prepare('SELECT * FROM designs').all(),
     revisions: (id: string) =>
       db
-        .prepare('SELECT revision,created FROM design_revisions WHERE design=? ORDER BY revision DESC')
-        .all(id),
+        .prepare(
+          `
+          SELECT revision, created, (
+            SELECT j.revision FROM deployments d JOIN jobs j ON j.id=d.job
+            WHERE j.panel=? ORDER BY d.rowid DESC LIMIT 1
+          ) IS revision AS published
+          FROM design_revisions WHERE design=? ORDER BY revision DESC
+        `,
+        )
+        .all(device, id)
+        .map((row) => ({ ...row, published: Boolean(row.published) })),
     enqueue(revision: number, action: Work['action']) {
       const id = randomUUID()
       db.prepare("INSERT INTO jobs(id,revision,panel,action,status) VALUES (?,?,?,?,'queued')").run(

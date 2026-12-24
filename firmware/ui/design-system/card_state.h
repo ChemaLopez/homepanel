@@ -1,7 +1,9 @@
 #pragma once
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
+#include <cstdio>
 #include <cstdlib>
 #include <string>
 #include <vector>
@@ -30,6 +32,7 @@ struct Item {
   bool sensitive;
   double step;
   int ambient;
+  string metric;
   std::array<string, 6> values{};
   int climate = -1;
   bool is(const char *domain) const { return entity.rfind(domain, 0) == 0; }
@@ -40,6 +43,63 @@ struct Item {
   bool controllable() const { return !is("sensor.") && !is("binary_sensor."); }
   string status() const {
     const bool on = values[0] == "on";
+    if (is("vacuum.")) {
+      const char *names[][2] = {
+          {"cleaning", "Limpiando"}, {"returning", "Volviendo"},
+          {"paused", "En pausa"},    {"idle", "En espera"},
+          {"docked", "En base"},     {"error", "Error"}};
+      for (auto &pair : names)
+        if (values[0] == pair[0])
+          return pair[1];
+      return values[0];
+    }
+    if (metric == "down" || metric == "up") {
+      char *end;
+      double speed = strtod(values[0].c_str(), &end);
+      if (end == values[0].c_str() || *end || !std::isfinite(speed) ||
+          speed < 0)
+        return "No disponible";
+      if (!unit.empty()) {
+        double base = unit.find('i') == 1 ? 1024 : 1000;
+        if (unit.find('B') != string::npos)
+          speed *= 8;
+        if (unit[0] == 'K' || unit[0] == 'k')
+          speed *= base;
+        if (unit[0] == 'M')
+          speed *= base * base;
+        if (unit[0] == 'G')
+          speed *= base * base * base;
+      }
+      const char *units[] = {"bit/s", "kb/s", "Mb/s", "Gb/s", "Tb/s"};
+      int n = 0;
+      while (speed >= 1000 && n < 4) {
+        speed /= 1000;
+        ++n;
+      }
+      char out[40];
+      snprintf(out, sizeof(out),
+               speed < 10 && speed != floor(speed)    ? "%.2f %s"
+               : speed < 100 && speed != floor(speed) ? "%.1f %s"
+                                                      : "%.0f %s",
+               speed, units[n]);
+      return out;
+    }
+    if (metric == "charging" && is("binary_sensor."))
+      return on ? "Sí" : "No";
+    if (metric == "online" || metric == "wan")
+      return on || values[0] == "connected" || values[0] == "online"
+                 ? "Conectado"
+                 : "Sin red";
+    if (metric == "printing") {
+      if (values[0] == "printing" || values[0] == "processing")
+        return "Imprimiendo";
+      if (values[0] == "idle" || values[0] == "ready")
+        return "Lista";
+      if (values[0] == "stopped")
+        return "Detenida";
+    }
+    if (metric == "error" && values[0] == "none")
+      return "Sin errores";
     if (is("climate."))
       return climate_label(
           values[4].empty() || values[4] == "None" ? values[0] : values[4]);
@@ -84,10 +144,14 @@ inline int active_card = -1, reading_page = 0, target_item = -1;
 struct Reading {
   int index, slot;
   const char *label;
-  int battery_alert = -1;
+  int battery_alert = -1, fallback = -1;
+  const Item &source() const {
+    return fallback >= 0 && !items[index].ready() ? items[fallback]
+                                                  : items[index];
+  }
   string name() const { return label ? string(label) : items[index].name; }
   string value() const {
-    const auto &d = items[index];
+    const auto &d = source();
     if (!connected)
       return "Sin conexión";
     if (battery_alert >= 0) {
@@ -113,9 +177,10 @@ struct RoomStyle {
   int x, y, width, height, background, accent, ink;
   bool illustrated;
   lv_image_dsc_t *(*picture)();
-  int ambient_start = -1;
+  int ambient_start = -1, page = 0;
+  lv_image_dsc_t *(*hero)();
 };
-// La vista de prueba se activa exclusivamente desde el generador de la demo.
+// El generador de Studio y el visor activan Minimal con las mismas tablas.
 inline std::vector<RoomStyle> room_styles;
 inline bool minimal_enabled = false;
 inline bool minimal_demo() { return minimal_enabled; }
@@ -126,11 +191,21 @@ struct Card {
   bool strip;
   int primary, quick, first;
   std::vector<Reading> readings;
+  const char *profile;
+  bool appliance() const { return profile && *profile; }
+  const Reading *find(const char *role) const {
+    for (const auto &r : readings)
+      if (items[r.index].metric == role)
+        return &r;
+    return nullptr;
+  }
 
   bool simple_switch() const {
     return quick >= 0 && readings.size() == 1 && items[quick].is("switch.");
   }
-  bool has_detail() const { return first >= 0 && !simple_switch(); }
+  bool has_detail() const {
+    return appliance() || (first >= 0 && !simple_switch());
+  }
 
   // El termostato ya presenta su propia lectura de temperatura ambiente.
   bool direct() const {
@@ -157,6 +232,8 @@ struct Card {
     return readings[position < focus ? position : position + 1];
   }
   string summary() const {
+    if (appliance())
+      return readings[primary].value();
     if (minimal_demo() && first < 0 && connected && readings.size() > 1) {
       string text = readings[primary].value();
       for (int i = 0; i < int(readings.size()); ++i)

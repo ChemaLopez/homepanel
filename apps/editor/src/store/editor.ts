@@ -1,6 +1,9 @@
 import { create } from 'zustand'
 import {
   component,
+  homeComponents,
+  includeFavorites,
+  relocate,
   compatible,
   definitions,
   fits,
@@ -19,36 +22,7 @@ const initial = panelDocument.parse({
   version: 3,
   hardware: 'waveshare-7b',
   homePage: 'home',
-  pages: [
-    {
-      id: 'home',
-      name: 'Inicio',
-      components: [
-        {
-          id: 'welcome',
-          version: 1,
-          type: 'text',
-          properties: { title: 'Bienvenido a casa', accentColor: '#F1F6FF' },
-          layout: { column: 0, row: 0, columns: 4, rows: 1 },
-        },
-        {
-          id: 'clock',
-          version: 1,
-          type: 'clock',
-          properties: { title: 'Hora local' },
-          layout: { column: 4, row: 0, columns: 2, rows: 1 },
-        },
-        {
-          id: 'tasks',
-          version: 1,
-          type: 'todo',
-          properties: { title: 'Tareas', accentColor: '#FFC477' },
-          bindings: { entity: { entityId: 'todo.home' } },
-          layout: { column: 6, row: 0, columns: 2, rows: 1 },
-        },
-      ],
-    },
-  ],
+  pages: [{ id: 'home', name: 'Inicio', components: [] }],
 })
 type State = {
   doc: PanelDocument
@@ -60,8 +34,10 @@ type State = {
   edit: (doc: PanelDocument, selected?: string, page?: string) => void
   travel: (back: boolean) => void
   update: (id: string, patch: Partial<Component>) => void
+  move: (tile: Component, target?: string) => void
   add: (kind: Kind) => void
   inventory: (selection: PanelConfig) => void
+  generateHome: (hasTasks: boolean) => void
 }
 export const useEditor = create<State>((set, get) => ({
   doc: initial,
@@ -93,6 +69,18 @@ export const useEditor = create<State>((set, get) => ({
         note: 'Cambios sin guardar',
       })
   },
+  move(tile, target) {
+    const { doc, edit } = get()
+    const result = relocate(doc, tile, target)
+    if (!result) return set({ note: 'No hay espacio en las 64 páginas' })
+    if (
+      target &&
+      result.page !== target &&
+      !confirm('No cabe en esa página. ¿Crear otra para esta tarjeta?')
+    )
+      return
+    edit(result.doc, tile.id, result.page)
+  },
   update(id, patch) {
     const { doc, page, edit } = get()
     const p = doc.pages.find((p) => p.id === page)!
@@ -102,8 +90,17 @@ export const useEditor = create<State>((set, get) => ({
         patch.layout,
         p.components.filter((c) => c.id !== id).map((c) => c.layout),
       )
-    )
+    ) {
+      const current = p.components.find((c) => c.id === id)!
+      const { columns, rows } = patch.layout
+      if (
+        (columns > current.layout.columns || rows > current.layout.rows) &&
+        fits({ ...patch.layout, column: 0, row: 0 }, []) &&
+        confirm('La tarjeta no cabe aquí. ¿Buscar otro hueco o crear una página para este tamaño?')
+      )
+        return get().move({ ...current, ...patch })
       return set({ note: 'No hay espacio en esa posición' })
+    }
     edit(
       {
         ...doc,
@@ -120,8 +117,7 @@ export const useEditor = create<State>((set, get) => ({
     const { doc, page, edit } = get()
     const p = doc.pages.find((p) => p.id === page)!
     const used = p.components.map((c) => c.layout)
-    const layout = vacant(used) ?? vacant(used, 1)
-    if (!layout) return set({ note: 'Página completa' })
+    const layout = vacant(used)
     const [label, domain] = definitions[type]
     const device = doc.selection.devices.find((e) => compatible(type, e))
     const entityId = type === 'todo' ? doc.selection.todo : device?.id
@@ -133,18 +129,22 @@ export const useEditor = create<State>((set, get) => ({
         : type === 'navigation'
           ? (doc.pages.find((x) => x !== p)?.id ?? page)
           : undefined
-    const title = (type === 'room' ? doc.selection.devices[0]?.area : (device?.name ?? label))?.slice(
-      0,
-      96,
-    )
+    const title = (
+      ['printer', 'router', 'vacuum'].includes(type)
+        ? (device?.deviceName ?? label)
+        : type === 'room'
+          ? doc.selection.devices[0]?.area
+          : (device?.name ?? label)
+    )?.slice(0, 96)
     const c = component.parse({
       id: crypto.randomUUID(),
       type,
       version: 1,
-      layout,
+      layout: layout ?? vacant([]),
       properties: { title, target },
       bindings: entityId ? { entity: { entityId } } : {},
     })
+    if (!layout) return get().move(c)
     edit(
       {
         ...doc,
@@ -153,6 +153,13 @@ export const useEditor = create<State>((set, get) => ({
       c.id,
     )
   },
+  generateHome(hasTasks) {
+    const { doc, edit } = get()
+    const components = homeComponents(doc.selection, hasTasks)
+    if (!components.length) return set({ note: 'Selecciona equipos en Inventario' })
+    const pages = doc.pages.map((p) => (p.id === doc.homePage ? { ...p, components } : p))
+    edit(includeFavorites({ ...doc, pages, homeStyle: 'minimal' }), '', doc.homePage)
+  },
   inventory(selection) {
     const { doc, edit } = get()
     const pages = doc.pages.map((p) => ({
@@ -160,17 +167,20 @@ export const useEditor = create<State>((set, get) => ({
       components: p.components.flatMap((c) => {
         const b = source(c)
         if (!b)
-          return c.type === 'room' && !selection.devices.some((d) => d.areaId === c.properties.target)
+          return c.type === 'room' &&
+            !selection.devices.some((d) => d.areaId === c.properties.target)
             ? []
             : [c]
         const prev = doc.selection.devices.find((e) => e.id === b.entityId)
         const entityId =
           c.type === 'todo'
             ? selection.todo
-            : selection.devices.find((e) => (prev?.key ? prev.key === e.key : e.id === b.entityId))?.id
+            : selection.devices.find((e) => (prev?.key ? prev.key === e.key : e.id === b.entityId))
+                ?.id
         return entityId ? [{ ...c, bindings: { entity: { ...b, entityId } } }] : []
       }),
     }))
-    edit({ ...doc, pages, selection })
+    const next = { ...doc, pages, selection }
+    edit(doc.homeStyle || pages.some((p) => p.components.length) ? includeFavorites(next) : next)
   },
 }))

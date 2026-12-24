@@ -17,16 +17,31 @@ Copia [.env.example](../.env.example) en `.env` si todavía no lo tienes. Guarda
 
 En una terminal ejecuta `source .venv/bin/activate` y `npm run worker`. En otra ejecuta `npm start`. Abre [Studio en el ordenador](http://127.0.0.1:4173). Para desarrollar puedes ejecutar `npm run dev` en lugar de `npm start`. Vuelve a lanzar el comando cuando cambie el editor Vite. El servidor de desarrollo también carga el archivo `.env` de la raíz.
 
-## Comparar las dos demos
+Para compilar el visor necesitas Bash, Git, curl, tar, sha256sum y FreeType. La primera compilación descarga LVGL 9.6.0 y prepara Emscripten 4.0.23 en `.cache/ds` si falta `emcc`. Las siguientes reutilizan la biblioteca. Consulta el [proceso de compilación](../packages/design-system/README.md).
 
-Con Studio en marcha, pulsa **Demos** o abre directamente una de las vistas siguientes. Puedes probarlas sin configurar Home Assistant ni arrancar el worker. Ambas usan el mismo inventario ficticio en memoria. Al cambiar de diseño o pulsar **Restablecer**, se recuperan los valores iniciales. La pestaña del editor conserva tu borrador.
+## Sistema de diseño
 
-| [Minimal](http://127.0.0.1:4173/?demo=minimal) | [Control](http://127.0.0.1:4173/?demo=control) |
+Abre **Sistema de diseño → Tarjetas** y busca por nombre, tipo o identificador de entidad. El selector de origen distingue tres fuentes.
+
+- **Pantalla · OTA** usa la última instalación confirmada por Studio en el panel activo. Si aún no hay ninguna, **Referencia local** identifica la revisión Minimal recuperada que indica `PANEL_REFERENCE_REVISION` (por defecto 2, con 0 se desactiva). Studio no lee el diseño del ESP32. Una referencia local no acredita una instalación.
+- **Borrador** utiliza el diseño abierto, incluidos los cambios sin guardar. Es la opción para comparar directamente el catálogo con **Simular** durante una edición.
+- **Ejemplos** contiene todos los tipos, incluidas una luz regulable y otra con color, blancos y efectos. Si faltan la referencia y el borrador, Studio abre estos ejemplos.
+
+Cada origen conserva los dispositivos, sus vínculos, las capacidades y la agrupación de las tarjetas. Al abrir el catálogo se toma una copia de las lecturas disponibles. Sin inventario conectado se indican los valores de ejemplo. Una entidad ausente del inventario conectado aparece como no disponible. Las pruebas de interacción son locales y se descartan al cerrar.
+
+- **Inicio** compara los formatos de 2 × 1, 2 × 2 y 4 × 2 celdas. Pulsa **Ver los 32 tamaños** para revisar cualquier combinación de la cuadrícula de 8 × 4.
+- **Habitaciones** muestra los formatos compacto, vertical y completo. El número de equipos de la estancia determina el espacio que ocupa cada tarjeta.
+- **Ver detalle** abre los controles del dispositivo seleccionado. La lista señala estas fichas con la etiqueta **Detalle**. Un enchufe sencillo se controla directamente desde la tarjeta y un sensor solo muestra lecturas.
+
+**Navegación** permite empezar en una página única, en la primera, en una intermedia o en la última. Si faltan páginas para la prueba, el catálogo indica que usa datos ficticios. Desliza desde el interruptor de Inicio y vuelve para comprobar que conserva su estado. **Pantallas** permite recorrer el panel completo. **Colores** muestra las variables CSS de la [paleta compartida](../packages/schema/src/colors.ts). Los ejemplos usan datos ficticios. Al cerrar el catálogo se descartan sus cambios.
+
+| [Inicio](images/minimal.png) | [Salón](images/minimal-salon.png) |
 | --- | --- |
-| [![Inicio con temperatura y humedad destacadas](images/minimal.png)](images/minimal.png) | [![Inicio con estancias a la izquierda y controles a la derecha](images/control.png)](images/control.png) |
-| Consulta el ambiente de un vistazo y entra en una habitación. | Accede directamente a la iluminación, el clima, la persiana y el ventilador. |
+| ![Inicio con temperatura y humedad destacadas](images/minimal.png) | ![Habitación con cuatro tarjetas](images/minimal-salon.png) |
 
-**Minimal es la demo de referencia para iterar el producto.** Abre [Salón](images/minimal-salon.png) para ver cómo se distribuyen las tarjetas según los dispositivos de la estancia. Las pestañas superiores cambian de habitación. Cada página admite hasta cuatro dispositivos. Los detalles se abren en el lateral derecho sobre la pantalla de origen, sin animación. Pulsa la flecha, toca fuera del detalle o usa Escape en el navegador para volver.
+Las pestañas superiores cambian de habitación. La distribución automática reparte hasta cuatro dispositivos por página. Para cambiar el tamaño, despliega el equipo en **Inventario** y elige **Tamaño en habitación**. En una estancia personalizada, las tarjetas sin tamaño explícito ocupan 4 × 2. Al recuperar **Automático** en todas las tarjetas, vuelven a crecer según el espacio disponible.
+
+En Inicio y en cada habitación, las tarjetas del borde pertenecen a la página contigua. Desliza a la izquierda para avanzar o a la derecha para volver. Pulsa **Inicio** para ir a la primera página. El desplazamiento se bloquea mientras hay un detalle abierto. Los detalles se abren en el lateral derecho sobre la pantalla de origen, sin animación. Pulsa la flecha, toca fuera del detalle o usa Escape en el navegador para volver.
 
 Los sensores muestran el estado directamente. Un sensor ambiental con temperatura y humedad ocupa una sola plaza y muestra dos lecturas con los iconos de Inicio. La ventana indica si está abierta o cerrada. Para cambiar el estado de un enchufe sencillo, pulsa su interruptor en Inicio o en la habitación. El resto de la tarjeta es informativo. Las regletas conservan el detalle para elegir cada toma.
 
@@ -34,21 +49,31 @@ Los sensores muestran el estado directamente. Un sensor ambiental con temperatur
 | --- | --- |
 | ![Termostato sobre Inicio](images/minimal-clima.png) | ![Ajuste de brillo sobre Salón](images/minimal-luces.png) |
 
-Estas dos vistas son las referencias aprobadas de Minimal. La distribución por estancias y el panel lateral se activan solo en la demo Minimal. Control y los proyectos guardados mantienen su navegación habitual.
+Estas dos vistas son las referencias aprobadas de Minimal. En **Pantallas** prueba el enchufe desde Inicio y comprueba su estado en Cocina. Añade una tarea y comprueba el contador. **Escala 1:1** muestra los 1024 × 600 píxeles de la pantalla.
 
-En Minimal prueba el enchufe desde **Inicio** y comprueba el estado en **Cocina**. En **Dormitorio** puedes abrir y cerrar la persiana. En Control puedes probar la persiana directamente desde **Inicio**. Añade una tarea y comprueba el contador. Pulsa **Simular desconexión** para revisar los avisos. **Escala 1:1** muestra los 1024 × 600 píxeles de la pantalla. Los controles de comparación quedan fuera del panel.
+### Impresora, router y aspirador
 
-Para usar estos estilos en tu propio diseño, selecciona una tarjeta de al menos dos columnas y cambia **Estilo** en el inspector. Minimal destaca temperatura y humedad a partir de 4 × 2 celdas. Las tarjetas de una columna, los iconos independientes y los diseños sin estilo explícito usan la presentación clásica.
+En **Ejemplos**, prueba **Aviso** para ver el aviso de papel de la HP, la caída de la WAN del X50 y el error del Roborock S7. **Sin conexión** simula la pérdida de comunicación con Home Assistant en todo el panel.
+
+- La impresora agrupa los dos registros por número de serie. Las fuentes permanecen disponibles en Inventario. Si la primera deja de informar, la lectura equivalente toma su valor de la segunda. Abre el detalle para consultar las páginas impresas.
+- El router distingue subida y bajada y adapta las unidades de velocidad. La IP externa se excluye del descubrimiento.
+- El robot muestra batería y superficie. El detalle incluye duración, carga, errores y vida restante de filtros y cepillos según las entidades seleccionadas. **Potencia** recorre los modos que anuncia el equipo. El ejemplo ofrece seis. Solo se muestran las acciones compatibles y disponibles.
+
+## Inicio editable
+
+Al abrir la última revisión anterior a Minimal, Studio reconstruye Inicio en memoria con la selección guardada. Conserva los vínculos y colores de los componentes que encajan en la plantilla. **Deshacer** recupera la distribución original y **Guardar** crea una revisión nueva. Al volver a abrirla se respetan las ediciones. **Historial** abre cada revisión con su distribución original y señala la última OTA confirmada por Studio. Las instalaciones externas no figuran en este registro.
+
+En un diseño nuevo, selecciona equipos en **Inventario** y pulsa **Listo**. Inicio incluye temperatura y humedad en tarjetas de 4 × 2, hasta cuatro estancias en el orden elegido y accesos a luces, clima, enchufe y tareas. Los favoritos que aún no tienen tarjeta ocupan los huecos libres y se crean páginas adicionales cuando hace falta. **Regenerar Inicio** vuelve a componer esa página con la selección actual tras confirmar el reemplazo. Se puede deshacer.
 
 ## Del inventario al panel
 
 1. Abre **Inventario**. Introduce la URL y un token de larga duración o configura `HOME_ASSISTANT_URL` y `HOME_ASSISTANT_API_KEY` en `.env`. El token del servidor queda vinculado a su URL. **Descubrir** lee los registros, escucha los cambios y reconcilia la selección. Los controles del editor funcionan localmente.
-2. Elige la lista editable de tareas de tu casa en lugar del ejemplo `todo.home`. Selecciona dispositivos, entidades y lecturas. El orden, los alias y los favoritos se conservan en Habitaciones. Al retirar una entidad también se quitan sus componentes. Puedes deshacerlo.
-3. Pulsa un componente de la columna izquierda para colocarlo en el primer hueco. Arrástralo y ajusta tamaño, color, título y enlace en el inspector. Una posición ocupada conserva el diseño anterior. Usa **＋** junto a Inicio para crear una página. Añade un botón de navegación en Inicio y selecciona la página de destino. El botón inferior Inicio vuelve a la página principal.
+2. Despliega el resumen para distinguir equipos físicos, entidades y exclusiones. Las entidades de diagnóstico se seleccionan individualmente. Elige la lista editable de tareas de tu casa en lugar del ejemplo `todo.home`. Selecciona dispositivos, entidades y lecturas. El orden, los alias y los favoritos se conservan en Habitaciones. Al retirar una entidad también se quitan sus componentes. Puedes deshacerlo.
+3. Pulsa un componente de la columna izquierda para colocarlo en el primer hueco. Arrástralo y ajusta tamaño, color, título y enlace en el inspector. Si al ampliar la tarjeta no cabe, puedes aceptar que Studio busque otro hueco. Usa **Mover a página** para llevarla a otra página con su tamaño y sus vínculos. Usa **＋** junto a Inicio para crear una página vacía. Los botones de navegación siguen disponibles para saltar a un destino concreto. El botón inferior Inicio vuelve a la página principal.
 4. **Simular** permite abrir detalles y probar controles locales. Las tareas, el diagnóstico, el reinicio y la prueba de pantalla son simulados. Las tareas locales se descartan al salir de la simulación. El reloj usa la hora del navegador. La placa utiliza la hora de Home Assistant y su zona configurada.
-5. Pulsa **Guardar**. **Historial** recupera una revisión para editarla. Volver a guardar genera otra revisión. Al primer arranque, si existe `.studio/legacy/private/panel.config.json` o el borrador original en `configurator/private/panel.config.json`, Studio importa ese borrador sin escribir en él. Puedes indicar otra ruta con `LEGACY_DRAFT`. Los favoritos pasan a Inicio y a páginas enlazadas si hace falta. Los dispositivos no favoritos quedan en Habitaciones.
+5. Pulsa **Guardar**. **Historial** recupera una revisión para editarla. Volver a guardar genera otra revisión. Al primer arranque, si existe `.studio/legacy/private/panel.config.json` o el borrador original en `configurator/private/panel.config.json`, Studio importa ese borrador sin escribir en él. Puedes indicar otra ruta con `LEGACY_DRAFT`. Los favoritos pasan a Inicio y a las páginas siguientes si hace falta. Los dispositivos no favoritos quedan en Habitaciones.
 6. **Publicar → Validar** genera el proyecto y comprueba su configuración. **Compilar para USB** prepara la imagen de fábrica. Tras terminar, abre **Instalar por USB** en un navegador con Web Serial. Usa el puerto UART1 y un cable de datos. Elegir el puerto y confirmar reemplaza el programa de la placa. Sigue la [vinculación con Home Assistant](home-assistant.md).
-7. Para actualizar una placa ya vinculada conserva las claves de OTA y de API. Comprueba el destino antes de confirmar **Instalar por OTA**. Mantén la alimentación. La confirmación del worker verifica que vuelve a responder el puerto 6053. Verifica también en la pantalla la conexión de Home Assistant y las lecturas.
+7. Para actualizar una placa ya vinculada conserva las claves de OTA y de API. Usa siempre **Publicar** en Studio. Valida la revisión, comprueba el número y el destino antes de confirmar **Instalar por OTA**. Si editas el diseño se guardará otra revisión. El worker valida y compila la misma revisión que instala. Mantén la alimentación. La confirmación del worker verifica que vuelve a responder el puerto 6053. Verifica también en la pantalla la conexión de Home Assistant y las lecturas.
 
 ## Servidor con Docker Compose
 

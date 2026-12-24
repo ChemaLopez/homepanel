@@ -3,7 +3,9 @@ import type { Credentials, Discovery } from '@homepanel/schema/domain/api.ts'
 
 /** Mantiene una única sesión de lectura. Los cambios de registro invalidan la caché. */
 export function session() {
-  let current: WebSocket | undefined, cache: Discovery | undefined, retry: ReturnType<typeof setTimeout>
+  let current: WebSocket | undefined,
+    cache: Discovery | undefined,
+    retry: ReturnType<typeof setTimeout>
   function connect(credentials: Credentials, reconnecting = false): Promise<Discovery> {
     clearTimeout(retry)
     current?.close()
@@ -58,13 +60,26 @@ export function session() {
             results.set(msg.id, msg.result)
             if (results.size === 9) {
               const regs = registriesSchema.parse([results.get(1), results.get(2), results.get(3)])
-              const states = statesSchema.parse(
-                (results.get(5) as { entity_id: string }[]).filter((s) => supported(s.entity_id)),
+              const all = results.get(5) as { entity_id: string }[]
+              const states = statesSchema.parse(all.filter((s) => supported(s.entity_id)))
+              const unsupported = new Set(
+                all.map((s) => s.entity_id).filter((id) => !supported(id)),
               )
               const config = results.get(4) as { unit_system?: { temperature: string } }
               const unit = config.unit_system?.temperature
               const excluded: Discovery['excluded'] = []
-              cache = { catalog: discover(states, ...regs, unit, excluded), excluded }
+              const catalog = discover(states, ...regs, unit, excluded)
+              const hidden = regs[2].filter((e) => e.hidden_by).length
+              cache = {
+                catalog,
+                excluded,
+                summary: {
+                  hidden,
+                  disabled: excluded.length - hidden,
+                  unsupported: unsupported.size,
+                  diagnostic: catalog.filter(isDiagnostic).length,
+                },
+              }
               ready = true
               clearTimeout(timeout)
               resolve(cache)
@@ -76,12 +91,24 @@ export function session() {
                   if (!event) return
                   if (event.event_type !== 'state_changed') return disconnect()
                   const { entity_id, new_state } = event.data
-                  if (!supported(entity_id)) return
+                  if (!supported(entity_id)) {
+                    if (new_state) unsupported.add(entity_id)
+                    else unsupported.delete(entity_id)
+                    cache.summary.unsupported = unsupported.size
+                    return
+                  }
                   const updated = new_state
                     ? discover(statesSchema.parse([new_state]), ...regs, unit)[0]
                     : undefined
-                  cache.catalog = cache.catalog.filter((e) => e.id !== entity_id)
-                  if (updated) cache.catalog.push(updated)
+                  const index = cache.catalog.findIndex((e) => e.id === entity_id)
+                  if (index >= 0) {
+                    if (isDiagnostic(cache.catalog[index]!)) cache.summary.diagnostic--
+                    cache.catalog.splice(index, 1)
+                  }
+                  if (updated) {
+                    if (isDiagnostic(updated)) cache.summary.diagnostic++
+                    cache.catalog.splice(index < 0 ? cache.catalog.length : index, 0, updated)
+                  }
                 } catch {
                   disconnect()
                 }
@@ -107,5 +134,9 @@ export function session() {
   }
 }
 function supported(id: string) {
-  return /^(todo|climate|light|sensor|binary_sensor|switch|cover|fan|valve)\./.test(id)
+  return /^(todo|climate|light|sensor|binary_sensor|switch|cover|fan|valve|vacuum)\./.test(id)
+}
+
+function isDiagnostic(entity: Discovery['catalog'][number]) {
+  return entity.domain !== 'todo' && entity.diagnostic
 }

@@ -110,6 +110,29 @@ export function DeviceRow({ device, card, discovered, onSelect, onEdit, onEntity
               </select>
             </label>
           )}
+          {prefs && (
+            <label>
+              Tamaño en habitación
+              <select
+                value={prefs.roomSize ? prefs.roomSize.columns + 'x' + prefs.roomSize.rows : ''}
+                onChange={(e) => {
+                  const [columns, rows] = e.target.value.split('x').map(Number)
+                  onEdit({ ...prefs, roomSize: columns && rows ? { columns, rows } : undefined })
+                }}
+              >
+                <option value="">Automático</option>
+                {Array.from({ length: 32 }, (_, i) => {
+                  const columns = (i % 8) + 1,
+                    rows = Math.floor(i / 8) + 1
+                  return (
+                    <option key={i} value={columns + 'x' + rows}>
+                      {columns} × {rows}
+                    </option>
+                  )
+                })}
+              </select>
+            </label>
+          )}
           {card?.readings.some((r) => r.batteryAlert) && (
             <small>El porcentaje y el aviso de batería comparten una fila en la pantalla.</small>
           )}
@@ -150,7 +173,11 @@ export function DeviceRow({ device, card, discovered, onSelect, onEdit, onEntity
                 </div>
                 {checked && (
                   <>
-                    <button aria-label={'Subir ' + r.name} disabled={!i} onClick={() => move(i, -1)}>
+                    <button
+                      aria-label={'Subir ' + r.name}
+                      disabled={!i}
+                      onClick={() => move(i, -1)}
+                    >
                       ↑
                     </button>
                     <button

@@ -91,11 +91,34 @@ Con datos ficticios se comprobaron la migración, el movimiento en el lienzo, la
 - [ ] Contrastar las entidades elegidas con Home Assistant. Verificar confirmación y parada en una instalación de prueba segura.
 - [ ] Publicar por OTA, observar la reconexión al puerto 6053 y confirmar la API nativa con el ordenador apagado.
 
-## Comparación de Inicio con las demos
+## Inicio Minimal
 
 - [x] Probar en LVGL local con datos ficticios 120 aperturas y cierres, y 180 intentos de abrir tarjetas informativas o interruptores sencillos. Comprobar que solo los controles previstos abren el detalle, que el toque exterior lo cierra y que el fondo de la tarjeta del enchufe no envía órdenes.
 - [x] Verificar en Chromium las lecturas ambientales, el icono de ventana, los detalles de luz y clima y la sincronización del interruptor simulado entre Inicio y Cocina.
 - [x] Instalar Minimal sin animaciones por OTA en la Waveshare 7B. Tras una reversión del primer intento, verificar la identidad y la compilación durante 90 segundos, la confirmación de arranque de ESPHome y la recepción de estados de Home Assistant con el detalle abierto. La causa de la primera reversión quedó sin determinar.
 - [ ] Medir en la placa el tiempo entre el toque y el primer dibujo de cada detalle. Repetir aperturas rápidas, alternar entre tarjetas y comprobar el comportamiento tras el reposo.
-- [ ] Comparar en la Waveshare las [capturas de Minimal y Control](studio.md#comparar-las-dos-demos) con los mismos valores de entrada. Revisar recorte, tipografía, iconos, separación y respuesta táctil.
-- [ ] Alternar páginas clásicas y nuevas. Comprobar que se ocultan imágenes y valores anteriores y que se mantiene la fluidez al cambiar el brillo y la posición de la persiana.
+- [ ] Comparar en la Waveshare las [capturas de Inicio y Salón](studio.md#sistema-de-diseño) con los mismos valores de entrada. Revisar recorte, tipografía, iconos, separación y respuesta táctil.
+- [ ] Alternar páginas migradas y nuevas. Comprobar que se ocultan imágenes y valores anteriores y que se mantiene la fluidez al cambiar el brillo y la posición de la persiana.
+
+## Minimal integrado en Studio · 23 de diciembre de 2026
+
+- [x] Probar en Chromium con inventario ficticio el catálogo de 12 tarjetas y 18 componentes, los detalles de Clima y Luces, la incorporación de equipos y la composición de Inicio.
+- [x] Comprobar las 21 fichas, expandir los 32 tamaños de Inicio, abrir un ejemplo vertical de Habitaciones y recorrer los detalles interactivos en Chromium.
+- [x] Abrir una revisión anterior, deshacer la reconstrucción, guardar el nuevo Inicio y recuperar la distribución antigua desde Historial con una base temporal.
+- [x] Validar y compilar en una copia temporal con ESPHome 2026.12.0 el diseño de ejemplo mediante el generador normal.
+- [ ] Contrastar en privado el recuento de equipos compatibles con Home Assistant y revisar las exclusiones.
+- [ ] Con autorización, publicar desde Studio y confirmar la reconexión y los estados. Comprobar imagen, táctil, memoria disponible, latencia y recuperación después del reposo en la placa.
+
+## Sistema de diseño C++ compartido · 24 de diciembre de 2026
+
+- [x] Comparar los píxeles de los detalles de brillo, luz RGB y clima al abrirlos por toque y desde el catálogo con las mismas entidades ficticias.
+- [x] Comprobar en Chromium la coincidencia del área de contenido completa para la luz RGB, los 32 tamaños de Inicio y los tres de Habitaciones. Al conmutar la luz en el catálogo, el simulador mantuvo su estado y el navegador no envió acciones.
+- [x] Validar y compilar en una copia temporal con ESPHome 2026.12.0 el ejemplo con ambas luces y las cabeceras compartidas.
+- [ ] Tras una publicación autorizada desde Studio, comparar en la Waveshare la misma revisión, las mismas capacidades y los mismos valores. Verificar por separado imagen, respuesta del GT911, memoria y reconexión. La comparación entre visores no mide el comportamiento físico del panel.
+
+## Minimal con navegación horizontal
+
+- [x] Probar Inicio y Habitaciones en LVGL con 1, 4, 5, 16, 32 y 100 dispositivos ficticios. Verificar los extremos, el retorno a Inicio y el arrastre sobre el interruptor.
+- [x] Comparar píxeles de HP, X50 y Roborock en los 32 tamaños y sus detalles. Verificar las dos fuentes de tinta, el cambio de unidades, la pérdida de WAN y las acciones simuladas del robot.
+- [x] Comparar en Chromium el catálogo y el simulador con la misma selección ficticia. Mover el router a una página nueva y comprobar el documento enviado a la API simulada.
+- [ ] Tras una OTA autorizada desde Studio, medir en la Waveshare 7B la fluidez y el tiempo de ajuste, la respuesta del GT911 y la memoria libre al recorrer repetidamente las páginas. Verificar el bloqueo de gestos con el detalle abierto y comprobar que el arrastre sobre un interruptor no ejecuta acciones. Usar entidades de prueba.

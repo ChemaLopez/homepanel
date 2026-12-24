@@ -4,7 +4,7 @@ El ESP32 ejecuta un programa autónomo. LVGL dibuja la interfaz localmente y Hom
 
 En el panel por habitaciones, el [configurador](studio.md) prepara la selección de dispositivos. Una vez instalada, cada tarjeta recibe los estados de su entidad directamente en la placa. El [capítulo 05](05-architecture.md) sigue ese recorrido.
 
-Al tocar el interruptor de una luz en Habitaciones, el GT911 comunica las coordenadas y LVGL identifica el botón. El [estado de las tarjetas](../firmware/ui/card_state.h) verifica la conexión y dirige la petición a la entidad elegida. El firmware recibe el nuevo estado de Home Assistant y actualiza la pantalla.
+Al tocar el interruptor de una luz en Habitaciones, el GT911 comunica las coordenadas y LVGL identifica el botón. El [estado de las tarjetas](../firmware/ui/design-system/card_state.h) verifica la conexión y dirige la petición a la entidad elegida. El firmware recibe el nuevo estado de Home Assistant y actualiza la pantalla.
 
 ```mermaid
 sequenceDiagram

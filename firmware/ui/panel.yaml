@@ -49,7 +49,7 @@ font:
     glyphs: "0123456789.,- °CF%"
 
 esphome:
-  includes: [ui/card_state.h, ui/panel_base.h, ui/studio.h, ui/card_detail.h, ui/climate_detail.h, ui/light_detail.h]
+  includes: [ui/design-system/card_state.h, ui/design-system/navigation.h, ui/design-system/appliance.h, ui/design-system/panel_base.h, ui/design-system/studio.h, ui/design-system/card_detail.h, ui/design-system/climate_detail.h, ui/design-system/light_detail.h]
 
 lvgl:
   displays: [lcd_panel]

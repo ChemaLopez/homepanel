@@ -64,6 +64,7 @@ struct CardView {
   lv_obj_t *root = nullptr, *confirmation, *controls;
   Tile back, name, prev, next, pager, rows[5], selected, adjust, mode,
       oscillate, direction, tilt;
+  Tile vacuum[4];
   Tile question, accept, cancel, stop;
   TravelButtons main, slats;
   Percent position, angle;
@@ -130,6 +131,8 @@ inline void CardView::init(lv_obj_t *parent) {
   angle.init(controls, 370);
   tilt.init(controls, 20, 320, 154, 50);
   slats.init(controls, 180, 320, 284);
+  for (int i = 0; i < 4; i++)
+    vacuum[i].init(controls, 20 + (i % 2) * 222, 165 + (i / 2) * 68, 216, 60);
   mode.init(controls, 20, 320, 438, 56);
   oscillate.init(controls, 20, 385, 216, 56);
   direction.init(controls, 242, 385, 216, 56);
@@ -218,6 +221,17 @@ inline void CardView::paint(bool error) {
       [](int n) { choose(n); }, index);
   main.paint(index);
   slats.paint(index, true);
+  bool robot = ready && d.is("vacuum.");
+  const int bits[] = {8192, 4, 8, 16};
+  const char *names[] = {"Iniciar", "Pausar", "Detener", "Volver a la base"};
+  for (int i = 0; i < 4; i++)
+    vacuum[i].set(
+        robot && (d.mask & bits[i]) ? names[i] : "",
+        [](int n) {
+          const char *keys[] = {"start", "pause", "stop", "return_to_base"};
+          command(n / 4, keys[n % 4]);
+        },
+        index * 4 + i, i == 2 ? 0x805124 : 0x254362);
   bool fan = ready && d.is("fan.");
   bool travel_device = ready && (d.is("cover.") || d.is("valve."));
   tilt.set(travel_device && (d.mask & 112) ? "Láminas" : "");
@@ -242,6 +256,17 @@ inline void CardView::paint(bool error) {
           command(n, "set_preset_mode", *it);
       },
       index);
+  if (robot && (d.mask & 32) && !d.effects.empty())
+    mode.set(
+        "Potencia   " + d.values[1] + " >",
+        [](int n) {
+          const auto &v = items[n];
+          auto it = std::find(v.effects.begin(), v.effects.end(), v.values[1]);
+          if (it == v.effects.end() || ++it == v.effects.end())
+            it = v.effects.begin();
+          command(n, "set_fan_speed", *it);
+        },
+        index);
   bool oscillating =
       d.values[2] == "True" || d.values[2] == "true" || d.values[2] == "on";
   oscillate.set(

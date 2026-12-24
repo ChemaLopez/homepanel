@@ -1,9 +1,17 @@
 import { z } from 'zod'
-import { cards, versionTwo } from './domain/card.ts'
-import type { PanelConfig } from './domain/panel.ts'
+import { includeFavorites } from './home.ts'
+import { versionTwo } from './domain/card.ts'
+import type { Catalog, PanelConfig } from './domain/panel.ts'
 import { validate } from './validate.ts'
-import { compatible, component, definitions, identifier, source, type Component } from './components.ts'
-import { fits, vacant } from './layout.ts'
+import {
+  compatible,
+  component,
+  definitions,
+  identifier,
+  source,
+  type Component,
+} from './components.ts'
+import { fits } from './layout.ts'
 import { discover } from './catalog.ts'
 
 const legacy = z.custom<PanelConfig>((value) => {
@@ -25,6 +33,8 @@ const base = z.object({
   name: z.string().trim().min(1).max(96),
   hardware: z.literal('waveshare-7b'),
   homePage: identifier,
+  // Distingue los diseños ya revisados en Studio de las revisiones anteriores al nuevo Inicio.
+  homeStyle: z.literal('minimal').optional(),
   pages: z.array(page).min(1).max(64),
   selection: legacy.optional(),
 })
@@ -95,66 +105,61 @@ export function migrateDocument(input: unknown, id = 'homepanel'): PanelDocument
   if ((input as { version?: number })?.version === 3) return panelDocument.parse(input)
   const selection = versionTwo(legacy.parse(input))
   const pages = [{ id: 'home', name: 'Inicio', components: [] as Component[] }]
-  for (const [i, card] of cards(selection)
-    .filter((c) => c.favorite)
-    .entries()) {
-    let p = pages.at(-1)!
-    // Reservar las dos últimas celdas para recorrer los favoritos.
-    if (p.components.length === 15) {
-      const next = 'favorites-' + pages.length
-      p.components.push(
-        component.parse({
-          id: 'nav-' + i,
-          type: 'navigation',
-          version: 1,
-          layout: vacant(p.components.map((c) => c.layout)),
-          properties: { title: 'Siguiente', target: next },
-        }),
-      )
-      p = { id: next, name: 'Favoritos ' + (pages.length + 1), components: [] }
-      pages.push(p)
+  return includeFavorites(
+    panelDocument.parse({
+      id,
+      name: 'HomePanel',
+      version: 3,
+      hardware: 'waveshare-7b',
+      homePage: 'home',
+      pages,
+      selection,
+    }),
+  )
+}
+
+const transient = new Set(
+  'state fan_speed current_humidity current_position current_tilt_position preset_mode percentage oscillating direction temperature current_temperature hvac_action fan_mode brightness rgb_color color_temp_kelvin effect missing'.split(
+    ' ',
+  ),
+)
+
+// El catálogo solo aporta lecturas. El modelo instalado manda sobre capacidades y agrupación.
+export function previewSelection(config: PanelConfig, catalog?: Catalog): PanelConfig {
+  const devices = config.devices.map((saved) => {
+    const d = { ...saved }
+    if (!catalog) {
+      if (d.state === undefined) {
+        d.state =
+          d.domain === 'vacuum'
+            ? 'docked'
+            : d.domain === 'sensor'
+              ? '0'
+              : d.domain === 'light'
+                ? 'on'
+                : d.domain === 'cover' || d.domain === 'valve'
+                  ? 'closed'
+                  : 'off'
+        if (d.domain === 'light') d.brightness = 204
+        if (d.domain === 'climate') d.temperature = Math.min(d.max, Math.max(d.min, 22))
+      }
+      return d
     }
-    p.components.push(
-      component.parse({
-        id: 'card-' + i,
-        type: 'device',
-        version: 1,
-        layout: vacant(p.components.map((c) => c.layout)),
-        bindings: { entity: { entityId: card.primary.entity.id } },
-        properties: { title: card.name.slice(0, 96) },
-      }),
+    const current = catalog.find(
+      (c) => c.domain === d.domain && c.id === d.id && (!c.key || !d.key || d.key === c.key),
     )
-  }
-  if (pages.length > 1) {
-    const last = pages.at(-1)!
-    last.components.push(
-      component.parse({
-        id: 'return-home',
-        type: 'navigation',
-        version: 1,
-        layout: vacant(last.components.map((c) => c.layout)),
-        properties: { title: 'Inicio', target: 'home' },
-      }),
-    )
-  }
-  return panelDocument.parse({
-    id,
-    name: 'HomePanel',
-    version: 3,
-    hardware: 'waveshare-7b',
-    homePage: 'home',
-    pages,
-    selection,
+    for (const key of transient) {
+      Reflect.deleteProperty(d, key)
+      if (current && Object.hasOwn(current, key)) Reflect.set(d, key, Reflect.get(current, key))
+    }
+    if (!current) d.state = 'unavailable'
+    return d
   })
+  return { ...config, devices }
 }
 
 /** Las lecturas instantáneas pertenecen a la simulación, nunca al historial. */
 export function snapshot(d: PanelDocument) {
-  const transient = new Set(
-    'state current_humidity current_position current_tilt_position preset_mode percentage oscillating direction temperature current_temperature hvac_action fan_mode brightness rgb_color color_temp_kelvin effect missing'.split(
-      ' ',
-    ),
-  )
   const devices = d.selection.devices.map((device) =>
     Object.fromEntries(Object.entries(device).filter(([k]) => !transient.has(k))),
   )

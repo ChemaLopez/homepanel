@@ -1,5 +1,5 @@
 #pragma once
-#include "card_state.h"
+#include "navigation.h"
 
 namespace hp {
 inline void show(lv_obj_t *obj, bool visible) {
@@ -17,7 +17,7 @@ inline lv_obj_t *box(lv_obj_t *parent, int x, int y, int w, int h,
   return obj;
 }
 
-// Fixed widget count regardless of the number of registered devices.
+// El objeto conserva su dirección aunque se reutilice para otra tarjeta.
 struct Tile {
   lv_obj_t *box = nullptr, *text = nullptr;
   void (*action)(int) = nullptr;
@@ -35,12 +35,13 @@ struct Tile {
     lv_label_set_long_mode(text, LV_LABEL_LONG_DOT);
     lv_obj_set_style_text_align(text, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_center(text);
+    pager.listen(box);
     lv_obj_add_event_cb(
         box,
         [](lv_event_t *ev) {
           auto *self = static_cast<Tile *>(lv_event_get_user_data(ev));
           dirty = true;
-          if (self->action)
+          if (!pager.suppress && self->action)
             self->action(self->arg);
         },
         LV_EVENT_CLICKED, this);
@@ -76,13 +77,14 @@ struct PowerSwitch {
     lv_obj_set_style_border_width(button, 0, 0);
     lv_obj_set_style_radius(button, LV_RADIUS_CIRCLE, 0);
     lv_obj_set_ext_click_area(button, 8);
+    pager.listen(button);
     lv_obj_add_event_cb(
         button,
         [](lv_event_t *event) {
           auto &self =
               *static_cast<PowerSwitch *>(lv_event_get_user_data(event));
           dirty = true;
-          if (self.action)
+          if (!pager.suppress && self.action)
             self.action(self.arg);
         },
         LV_EVENT_CLICKED, this);

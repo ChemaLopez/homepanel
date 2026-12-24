@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
+    "postbuild": "node --test --test-isolation=none ../../packages/design-system/renderer.test.mjs",
+    "prebuild": "bash ../../packages/design-system/build.sh",
     "build": "vite build --base=/studio/ --outDir ../api/public/studio --emptyOutDir"
   },
   "dependencies": {

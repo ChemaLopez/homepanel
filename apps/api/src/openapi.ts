@@ -7,6 +7,7 @@ const routes = {
   panels: ['get'],
   designs: ['get'],
   'designs/{id}': ['get', 'put'],
+  'designs/{id}/screen': ['get'],
   'designs/{id}/revisions': ['get'],
   'designs/{id}/validate': ['post'],
   'designs/{id}/build': ['post'],

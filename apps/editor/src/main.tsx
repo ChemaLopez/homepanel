@@ -1,6 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { definitions, panelDocument, type Kind } from '@homepanel/schema'
+import {
+  previewSelection,
+  definitions,
+  panelDocument,
+  upgradeHome,
+  type Kind,
+} from '@homepanel/schema'
 import type { Discovery } from '@homepanel/schema/domain/api.ts'
 import { Canvas } from './canvas/Canvas'
 import { Inspector } from './inspector/Inspector'
@@ -10,7 +16,8 @@ import { Console } from './publishing/Console'
 import { api, note, type Revision } from './api'
 import './preview.css'
 import './studio.css'
-import { Demos } from './preview/Demos'
+import './preview/minimal.css'
+import { DesignSystem } from './preview/DesignSystem'
 
 function App() {
   const { doc, page, past, future, travel, add, edit, note: status } = useEditor()
@@ -19,8 +26,12 @@ function App() {
     [fit, resize] = useState(0.75)
   const [ready, setReady] = useState(false),
     [simulate, preview] = useState(false)
+  const [design, showDesign] = useState(false)
+  const library = useRef<HTMLDialogElement>(null)
+  const fresh = useRef(false)
+  const saved = useRef<Revision | undefined>(undefined)
   const [publish, toggle] = useState(false)
-  const [history, list] = useState<{ revision: number; created: string }[]>([])
+  const [history, list] = useState<{ revision: number; created: string; published: boolean }[]>([])
   const dialog = useRef<HTMLDialogElement>(null),
     stage = useRef<HTMLDivElement>(null)
   function message(note: string) {
@@ -33,11 +44,19 @@ function App() {
     const data = await api<Revision | null>(
       'designs/homepanel' + (revision ? '?revision=' + revision : ''),
     )
+    fresh.current = !data
     if (data) {
       const doc = panelDocument.parse(data.document)
-      if (revision) edit(doc, '', doc.homePage)
-      else useEditor.setState({ doc, page: doc.homePage })
-      message('Revisión ' + data.revision)
+      if (revision) {
+        edit(doc, '', doc.homePage)
+        message('Revisión ' + data.revision + ' recuperada · Sin guardar')
+      } else {
+        const next = upgradeHome(doc)
+        saved.current = doc.homeStyle ? { revision: data.revision, document: doc } : undefined
+        fresh.current = !doc.homeStyle && !doc.selection.devices.length
+        useEditor.setState({ doc: next, page: next.homePage, past: next === doc ? [] : [doc] })
+        message(next === doc ? 'Revisión ' + data.revision : 'Inicio actualizado · Sin guardar')
+      }
     }
     await revisions()
     setReady(true)
@@ -61,20 +80,32 @@ function App() {
     }
   }, [])
   async function save() {
-    const body = panelDocument.parse(doc)
+    const body = panelDocument.parse({ ...doc, homeStyle: 'minimal' })
     const data = await api<Revision>('designs/homepanel', body, 'PUT')
+    saved.current = { revision: data.revision, document: doc }
+    fresh.current = false
     if (useEditor.getState().doc === doc) message('Guardado · revisión ' + data.revision)
     await revisions()
     return data.revision
   }
-  const config = {
-    ...doc.selection,
-    devices: doc.selection.devices.map((d) => {
-      const current = live?.catalog.find((e) => e.id === d.id)
-      return current && current.domain !== 'todo'
-        ? { ...current, alias: d.alias, favorite: d.favorite }
-        : { ...d, state: undefined }
-    }),
+  const config = useMemo(
+    () => previewSelection(doc.selection, live?.catalog),
+    [doc.selection, live],
+  )
+  function generateHome(automatic: boolean) {
+    const { doc, generateHome } = useEditor.getState()
+    const home = doc.pages.find((p) => p.id === doc.homePage)!
+    const hasTasks =
+      doc.selection.todo !== 'todo.home' || !!live?.catalog.some((d) => d.id === doc.selection.todo)
+    if (
+      automatic &&
+      (!fresh.current || home.components.length || (!doc.selection.devices.length && !hasTasks))
+    )
+      return
+    if (!automatic && !confirm('¿Sustituir Inicio con la selección actual? Podrás deshacerlo.'))
+      return
+    fresh.current = false
+    generateHome(hasTasks)
   }
   const symbols = [
     'T',
@@ -94,6 +125,9 @@ function App() {
     '↕',
     '✣',
     '♦',
+    '▤',
+    '↔',
+    '◉',
     '⊞',
   ]
   return (
@@ -119,14 +153,19 @@ function App() {
           </option>
           {history.map((r) => (
             <option key={r.revision} value={r.revision}>
-              #{r.revision} · {r.created} UTC
+              #{r.revision} · {r.created} UTC{r.published ? ' · Última OTA' : ''}
             </option>
           ))}
         </select>
         <div className="spacer" />
-        <a className="demo-link" href="?demo=minimal" target="_blank" rel="noopener">
-          Demos ↗
-        </a>
+        <button
+          onClick={() => {
+            showDesign(true)
+            library.current?.showModal()
+          }}
+        >
+          Sistema de diseño
+        </button>
         <button
           onClick={() => {
             preview(!simulate)
@@ -145,10 +184,17 @@ function App() {
       <aside>
         <button
           className="inventory"
-          disabled={simulate}
+          disabled={simulate || !ready}
           onClick={() => dialog.current?.showModal()}
         >
           <span className={live ? 'online' : ''}>●</span> Inventario <span>↗</span>
+        </button>
+        <button
+          className="generate"
+          disabled={!ready || simulate}
+          onClick={() => generateHome(false)}
+        >
+          Regenerar Inicio
         </button>
         <h3>Componentes</h3>
         {(Object.keys(definitions) as Kind[]).map((type, i) => (
@@ -192,11 +238,29 @@ function App() {
           </button>
         </div>
         <div className="stage" ref={stage}>
+          {!simulate &&
+            ready &&
+            fresh.current &&
+            page === doc.homePage &&
+            !doc.pages.find((p) => p.id === page)?.components.length && (
+              <button className="start" onClick={() => dialog.current?.showModal()}>
+                Elige dispositivos en Inventario para crear Inicio
+              </button>
+            )}
           <Canvas scale={fit * zoom} config={config} simulate={simulate} />
         </div>
         <div className="foot">
-          <span>Waveshare 7B　1024 × 600</span>
-          <span role="status">{simulate ? 'Simulación local' : status}</span>
+          <span>
+            Waveshare 7B　1024 × 600
+            {!live && !simulate && config.devices.length > 0 ? ' · Valores de ejemplo' : ''}
+          </span>
+          <span role="status">
+            {simulate
+              ? live
+                ? 'Simulación local'
+                : 'Simulación local · Valores de ejemplo'
+              : status}
+          </span>
           <div>
             <button title="Alejar" onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}>
               −
@@ -212,7 +276,12 @@ function App() {
       </div>
       <aside>
         <div hidden={!publish}>
-          <Console save={save} />
+          <Console
+            onPublished={revisions}
+            save={() =>
+              saved.current?.document === doc ? Promise.resolve(saved.current.revision) : save()
+            }
+          />
         </div>
         {!publish &&
           (simulate ? (
@@ -224,16 +293,17 @@ function App() {
             <Inspector />
           ))}
       </aside>
-      <dialog ref={dialog}>
-        <button className="close" onClick={() => dialog.current?.close()}>
-          Listo
-        </button>
+      <dialog className="library" ref={library} onClose={() => showDesign(false)}>
+        {design && <DesignSystem draft={doc} live={live} close={() => library.current?.close()} />}
+      </dialog>
+      <dialog className="inventory-dialog" ref={dialog} onClose={() => generateHome(true)}>
+        <header className="inventory-header">
+          <h2>Inventario</h2>
+          <button onClick={() => dialog.current?.close()}>Listo</button>
+        </header>
         <Inventory live={live} refresh={refresh} />
       </dialog>
     </div>
   )
 }
-const demo = new URLSearchParams(location.search).get('demo')
-createRoot(document.getElementById('root')!).render(
-  demo === 'minimal' || demo === 'control' ? <Demos initial={demo} /> : <App />,
-)
+createRoot(document.getElementById('root')!).render(<App />)

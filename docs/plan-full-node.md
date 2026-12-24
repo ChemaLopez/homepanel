@@ -172,7 +172,7 @@ Fuente compartida de definiciones y reglas.
 - Contratos HTTP.
 - Migraciones de diseños.
 
-Cada componente tendrá una definición TypeScript, una representación React y una implementación LVGL.
+Cada componente nace en el sistema de diseño. Un contrato TypeScript alimenta una única implementación C++ con LVGL para el ESP32 y el visor WebAssembly de React.
 
 ### `apps/editor`
 
@@ -412,7 +412,7 @@ Persistir diseños, revisiones, configuración, artefactos y cachés. Mantener a
 - Validación Zod.
 - Comprobación de los contratos compartidos y la integración del editor con la API.
 - Revisión visual en el navegador.
-- Correspondencia entre React y LVGL.
+- Igualdad de píxeles entre el catálogo y el simulador con la misma entidad y capacidades.
 - Validación de firmware con datos ficticios.
 - Integración continua.
 - Documentación de arquitectura y flujos de llamadas.
@@ -466,7 +466,7 @@ Persistir diseños, revisiones, configuración, artefactos y cachés. Mantener a
 
 - **Fases 0–2**. La rama contiene los cuatro paquetes con un lockfile común. El documento v3 añade `selection` para conservar los metadatos de v2. Los enlaces simples admiten también el ejemplo mínimo de esta guía.
 - **Fases 3–4**. Astro sirve la aplicación y la API. SQLite mantiene las siete tablas. El inventario se inicia al descubrir y conserva una sesión de lectura. La reconexión y los permisos de una instancia real siguen pendientes de prueba.
-- **Fase 5**. El lienzo usa arrastre y ajuste a celdas. El inspector redimensiona con ancho y alto. La simulación y el inventario se mantienen en `apps/editor/src`. Tareas y Ajustes se simulan localmente. Las [demos de Inicio](studio.md#comparar-las-dos-demos) comparten el diseño con LVGL.
+- **Fase 5**. El lienzo usa arrastre y ajuste a celdas. El inspector redimensiona con ancho y alto. La simulación y el inventario se mantienen en `apps/editor/src`. Tareas y Ajustes se simulan localmente. El [Sistema de diseño](studio.md#sistema-de-diseño) compila las mismas cabeceras C++ de Minimal para el navegador y el panel.
 - **Fases 6–7**. La generación se ejecuta en Astro y el worker compila una copia propia. Las tablas se incluyen en el bloque C++ de arranque. Se validaron la compilación, el manifiesto USB y la descarga de la imagen de fábrica con datos ficticios.
 - **Fases 8–9**. El flujo OTA exige confirmación y comprueba el puerto 6053. El manifiesto de USB usa la imagen de fábrica de un trabajo concreto. Quedan pendientes las instalaciones físicas y la ejecución de los contenedores en un equipo con Docker.
 - **Fase 10**. Durante el desarrollo se verificaron los contratos, la migración, la persistencia, el renderizado y la navegación. Tras retirar las pruebas auxiliares, CI conserva la comprobación de tipos y la construcción de Studio, las imágenes y el firmware. Falta observar una ejecución remota de CI.
@@ -476,3 +476,7 @@ El [manual de Studio](studio.md) explica el flujo de llamadas. El [tutorial de c
 ## 15. Consolidación de Studio
 
 El editor, la API y el worker comparten el esquema de `packages/schema/` mediante el workspace `@homepanel/schema`. La preparación local se ejecuta con `npm run setup:local`. El editor se distribuye con Astro. Se retiraron el configurador anterior, la interfaz independiente, las prácticas, las variantes de firmware ajenas a Studio y los archivos de pruebas. La migración de documentos v1 y v2 se conserva en el esquema compartido.
+
+## 16. Minimal en Studio
+
+El editor adapta Inicio al abrir la última revisión antigua. La marca opcional `homeStyle` del documento v3 identifica los diseños ya guardados con la plantilla Minimal. Historial permite recuperar la distribución previa. El inventario toma el catálogo actualizado de la API y distingue entidades, equipos y tarjetas. El catálogo interactivo comparte la paleta y los componentes de producción. CI ejecuta pruebas de regresión y compila un diseño migrado y otro con dispositivos ficticios. Las instalaciones OTA pasan siempre por Studio, su API y el worker.

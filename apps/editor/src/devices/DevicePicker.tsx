@@ -26,7 +26,8 @@ export function DevicePicker({ config, catalog, onChange }: Props) {
   const [type, setType] = useState('')
   const [area, setArea] = useState('')
   const [online, setOnline] = useState(false)
-  const [inventory, remember] = useState(catalog ?? selected)
+  const [savedDevices, remember] = useState(selected)
+  const inventory = catalog ?? savedDevices
   const [saved, cache] = useState(new Map<string, CardPreferences>())
   const ids = new Set(selected.map((d) => d.id))
   const all = physicalDevices([...selected, ...inventory.filter((d) => !ids.has(d.id))])
@@ -37,11 +38,13 @@ export function DevicePicker({ config, catalog, onChange }: Props) {
       .slice(1)
       .map((room) => room.id),
   )
+  const areas = rooms(all)
+  const currentArea = areas.some((room) => room.id === area) ? area : ''
   const visible = all.filter((device) => {
     const card = byId.get(device.id) ?? makeCard(device)
     return (
       (!type || card.kind === type || makeCard(device).kind === type) &&
-      (!area || device.areaId === area) &&
+      (!currentArea || device.areaId === currentArea) &&
       (!online || device.entities.some((d) => available(d.state))) &&
       [device.name, card.name, ...device.entities.flatMap((d) => [d.name, d.alias, d.id])]
         .join(' ')
@@ -57,7 +60,7 @@ export function DevicePicker({ config, catalog, onChange }: Props) {
     onChange(versionTwo({ ...config, devices, cards: [...preferences.values()] }))
   }
   function toggle(group: Device[], checked: boolean) {
-    if (!checked) remember(selectDevices(inventory, group, false).concat(group))
+    if (!catalog && !checked) remember(selectDevices(inventory, group, false).concat(group))
     update(selectDevices(selected, group, checked))
   }
   function selectGroup(group: PhysicalDevice[], checked: boolean) {
@@ -75,7 +78,8 @@ export function DevicePicker({ config, catalog, onChange }: Props) {
       <div className="row">
         <h2>Dispositivos</h2>
         <small>
-          {active.length} tarjetas · {selected.length} entidades
+          {visible.length} de {all.length} grupos · {active.length} tarjetas · {selected.length}{' '}
+          entidades seleccionadas
         </small>
       </div>
       <input
@@ -93,9 +97,13 @@ export function DevicePicker({ config, catalog, onChange }: Props) {
             </option>
           ))}
         </select>
-        <select aria-label="Habitación" value={area} onChange={(e) => setArea(e.target.value)}>
+        <select
+          aria-label="Habitación"
+          value={currentArea}
+          onChange={(e) => setArea(e.target.value)}
+        >
           <option value="">Todas las estancias</option>
-          {rooms(all).map((room) => (
+          {areas.map((room) => (
             <option key={room.id} value={room.id}>
               {room.name}
             </option>
@@ -108,7 +116,8 @@ export function DevicePicker({ config, catalog, onChange }: Props) {
       </div>
       {!catalog && (
         <p>
-          Selección guardada. Conecta con Home Assistant para actualizar estancias, estados y controles.
+          Selección guardada. Conecta con Home Assistant para actualizar estancias, estados y
+          controles.
         </p>
       )}
       {!visible.length && <p>Sin dispositivos para mostrar.</p>}

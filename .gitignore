@@ -23,3 +23,6 @@ apps/api/public/studio/
 *.sqlite*
 
 /configurator/
+
+/.cache/
+/packages/design-system/dist/

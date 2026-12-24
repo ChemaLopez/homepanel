@@ -38,7 +38,8 @@ createServer(async (req, res) => {
         'complete',
         job.action === 'publish' ? 'OTA confirmada en el puerto 6053' : 'Trabajo completado',
       )
-    } catch (error) {
+    } catch (error:any) {
+      console.log('Error en el worker', error instanceof Error ? error.stack : (error as () => string)())
       send(
         'failed',
         error instanceof Error &&

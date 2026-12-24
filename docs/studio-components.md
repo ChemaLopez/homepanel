@@ -2,7 +2,9 @@
 
 Este ejercicio añade un componente de lectura en vatios. Usa una entidad ficticia `sensor.potencia` con valor `0` y unidad `W`. El valor cero debe seguir visible. No hace falta conectar una placa.
 
-## 1. Declarar el contrato
+## 1. Empezar en el sistema de diseño
+
+Añade primero el caso de potencia a [los ejemplos](../packages/schema/src/examples.ts) para que el catálogo incluya `sample('power', 'sensor.potencia')`. Comprueba los estados normal, cero, no disponible y sin conexión. Declara el contrato y reutiliza el componente LVGL de lectura. Integra la opción en el editor cuando la tarjeta funcione en el catálogo y compile para la placa.
 
 En [components.ts](../packages/schema/src/components.ts) añade una entrada al final de `definitions`. La primera cadena será la etiqueta del catálogo. La segunda limita el enlace al dominio de Home Assistant.
 
@@ -19,7 +21,15 @@ if (c.type === 'power' && entity?.unit !== 'W')
 
 Al añadir una propiedad nueva dale un valor predeterminado para conservar los documentos actuales. Si cambia el significado de una propiedad existente, migra la versión antigua antes de analizar la nueva.
 
-## 2. Integrar inventario e inspector
+## 2. Compartir la representación
+
+El [sistema de diseño C++](../firmware/ui/design-system) define tarjetas, controles y detalles. [studio.h](../firmware/ui/design-system/studio.h) dibuja Inicio y [minimal.h](../firmware/ui/design-system/minimal.h) las habitaciones y el panel lateral. La lectura de potencia reutiliza [Reading::value](../firmware/ui/design-system/card_state.h). Si necesitas cambiar su formato, hazlo allí. El editor solo superpone los controles de selección y arrastre sobre los píxeles de LVGL.
+
+[appearance.ts](../packages/schema/src/appearance.ts) calcula la geometría y los colores a partir de la [paleta](../packages/schema/src/colors.ts). [panelModel](../packages/schema/src/render.ts) genera las tablas que usan el visor y ESPHome. Para leer un atributo nuevo, amplía `binding`, asigna una posición en [adapters.ts](../packages/schema/src/domain/adapters.ts) y comprueba la capacidad de `Item::values`. Cada par de entidad y atributo requiere una única suscripción.
+
+Valida los tamaños y el comportamiento en **Ejemplos**. Amplía las [pruebas del visor](../packages/design-system/renderer.test.mjs) y ejecuta `npm test` y `npm run build`. El [adaptador web](../packages/design-system/web/renderer.cpp) solo conecta memoria, entrada, datos y simulación local. No añadas un segundo dibujo de la tarjeta ni dupliques sus controles en React.
+
+## 3. Integrar inventario e inspector
 
 En [main.tsx](../apps/editor/src/main.tsx) agrega `'W'` al final de `symbols`. [editor.ts](../apps/editor/src/store/editor.ts) filtra la elección inicial del dispositivo y [Inspector.tsx](../apps/editor/src/inspector/Inspector.tsx) aplica el mismo filtro a las opciones. Añade la siguiente condición después de comprobar el dominio en `compatible` de [components.ts](../packages/schema/src/components.ts).
 
@@ -28,16 +38,6 @@ if (kind === 'power') return entity.unit === 'W'
 ```
 
 El esquema de documento también llama a `compatible`. Si el usuario aún no ha elegido un sensor, el editor le indica que abra Inventario.
-
-## 3. Compartir la representación
-
-Define cada cambio visual de Inicio en [appearance.ts](../packages/schema/src/appearance.ts). La función `appearance` resuelve los límites de la tarjeta y las posiciones locales del icono, título y valor. React usa esta información directamente y el generador escribe las mismas medidas y colores en las tablas de LVGL. Los tamaños de letra se comparten mediante `panelFonts`. Las imágenes proceden de [los mismos SVG](../firmware/assets/icons/studio) y el firmware incluye solo las necesarias.
-
-Los [ejemplos interactivos](studio.md#comparar-las-dos-demos) usan `demoDocument('minimal')` y `demoDocument('control')`. Para compilar la navegación experimental de Minimal en la copia temporal usa `generate(demoDocument('minimal'), settings, true)`, igual que en CI. El tercer argumento activa [la vista LVGL de la demo](../firmware/ui/minimal.h). Las publicaciones normales usan el generador con dos argumentos. Compila ambos diseños al cambiar estilos o lecturas. Compara los estados disponibles, la desconexión y los textos largos con la placa antes de dar por verificada la presentación física.
-
-[Canvas.tsx](../apps/editor/src/canvas/Canvas.tsx) obtiene el valor de `displayed` y coloca la tarjeta mediante `pixels`. La rama de sensores ya concatena el estado y la unidad. En el [generador](../apps/api/src/modules/generator/generate.ts) cada entidad tiene un índice. La tabla de [studio.h](../firmware/ui/studio.h) utiliza el índice de la entidad y la posición cero de sus valores. [Reading::value](../firmware/ui/card_state.h) ya distingue ausencia de conexión, indisponibilidad y cero. Para esta tarjeta se reutiliza el recorrido completo. Toca el componente en la simulación para abrir el detalle.
-
-Si cambias el formato, modifica las dos representaciones y compara el mismo ejemplo en ambas. Para una lectura procedente de un atributo, amplía el esquema de `binding`, asigna una posición en [adapters.ts](../packages/schema/src/domain/adapters.ts) y revisa el tamaño de `Item::values`. El generador debe suscribirse una sola vez por entidad y atributo, aunque varias páginas usen la lectura. Los nombres pasan por `literal` al entrar en C++.
 
 ## 4. Probar sin dispositivos
 

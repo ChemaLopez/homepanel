@@ -1,6 +1,8 @@
+import { isProfile } from './domain/appliance.ts'
+import { colors } from './colors.ts'
 import type { DeviceCard } from './domain/card.ts'
 import { definitions, type Component, type Kind } from './components.ts'
-import { pixels } from './layout.ts'
+import { pixels, pageFrame, roomLayout } from './layout.ts'
 
 export const panelFonts = { body: 26, value: 33, digits: 55 } as const
 
@@ -14,19 +16,17 @@ const symbols: Partial<Record<Kind, string>> = {
   todo: 'list',
 }
 
-// Coordenadas locales al botón. LVGL y React usan los mismos rectángulos y fuentes.
-export function appearance(c: Component) {
-  const { title, icon, variant, roomIcon, accentColor } = c.properties
+// Coordenadas locales al botón. El editor superpone sus zonas de selección a los rectángulos de LVGL.
+export function appearance(c: Component, frame = pageFrame()) {
+  const { title, icon, roomIcon, accentColor } = c.properties
   const label = c.type === 'icon' ? icon : title || definitions[c.type][0]
-  const bounds = pixels(c.layout)
+  const bounds = pixels(c.layout, frame)
   const { width, height } = bounds
-  if (c.type === 'icon' || !variant || variant === 'classic' || c.layout.columns < 2)
-    return { label, bounds, background: '#192A40', radius: 12, face: null }
+  if (c.type === 'icon' || c.layout.columns < 2)
+    return { label, bounds, background: colors.surface, radius: 12, face: null }
 
-  const minimal = variant === 'minimal'
   const room = c.type === 'room'
-  const hero =
-    minimal && width >= 504 && height >= 220 && (c.type === 'temperature' || c.type === 'humidity')
+  const hero = width >= 472 && height >= 220 && (c.type === 'temperature' || c.type === 'humidity')
   const large = height >= 220
   const art = room ? roomIcon : symbols[c.type]
   const picture = hero ? 'hero_' + art : art
@@ -36,20 +36,16 @@ export function appearance(c: Component) {
   const textWidth = width - left - inset - (hero ? 152 : 0)
   const background = hero
     ? c.type === 'temperature'
-      ? '#FFE0B2'
-      : '#B5EFE3'
-    : minimal
-      ? room
-        ? '#20334A'
-        : '#18283B'
-      : room
-        ? '#183F44'
-        : '#17283D'
+      ? colors.temperature
+      : colors.humidity
+    : room
+      ? colors.raised
+      : colors.tile
   return {
     label,
     bounds,
     background,
-    radius: minimal ? 20 : 10,
+    radius: 20,
     face: {
       picture,
       iconX: hero ? width - 172 : inset,
@@ -57,9 +53,9 @@ export function appearance(c: Component) {
       left,
       textWidth,
       titleY: single ? Math.round((height - 32) / 2) : hero ? 43 : large ? 83 : 15,
-      titleColor: hero ? '#21353B' : single ? '#F1F6FF' : '#B9CCE1',
+      titleColor: hero ? colors.label : single ? colors.text : colors.secondary,
       valueY: hero ? 92 : large ? 133 : 51,
-      valueColor: hero ? '#102B33' : accentColor,
+      valueColor: hero ? colors.ink : accentColor,
       digits:
         hero ||
         (large && (c.type === 'light-card' || c.type === 'temperature' || c.type === 'climate')),
@@ -70,21 +66,33 @@ export function appearance(c: Component) {
 // Los dos valores pertenecen a un único sensor y ocupan una sola plaza.
 // Con una columna alta, cada lectura dispone de todo el ancho.
 function ambientPanels(card: DeviceCard, width: number, height: number) {
-  if (card.controls.length || card.readings.length !== 2) return []
+  if (
+    isProfile(card.kind) ||
+    width < 472 ||
+    height < 180 ||
+    card.controls.length ||
+    card.readings.length !== 2
+  )
+    return []
   const temperature = card.readings.find((r) => r.kind === 'temperature')
   const humidity = card.readings.find((r) => r.kind === 'humidity')
   if (!temperature || !humidity) return []
-  const stacked = height === 368 && width === 504
+  const stacked = height === 368 && width <= 504
   const w = stacked ? width : (width - 8) / 2
   const h = stacked ? (height - 8) / 2 : height
-  const compact = w < 504
+  const compact = w < 472
   const mid = h / 2
   return [temperature, humidity].map((reading, i) => ({
     reading,
     title: i ? 'Humedad' : 'Temperatura',
     background: roomPalette[reading.kind]![0],
     picture: roomPalette[reading.kind]![2]!,
-    bounds: { left: stacked ? 0 : i * (w + 8), top: stacked ? i * (h + 8) : 0, width: w, height: h },
+    bounds: {
+      left: stacked ? 0 : i * (w + 8),
+      top: stacked ? i * (h + 8) : 0,
+      width: w,
+      height: h,
+    },
     iconSize: compact ? 64 : 144,
     iconX: w - (compact ? 74 : 172),
     iconY: compact ? 13 : mid - 72,
@@ -96,19 +104,16 @@ function ambientPanels(card: DeviceCard, width: number, height: number) {
 }
 
 // Las tarjetas crecen hasta ocupar la página. Con tres, la primera ocupa ambas filas.
-export function roomAppearance(card: DeviceCard, index: number, count: number) {
-  const first = index === 0
-  const tall = count < 3 || (count === 3 && first)
-  const bounds = {
-    left: (count === 3 ? !first : index % 2 === 1) ? 516 : 4,
-    top: (count === 3 ? index === 2 : index >= 2) ? 272 : 84,
-    width: count === 1 ? 1016 : 504,
-    height: tall ? 368 : 180,
-  }
+export function roomAppearance(
+  card: DeviceCard,
+  index: number,
+  count: number,
+  bounds = roomLayout(Array(count).fill(undefined))[index]!.bounds,
+) {
   const tone = card.kind === 'environment' || card.kind === 'sensor' ? card.primary.kind : card.kind
   const [background, accent, art] =
     (Object.hasOwn(roomPalette, tone) ? roomPalette[tone] : undefined) ??
-    (['#1C3047', '#80E5D2', undefined] as const)
+    ([colors['sensor-surface'], colors.sensor, undefined] as const)
   const bright = tone === 'temperature' || tone === 'humidity'
   const picture =
     card.kind === 'contact' && card.primary.kind === 'window'
@@ -125,21 +130,23 @@ export function roomAppearance(card: DeviceCard, index: number, count: number) {
     picture,
     illustrated,
     bright,
-    ink: bright ? '#19313B' : '#F1F6FF',
+    ink: bright ? '#19313B' : colors.text,
   }
 }
 const roomPalette: Record<string, readonly [string, string, string?]> = {
-  temperature: ['#FFE0B2', '#102B33', 'hero_sun'],
-  humidity: ['#B5EFE3', '#102B33', 'hero_drop'],
-  climate: ['#173752', '#95D3FF', 'air'],
-  cover: ['#30294B', '#C6B4FF', 'blinds'],
-  light: ['#403325', '#FFD28A', 'bulb'],
-  fan: ['#1A3A41', '#A8F0E3', 'fan'],
-  access: ['#412B36', '#FFA4B4'],
-  switch: ['#1A3A41', '#85E7D7'],
-  strip: ['#1A3A41', '#85E7D7'],
-  valve: ['#273450', '#94C9FF'],
-  motion: ['#412B36', '#FFA4B4'],
-  contact: ['#412B36', '#FFA4B4'],
+  printer: [colors['sensor-surface'], colors.sensor, 'hero_printer'],
+  router: [colors['climate-surface'], colors.climate, 'hero_router'],
+  vacuum: [colors['cover-surface'], colors.cover, 'hero_vacuum'],
+  temperature: [colors.temperature, colors.ink, 'hero_sun'],
+  humidity: [colors.humidity, colors.ink, 'hero_drop'],
+  climate: [colors['climate-surface'], colors.climate, 'air'],
+  cover: [colors['cover-surface'], colors.cover, 'blinds'],
+  light: [colors['light-surface'], colors.light, 'bulb'],
+  fan: [colors['fan-surface'], colors.fan, 'fan'],
+  access: [colors['access-surface'], colors.error],
+  switch: [colors['switch-surface'], colors.switch],
+  strip: [colors['switch-surface'], colors.switch],
+  valve: [colors['valve-surface'], colors.valve],
+  motion: [colors['access-surface'], colors.error],
+  contact: [colors['access-surface'], colors.error],
 }
-export const drawer = { compact: 478, wide: 856 }

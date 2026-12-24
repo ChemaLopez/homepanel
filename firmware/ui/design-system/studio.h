@@ -1,5 +1,5 @@
 #pragma once
-#include "panel_base.h"
+#include "appliance.h"
 
 namespace hp {
 // Índices estables de las tablas que genera Studio. Un enlace no duplica
@@ -19,7 +19,7 @@ struct Component {
   Face face;
 };
 inline std::vector<Component> components;
-inline int home_page = -1, studio_page = -1;
+
 inline void (*open_tasks_view)();
 inline string studio_clock;
 
@@ -92,26 +92,37 @@ struct StudioTile : Tile {
     const auto &f = c.face;
     // El interruptor tiene su propia zona táctil. El resto de la tarjeta es
     // informativo, también cuando Home Assistant deja de responder.
-    const bool simple = minimal_demo() && c.card >= 0 &&
-                        cards[c.card].simple_switch() && c.width >= 224;
+    const bool simple =
+        minimal_demo() && c.card >= 0 && cards[c.card].simple_switch();
+    const bool narrow = c.width < 224;
     const int target = simple ? cards[c.card].quick : -1;
     const bool enabled = simple && power_available(items[target]);
     if (enabled && !power.button)
       power.init(box, 0, 0);
     if (power.button) {
       if (enabled)
-        lv_obj_set_pos(power.button, c.width - 116, (c.height - 56) / 2);
+        lv_obj_set_pos(power.button,
+                       narrow ? (c.width - 100) / 2 : c.width - 116,
+                       (c.height - 56) / 2);
       power.set(enabled, enabled && items[target].values[0] == "on",
                 power_action, target);
     }
+    show(text, !enabled || !narrow);
     if (enabled) {
       lv_obj_set_clickable(box, false);
-      lv_obj_set_width(text, c.width - 140);
-      lv_obj_align(text, LV_ALIGN_LEFT_MID, 16, 0);
+      if (!narrow) {
+        const int inset = c.width < 248 ? 10 : 16;
+        lv_obj_set_width(text, c.width - 108 - 2 * inset);
+        lv_obj_align(text, LV_ALIGN_LEFT_MID, inset, 0);
+      }
       if (reading)
         show(reading, false);
       set(c.title, nullptr, 0, c.background);
       return;
+    }
+    if (simple && narrow) {
+      lv_obj_set_width(text, c.width - 10);
+      lv_obj_center(text);
     }
     if (simple && f.width) {
       lv_obj_set_width(text, f.width);
@@ -163,12 +174,20 @@ struct StudioTile : Tile {
 
 // Solo se crean los objetos visibles y sus direcciones se mantienen para LVGL.
 inline void paint_studio(lv_obj_t *home, float pending) {
-  static StudioTile tiles[32];
+  static std::deque<StudioTile> tiles;
+  static Pool<ApplianceTile> appliances;
   int used = 0;
   for (int i = 0; i < int(components.size()); i++) {
     auto &c = components[i];
-    if (c.page != studio_page)
+    if (!pager.visible(c.page, c.x, c.width))
       continue;
+    int x = c.x + pager.shift(c.page);
+    if (c.item < 0 && c.card >= 0 && cards[c.card].appliance()) {
+      appliances.next().paint(home, c.card, c.title, x, c.y, c.width, c.height);
+      continue;
+    }
+    if (used == int(tiles.size()))
+      tiles.emplace_back();
     auto &tile = tiles[used++];
     if (!tile.box)
       tile.init(home, c.x, c.y, c.width, c.height);
@@ -198,8 +217,10 @@ inline void paint_studio(lv_obj_t *home, float pending) {
     } else if (c.card >= 0)
       value = cards[c.card].summary();
     tile.paint(c, i, value);
+    lv_obj_set_x(tile.box, x);
   }
-  for (; used < 32 && tiles[used].box; used++)
+  appliances.finish();
+  for (; used < int(tiles.size()); used++)
     show(tiles[used].box, false);
 }
 } // namespace hp

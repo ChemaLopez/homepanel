@@ -33,6 +33,8 @@ export const ALL: APIRoute = async ({ params, request, url }) => {
         return json(await ha.connect(credentials.resolve(await input(request))))
     }
     if (family === 'designs' && identifier.safeParse(id).success) {
+      if (get && child === 'screen')
+        return json(db.screen(id, Number(process.env.PANEL_REFERENCE_REVISION ?? 2)))
       if (get && child === 'revisions') return json(db.revisions(id))
       if (get && !child)
         return json(db.read(id, Number(url.searchParams.get('revision')) || undefined) ?? null)
@@ -53,7 +55,8 @@ export const ALL: APIRoute = async ({ params, request, url }) => {
     }
     if (get && family === 'jobs' && db.job(id)) {
       if (!child) return json(db.job(id))
-      if (child === 'events') return stream(db, id, Number(request.headers.get('Last-Event-ID')) || 0)
+      if (child === 'events')
+        return stream(db, id, Number(request.headers.get('Last-Event-ID')) || 0)
     }
     if (get && family === 'artifacts' && (!child || child === 'manifest.json'))
       return await download(db, storage, id, !!child)

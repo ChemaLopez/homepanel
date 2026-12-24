@@ -1,0 +1,226 @@
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+  gap: 16px;
+}
+.swatches > div {
+  padding: 14px;
+  background: var(--color-surface);
+  border-radius: 16px;
+}
+.swatches > div > div {
+  height: 72px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  border: var(--edge);
+}
+.swatches small {
+  margin-top: 4px;
+  color: var(--color-secondary);
+}
+.studio dialog.library {
+  background: var(--color-background);
+  color: var(--color-text);
+  width: min(1390px, 96vw);
+  max-width: 98vw;
+  height: 94dvh;
+  padding: 0;
+  overflow: hidden;
+  border: var(--edge);
+}
+.design {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+}
+.design-header,
+.design-tabs,
+.design-controls,
+.sample-heading,
+.specimen-label,
+.component-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.design-header,
+.design-controls {
+  padding: 14px 24px;
+  border-bottom: var(--edge);
+  flex-wrap: wrap;
+}
+.design-header {
+  background: var(--color-surface);
+  gap: 24px;
+}
+.design-header > button {
+  margin-left: auto;
+}
+.design-tabs {
+  background: var(--color-background);
+  padding: 4px;
+  border-radius: 12px;
+}
+.design-tabs button,
+.component-list button {
+  background: transparent;
+  border: 0;
+  padding: 8px 14px;
+  color: var(--color-secondary);
+}
+.design-tabs [aria-pressed='true'],
+.design-controls [aria-pressed='true'],
+.component-list [aria-pressed='true'] {
+  background: var(--color-selected);
+  color: var(--color-text);
+}
+.design-body {
+  min-width: 0;
+  display: flex;
+  min-height: 0;
+}
+.component-list {
+  flex: 0 0 242px;
+  overflow: auto;
+  padding: 18px 14px;
+  background: var(--color-tile);
+  border-right: var(--edge);
+  scrollbar-width: thin;
+}
+.component-list input,
+.component-list button {
+  width: 100%;
+}
+.component-list h3 {
+  font-size: 11px;
+  color: var(--color-secondary);
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  margin: 22px 12px 8px;
+}
+.component-list button {
+  overflow-wrap: anywhere;
+  justify-content: space-between;
+  text-align: left;
+  min-height: 39px;
+  margin-bottom: 2px;
+}
+.component-list button:not([aria-pressed='true']):hover {
+  background: var(--color-raised);
+}
+.component-list button span {
+  font-size: 11px;
+  font-weight: normal;
+  color: var(--color-focus);
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  padding: 1px 6px;
+  border-radius: 20px;
+}
+.design-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.design-controls {
+  min-height: 88px;
+}
+.design-controls > div {
+  margin-right: auto;
+}
+.design-controls h2 {
+  font-size: 24px;
+}
+.design-controls span,
+.sample-heading span,
+.specimen-label span,
+.comparison p,
+.component-list p {
+  color: var(--color-secondary);
+  font-size: 13px;
+}
+.design-controls .see-detail {
+  background: var(--color-primary);
+  color: var(--color-ink);
+  border-color: transparent;
+}
+.design-stage {
+  flex: 1;
+  overflow: auto;
+  padding: 22px 24px 32px;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.comparison {
+  margin: auto;
+}
+.sample-heading {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.sample-heading h3 {
+  font-size: 17px;
+  margin: 0;
+}
+.sample-heading button {
+  color: var(--color-primary);
+  background: transparent;
+  padding: 6px 12px;
+  border: var(--edge);
+}
+.specimens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 16px;
+  align-items: flex-start;
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: var(--edge);
+}
+.specimen-label {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.specimen-window {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0;
+}
+.specimen-window .panel {
+  box-shadow: none;
+  pointer-events: none;
+}
+.specimen-window > button {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+.specimen-window:hover,
+.specimen-window:focus-within {
+  border-radius: 12px;
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+@media (max-width: 1000px) {
+  .component-list {
+    flex-basis: 200px;
+  }
+  .design-controls,
+  .design-header {
+    padding: 12px;
+  }
+  .design-stage {
+    padding: 16px;
+  }
+  .specimen-label {
+    font-size: 12px;
+    gap: 3px;
+  }
+}

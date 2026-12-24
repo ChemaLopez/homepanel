@@ -14,12 +14,14 @@ export interface CardPreferences {
   alias?: string | undefined
   favorite?: boolean
   primary?: string | undefined
+  roomSize?: { columns: number; rows: number } | undefined
   readings: string[]
 }
 export interface Reading {
   id: string
   name: string
   entity: DeviceEntity
+  fallback?: DeviceEntity
   batteryAlert?: DeviceEntity
   attribute?: 'current_temperature' | 'current_humidity'
   kind: string
@@ -27,6 +29,9 @@ export interface Reading {
 }
 
 export const cardLabels = {
+  printer: 'Impresora',
+  router: 'Router',
+  vacuum: 'Robot aspirador',
   climate: 'Clima',
   light: 'Luz',
   strip: 'Regleta',
@@ -42,6 +47,9 @@ export const cardLabels = {
 }
 export type CardKind = keyof typeof cardLabels
 export const cardIcons: Record<CardKind, string> = {
+  printer: '≡',
+  router: '↔',
+  vacuum: '◉',
   climate: '≈',
   light: '☼',
   strip: '≡',
@@ -121,7 +129,9 @@ function readingName(entity: DeviceEntity, heading: string) {
     .sort((a, b) => b.length - a.length)
   for (const prefix of prefixes) {
     if (spanish.compare(name, prefix) === 0)
-      return measurementNames[measurement(entity)] ?? (entity.domain === 'sensor' ? 'Valor' : 'Estado')
+      return (
+        measurementNames[measurement(entity)] ?? (entity.domain === 'sensor' ? 'Valor' : 'Estado')
+      )
     // Exigir un separador evita recortar «Salón» en «Salón2».
     for (const match of name.matchAll(/[\s:·|–—_-]+/gu)) {
       if (spanish.compare(name.slice(0, match.index), prefix) !== 0) continue
@@ -141,7 +151,9 @@ export function readingsFor(device: PhysicalDevice, heading = device.name) {
     readings.push({
       id: entity.id,
       name:
-        batteryAlert && !entity.alias && /^(bater[ií]a|battery)$/iu.test(name) ? 'Batería baja' : name,
+        batteryAlert && !entity.alias && /^(bater[ií]a|battery)$/iu.test(name)
+          ? 'Batería baja'
+          : name,
       entity,
       unit: entity.unit || '',
       kind: measurement(entity),
@@ -181,7 +193,7 @@ const environmental = [
 ]
 const contacts = ['door', 'garage_door', 'window', 'opening']
 const movement = ['motion', 'occupancy', 'presence']
-const controls = ['climate', 'light', 'cover', 'valve', 'fan', 'switch']
+const controls = ['vacuum', 'climate', 'light', 'cover', 'valve', 'fan', 'switch']
 
 function classify(control: DeviceEntity | undefined, count: number, readings: Reading[]): CardKind {
   switch (control?.domain) {
@@ -222,15 +234,39 @@ export function makeCard(device: PhysicalDevice, saved?: CardPreferences): Devic
     ...order.flatMap((key) => all.filter((r) => r.id === key)),
     ...all.filter((r) => !order.includes(r.id) && (!r.attribute || !order.includes(r.entity.id))),
   ]
-  const readings = combineBattery(sources)
-  const kind = classify(main, targets.filter((d) => d.domain === 'switch').length, readings)
+  const profile =
+    main?.domain === 'vacuum'
+      ? 'vacuum'
+      : entities.find((d) => d.profile && d.profile !== 'vacuum')?.profile
+  const readings: Reading[] = []
+  for (const r of combineBattery(sources)) {
+    const role = r.entity.metric
+    const duplicate =
+      profile === 'printer' && role && readings.find((x) => x.entity.metric === role)
+    if (duplicate && !duplicate.fallback) duplicate.fallback = r.entity
+    else readings.push({ ...r })
+  }
+  const kind =
+    profile ?? classify(main, targets.filter((d) => d.domain === 'switch').length, readings)
   const preferred = sources.find((r) => r.id === saved?.primary)
   const highlighted =
-    preferred && readings.find((r) => r.id === preferred.id || r.batteryAlert === preferred.entity)
+    preferred &&
+    readings.find(
+      (r) =>
+        r.id === preferred.id ||
+        r.batteryAlert === preferred.entity ||
+        r.fallback === preferred.entity,
+    )
   const priority = kind === 'contact' ? contacts : kind === 'motion' ? movement : environmental
   const ambient = readings.find((r) => r.kind === 'temperature')
   const primary =
     highlighted ??
+    (profile &&
+      readings.find(
+        (r) =>
+          r.entity.metric ===
+          (profile === 'printer' ? 'printing' : profile === 'router' ? 'wan' : 'activity'),
+      )) ??
     (kind === 'climate' ? ambient : undefined) ??
     readings.find((r) => r.entity === main && !r.attribute) ??
     priority.map((k) => readings.find((r) => r.kind === k)).find(Boolean) ??
@@ -242,6 +278,7 @@ export function makeCard(device: PhysicalDevice, saved?: CardPreferences): Devic
     id,
     alias,
     favorite,
+    roomSize: saved?.roomSize,
     primary: preferred?.id,
     readings: sources.map((r) => r.id),
   }
@@ -274,15 +311,8 @@ export function versionTwo(config: PanelConfig): PanelConfig {
   return { ...config, version: 2, cards: cards(config).map((c) => c.preferences) }
 }
 
-// El bloque destacado y la lista se reparten las lecturas antes de paginar.
-export function detailReadings(card: DeviceCard, selected?: string) {
-  const control = card.controls.find((d) => d.id === selected) ?? card.controls[0]
-  const focus = card.readings.find((r) => r.entity === control && !r.attribute) ?? card.primary
-  return { control, focus, rows: card.readings.filter((r) => r !== focus) }
-}
-
 export function readingValue(r: Reading) {
-  const d = r.entity
+  const d = r.fallback && !available(r.entity.state) ? r.fallback : r.entity
   if (r.batteryAlert) {
     const alert = r.batteryAlert.state
     if (available(d.state)) return displayed(d) + (alert === 'on' ? ' · Baja' : '')
@@ -304,15 +334,12 @@ export function summary(card: DeviceCard) {
   return online.filter((d) => d.state === 'on').length + ' de ' + online.length + ' activos'
 }
 
-/** En Minimal, los sensores muestran sus lecturas directamente en la tarjeta. */
-export function minimalSummary(card: DeviceCard) {
-  if (card.controls.length || card.readings.length < 2) return summary(card)
-  return [card.primary, ...card.readings.filter((r) => r !== card.primary)]
-    .map(readingValue)
-    .join(' · ')
+/** Una regleta y los dispositivos con lecturas adicionales conservan el detalle. */
+export function hasDetail(card: DeviceCard) {
+  if (card.kind === 'router' || card.kind === 'printer' || card.kind === 'vacuum') return true
+  return card.controls.length > 0 && !simpleSwitch(card)
 }
 
-/** Una regleta y los dispositivos con lecturas adicionales conservan el detalle. */
 export function simpleSwitch(card: DeviceCard) {
   const control = card.controls[0]
   return card.readings.length === 1 && card.controls.length === 1 && control?.domain === 'switch'

@@ -2,7 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { progress, type Work } from '@homepanel/schema'
 import { api, note } from '../api'
 
-export function Console({ save }: { save: () => Promise<number> }) {
+export function Console({
+  save,
+  onPublished,
+}: {
+  save: () => Promise<number>
+  onPublished: () => Promise<void>
+}) {
   const [lines, log] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
   const [result, finish] = useState<{ id: string; action: Work['action'] }>()
@@ -14,27 +20,25 @@ export function Console({ save }: { save: () => Promise<number> }) {
   }, [lines])
   async function submit(action: Work['action']) {
     const ota = action === 'publish'
-    if (ota) {
-      try {
-        const panels = await api<{ id: string; active: boolean }[]>('panels')
-        const target = panels.find((p) => p.active)
-        if (
-          !target ||
-          !window.confirm('Se reemplazará el firmware de ' + target.id + '. ¿Instalar por OTA ahora?')
-        )
-          return
-      } catch (error) {
-        log([note(error)])
-        return
-      }
-    }
     setBusy(true)
     finish(undefined)
-    log(['Guardando diseño…'])
+    log(['Preparando revisión…'])
     try {
+      const panels = await api<{ id: string; active: boolean }[]>('panels')
+      const target = panels.find((p) => p.active)
+      if (!target) throw Error('No hay un panel activo')
       const revision = await save()
-      const { id } = await api<{ id: string }>('designs/homepanel/' + action, { revision, confirm: ota })
-      log(['Revisión ' + revision + ' en cola'])
+      const label = 'Revisión ' + revision + ' · ' + target.id
+      if (ota && !window.confirm(label + '\n¿Reemplazar el firmware de esta pantalla por OTA?')) {
+        log([label, 'Instalación cancelada'])
+        setBusy(false)
+        return
+      }
+      const { id } = await api<{ id: string }>('designs/homepanel/' + action, {
+        revision,
+        confirm: ota,
+      })
+      log([label, 'Trabajo en cola'])
       const events = (stream.current = new EventSource('/api/jobs/' + id + '/events'))
       events.onmessage = (e) => {
         const { kind, message } = progress.parse(JSON.parse(e.data))
@@ -42,7 +46,15 @@ export function Console({ save }: { save: () => Promise<number> }) {
         if (kind !== 'log') {
           events.close()
           setBusy(false)
-          if (kind === 'complete') finish({ id, action })
+          if (kind === 'complete') {
+            finish({ id, action })
+            if (ota) {
+              log((prev) => [...prev, 'Publicación confirmada · ' + label])
+              void onPublished().catch(() =>
+                log((prev) => [...prev, 'No se pudo actualizar Historial']),
+              )
+            }
+          }
         }
       }
       events.onerror = () =>
@@ -55,7 +67,10 @@ export function Console({ save }: { save: () => Promise<number> }) {
   return (
     <section className="console">
       <h2>Publicación</h2>
-      <p>Cada trabajo guarda una revisión. Solo la opción OTA instala en el panel.</p>
+      <p>
+        Si hay cambios se guardará una nueva revisión. OTA valida, compila e instala esa misma
+        revisión.
+      </p>
       {(['validate', 'build', 'publish'] as const).map((a, i) => (
         <button disabled={busy} key={a} onClick={() => submit(a)}>
           {['Validar', 'Compilar para USB', 'Instalar por OTA'][i]}

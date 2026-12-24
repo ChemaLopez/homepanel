@@ -45,7 +45,9 @@ export function reconcile(
     if (
       current.domain === old.domain &&
       !available(current.state) &&
-      (current.domain === 'climate' || (actuator(current) && !current.features))
+      (current.domain === 'climate' ||
+        (current.domain === 'vacuum' && !current.features) ||
+        (actuator(current) && !current.features))
     )
       return {
         ...old,
@@ -91,9 +93,10 @@ export function reconcile(
     const primary = unique.find((p) => p.primary)?.primary
     return {
       id: group.id,
+      roomSize: unique.find((p) => p.roomSize)?.roomSize,
       alias:
         unique.length > 1
-          ? undefined
+          ? unique.find((p) => p.alias)?.alias
           : (unique[0]?.alias ?? (old.length === 1 ? old[0]?.alias : undefined)),
       favorite: old.some((d, i) => prefs[i]?.favorite ?? d.favorite),
       primary: primary && rename(primary),

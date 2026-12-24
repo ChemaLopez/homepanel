@@ -1,11 +1,12 @@
 ---
+import { cssColors } from '@homepanel/schema'
 import { runtime } from '../runtime.ts'
 const { db } = runtime()
 const id = Astro.url.searchParams.get('job') ?? ''
 if (db.job(id)?.format !== 'factory') return Astro.redirect('/')
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" style={cssColors}>
 <head><meta charset="utf-8"/><link rel="icon" href="/favicon.svg"/><title>Instalar por USB</title><link rel="stylesheet" href="/studio/main.css"/></head>
 <body>
   <article>

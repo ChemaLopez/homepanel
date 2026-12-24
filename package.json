@@ -10,6 +10,7 @@
     "packages/*"
   ],
   "scripts": {
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
     "build": "npm run typecheck && npm run build -w @homepanel/editor && npm run build -w @homepanel/api",
     "typecheck": "npm run typecheck --workspaces",
     "start": "node --env-file-if-exists=.env apps/api/dist/server/entry.mjs",

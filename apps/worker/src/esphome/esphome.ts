@@ -27,7 +27,10 @@ export function run(
     forwardLog(proc.stderr, log)
     if (step === 'config') proc.stdout.resume()
     else forwardLog(proc.stdout, log)
-    proc.on('error', () => fail(Error('No se pudo ejecutar ESPHome · revisa ESPHOME_BIN')))
+    proc.on('error', (error) =>{
+      console.error('Error al ejecutar ESPHome', error)
+     return fail(Error('No se pudo ejecutar ESPHome · revisa ESPHOME_BIN'))
+    } )
     proc.on('close', (code) =>
       code === 0 ? ok() : fail(Error('Falló esphome ' + step + '. Revisa el registro de progreso.')),
     )

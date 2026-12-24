@@ -1,3 +1,4 @@
+import { vacuumActions, isProfile } from './domain/appliance.ts'
 import { attributes } from './domain/adapters.ts'
 import { actions, actuator } from './domain/actuator.ts'
 import { physicalDevices, readingsFor } from './domain/card.ts'
@@ -6,7 +7,7 @@ import { climateControls, type ClimateControl } from './domain/climate.ts'
 import type { LightControl } from './domain/device.ts'
 import type { PanelConfig } from './domain/panel.ts'
 
-const validId = /^(climate|light|sensor|binary_sensor|switch|fan|cover|valve)\.[a-z0-9_]+$/
+const validId = /^(climate|light|sensor|binary_sensor|switch|fan|cover|valve|vacuum)\.[a-z0-9_]+$/
 
 export function validate(input: unknown): asserts input is PanelConfig {
   if (
@@ -36,12 +37,25 @@ export function validate(input: unknown): asserts input is PanelConfig {
       throw Error('Falta el nombre o la estancia del dispositivo')
     if (
       typeof d.domain !== 'string' ||
-      [d.deviceId, d.deviceName, d.key, d.alias, d.kind, d.unit].some(
+      [d.deviceId, d.deviceName, d.key, d.alias, d.kind, d.unit, d.metric].some(
         (v) => v !== undefined && typeof v !== 'string',
       ) ||
       [d.favorite, d.diagnostic].some((v) => v !== undefined && typeof v !== 'boolean')
     )
       throw Error('Metadatos de entidad inválidos')
+    if (d.profile !== undefined && !isProfile(d.profile)) throw Error('Perfil inválido')
+    if (d.domain === 'vacuum') {
+      if (
+        !Number.isSafeInteger(d.features) ||
+        d.features < 0 ||
+        d.features > 0x7fffffff ||
+        !Array.isArray(d.speeds) ||
+        !d.speeds.every((v: unknown) => typeof v === 'string') ||
+        JSON.stringify(d.controls) !== JSON.stringify(vacuumActions(d.features, d.speeds))
+      )
+        throw Error('Capacidades de aspiración inválidas')
+      continue
+    }
     if (actuator(d)) {
       if (
         !Number.isSafeInteger(d.features) ||
@@ -103,6 +117,16 @@ export function validate(input: unknown): asserts input is PanelConfig {
         (p.favorite !== undefined && typeof p.favorite !== 'boolean')
       )
         throw Error('Tarjeta inválida o duplicada')
+      if (
+        p.roomSize !== undefined &&
+        (!Number.isInteger(p.roomSize?.columns) ||
+          !Number.isInteger(p.roomSize?.rows) ||
+          p.roomSize.columns < 1 ||
+          p.roomSize.columns > 8 ||
+          p.roomSize.rows < 1 ||
+          p.roomSize.rows > 4)
+      )
+        throw Error('Tamaño de habitación inválido')
       groups.delete(p.id)
       const allowed = new Set(readingsFor(group).map((r) => r.id))
       if (

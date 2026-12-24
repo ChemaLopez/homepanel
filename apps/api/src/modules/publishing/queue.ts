@@ -13,16 +13,17 @@ export function queue(db: Repository, settings: Settings, url: string, key: stri
       for (let job = db.next(); job; job = db.next()) {
         const { id, action, device, raw } = job
         try {
-          if (!key || device !== settings.device_name) throw Error()
+          if (!key || device !== settings.device_name) throw Error('El token del worker o el nombre del panel no coinciden con los ajustes')
           const yaml = generate(migrateDocument(JSON.parse(raw)), settings)
           db.record(id, { kind: 'log', message: 'Proyecto generado para ' + device })
+          console.log('Enviando trabajo al worker', id, action, device)
           const response = await fetch(url + '/jobs', {
             method: 'POST',
             headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
             body: JSON.stringify(work.parse({ id, action, device, yaml })),
             redirect: 'error',
           })
-          if (!response.ok || !response.body) throw Error()
+          if (!response.ok || !response.body) throw Error(response.status + ' ' + response.statusText)
           let pending = '',
             done = false
           for await (const chunk of response.body.pipeThrough(new TextDecoderStream())) {
@@ -39,7 +40,8 @@ export function queue(db: Repository, settings: Settings, url: string, key: stri
             if (done) break
           }
           if (!done) throw Error()
-        } catch {
+        } catch (error) {
+          console.error('Fallo en el worker. Revisa la configuración y el servicio worker.', error.message)
           db.record(id, {
             kind: 'failed',
             message: 'Trabajo interrumpido. Revisa la configuración y el servicio worker.',

@@ -21,6 +21,16 @@ function mask(keys: readonly string[], controls: readonly string[]) {
 }
 
 export function adapter(d: DeviceEntity, readings: Reading[]): Adapter {
+  if (d.domain === 'vacuum')
+    return {
+      mask: d.features,
+      fields: d.controls.includes('set_fan_speed') ? ['fan_speed'] : [],
+      operations: d.controls.map((key) => ({
+        key,
+        service: 'vacuum.' + key,
+        parameter: key === 'set_fan_speed' ? 'fan_speed' : undefined,
+      })),
+    }
   if (actuator(d)) {
     const bits: Record<string, number> = features[d.domain]
     return {
@@ -34,7 +44,8 @@ export function adapter(d: DeviceEntity, readings: Reading[]): Adapter {
     }
   }
   if (d.domain === 'climate') {
-    const selected = (field: string) => readings.some((r) => r.entity === d && r.attribute === field)
+    const selected = (field: string) =>
+      readings.some((r) => r.entity === d && r.attribute === field)
     return {
       mask: mask(climateControls, d.controls),
       fields: [
