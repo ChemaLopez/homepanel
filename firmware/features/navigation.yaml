@@ -9,6 +9,7 @@ script:
       tab: int
     then:
       - lambda: |-
+          if (hp::minimal_demo()) hp::close_card();
           id(task_view) = tab == 2;
           id(current_tab) = tab;
       - if:

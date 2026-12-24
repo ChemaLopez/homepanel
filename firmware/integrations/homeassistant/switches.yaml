@@ -1,5 +1,0 @@
-text_sensor:
-  - platform: homeassistant
-    id: office
-    entity_id: ${switch_office}
-    internal: true

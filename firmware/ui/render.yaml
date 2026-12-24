@@ -11,27 +11,6 @@ interval:
             else lv_obj_add_state(obj, LV_STATE_DISABLED);
           };
           const bool online = id(ha_online);
-          auto value = [online](float v, const char *fmt) -> std::string {
-            char buf[32];
-            if (!online || !std::isfinite(v)) return "--";
-            snprintf(buf, sizeof(buf), fmt, v);
-            return buf;
-          };
-          label(id(temp_value), value(id(room_temp).state, "%.1f °C"));
-          label(id(humidity_value), value(id(room_humidity).state, "%.0f %%"));
-          label(id(count_value), value(id(todo_count).state, "%.0f"));
-
-          auto device = [&](const auto &state, lv_obj_t *button, lv_obj_t *text) {
-            bool available = online && (state == "on" || state == "off");
-            enable(button, available);
-            label(text, !available ? "No disponible" : state == "on" ? "Encendido" : "Apagado");
-          };
-          device(id(living).state, id(dashboard_living), id(dashboard_living_text));
-          device(id(living).state, id(devices_living), id(devices_living_text));
-          device(id(kitchen).state, id(dashboard_kitchen), id(dashboard_kitchen_text));
-          device(id(kitchen).state, id(devices_kitchen), id(devices_kitchen_text));
-          device(id(office).state, id(dashboard_office), id(dashboard_office_text));
-          device(id(office).state, id(devices_office), id(devices_office_text));
           static int active = -1;
           if (active != id(current_tab)) {
             active = id(current_tab);

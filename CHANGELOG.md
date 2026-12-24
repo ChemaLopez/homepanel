@@ -1,9 +1,12 @@
 # Cambios
 
-## 0.1.0 · En desarrollo
+## Sin publicar
 
-- Demo sin red, prueba de colores y coordenadas, y maqueta interactiva en el navegador.
-- Perfil Waveshare ESP32-S3-Touch-LCD-7B de 1024 × 600 con CH32V003, PWM y táctil GT911.
-- Panel LVGL, dos luces, enchufe, temperatura, humedad, tareas y diagnóstico.
-- Ejemplos progresivos, curso y pruebas locales y de integración continua.
-- Compiladas la demo 7B y la prueba de LCD sin LVGL. Arranque de la demo y cinco dianas verificados en una placa 7B.
+### HomePanel Studio
+
+- [Diseñador visual](docs/studio.md) con páginas, inventario de lectura, simulación y migración de diseños v1 y v2 a v3.
+- Revisiones SQLite, generación LVGL y trabajos de ESPHome con progreso SSE. El worker prepara imágenes USB y publica por OTA con confirmación.
+- Dos servicios Compose y compilación de firmware en integración continua.
+
+- El inventario, las habitaciones y la simulación se integran en `apps/editor`. Se retiran las aplicaciones anteriores, los ejemplos, el firmware clásico, la demo y los archivos de pruebas.
+- La [verificación en placa](docs/verification.md) conserva las mediciones de hardware y las comprobaciones pendientes.

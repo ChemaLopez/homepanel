@@ -1,0 +1,1 @@
+El perfil físico se obtiene de `settings.yaml`. La tabla `panels` registra el nombre de dispositivo y el perfil Waveshare de cada trabajo. La gestión simultánea de varias placas queda para una fase futura.

@@ -10,3 +10,19 @@ __pycache__/
 *.log
 .vscode/
 .DS_Store
+/firmware/panel.yaml
+/firmware/panel.yaml.tmp
+
+# Borrador de diseño local. La documentación vigente está en docs/studio.md.
+/docs/plan-homepanel-2.0.md
+node_modules/
+apps/*/dist/
+apps/api/.astro/
+apps/api/public/studio/
+.studio/
+*.sqlite*
+
+/configurator/
+
+/.cache/
+/packages/design-system/dist/

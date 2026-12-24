@@ -1,0 +1,26 @@
+{
+  "name": "homepanel-studio",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.14"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "build": "npm run typecheck && npm run build -w @homepanel/editor && npm run build -w @homepanel/api",
+    "typecheck": "npm run typecheck --workspaces",
+    "start": "node --env-file-if-exists=.env apps/api/dist/server/entry.mjs",
+    "dev": "npm run build -w @homepanel/editor && npm run dev -w @homepanel/api",
+    "worker": "node --env-file-if-exists=.env apps/worker/src/main.ts",
+    "setup": "node apps/worker/src/setup.ts",
+    "setup:local": "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && npm run setup"
+  },
+  "devDependencies": {
+    "@types/node": "^24",
+    "typescript": "5.9.3"
+  }
+}

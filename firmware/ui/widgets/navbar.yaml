@@ -28,7 +28,7 @@ obj:
         on_click:
           - script.execute: {id: go_page, tab: 1}
         widgets:
-          - label: {align: CENTER, text: "Dispositivos"}
+          - label: {align: CENTER, text: "${rooms_caption}"}
     - button:
         id: nav_2
         x: 520

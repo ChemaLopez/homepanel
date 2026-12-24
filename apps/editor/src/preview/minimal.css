@@ -1,0 +1,52 @@
+@font-face {
+  font-family: Panel;
+  src: url('../../../../firmware/assets/fonts/LiberationSans-Regular.ttf');
+}
+.panel .screen,
+.screen .surface .piece {
+  font-family: Panel, sans-serif;
+}
+.utility,
+.panel .screen {
+  position: relative;
+}
+.utility > *,
+.screen .test-screen button {
+  position: absolute;
+}
+.screen .utility input {
+  font: inherit;
+}
+.screen .utility button {
+  padding: 0 15px;
+}
+.task-keys {
+  top: 126px;
+  width: 100%;
+  text-align: center;
+}
+.task-keys > div {
+  display: flex;
+}
+.task-keys button {
+  height: 76px;
+  margin: 2px;
+}
+.test-screen {
+  position: absolute;
+  inset: 0;
+  background: var(--color-background);
+  z-index: 5;
+  white-space: pre;
+  text-align: center;
+  padding-top: 174px;
+}
+.screen .test-screen button {
+  border-radius: 0;
+}
+.panel .top {
+  white-space: pre;
+}
+.screen {
+  color-scheme: light;
+}

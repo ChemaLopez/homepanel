@@ -1,0 +1,248 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.row,
+form,
+.filters,
+.device,
+.room {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.row {
+  justify-content: space-between;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 23px;
+  letter-spacing: -0.7px;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+small,
+p {
+  display: block;
+  color: var(--color-secondary);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+p {
+  margin-top: 14px;
+}
+.inventory-dialog form,
+.inventory-dialog section {
+  padding: 21px;
+  border-radius: 18px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-edge);
+}
+form {
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+form input {
+  flex: 1;
+}
+input,
+select,
+button {
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--color-edge);
+  background: var(--color-raised);
+  border-radius: 9px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+button {
+  cursor: pointer;
+  font-weight: 600;
+}
+button:disabled {
+  cursor: default;
+}
+.primary {
+  background: var(--color-selected);
+  color: white;
+  border-color: transparent;
+}
+button:enabled:hover {
+  filter: brightness(0.91);
+}
+.search {
+  width: 100%;
+  margin: 16px 0 10px;
+}
+.filters {
+  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filters select {
+  padding: 8px 5px;
+  flex: 1;
+}
+input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.room {
+  background: var(--color-raised);
+  color: var(--color-primary);
+  font-weight: 650;
+  padding: 9px;
+  border-radius: 9px;
+  margin-top: 18px;
+}
+.device {
+  padding: 12px 9px;
+  border-bottom: 1px solid var(--color-edge);
+}
+.device > div {
+  flex: 1;
+  min-width: 0;
+}
+.device[draggable='true'] {
+  cursor: grab;
+}
+.alias,
+.star {
+  padding: 0;
+  border-color: transparent;
+}
+.alias {
+  width: 100%;
+  font-weight: 550;
+}
+.alias:hover {
+  border-color: var(--color-edge);
+}
+.star {
+  font-size: 23px;
+  color: var(--color-secondary);
+}
+.star[aria-pressed='true'] {
+  color: var(--color-warning);
+}
+.frame {
+  container-type: inline-size;
+  margin-top: 16px;
+}
+.screen {
+  /* Una unidad equivale a un píxel de la pantalla de 1024 × 600. */
+  --px: calc(100cqw / 1024);
+  background: var(--color-background);
+  color: var(--color-text);
+  aspect-ratio: 1024/600;
+  font:
+    2.54cqw Arial,
+    sans-serif;
+  display: grid;
+  grid-template-rows: 10.33% 76% 13.67%;
+  border-radius: 1.6cqw;
+  overflow: hidden;
+}
+.screen button,
+.screen select {
+  background: var(--color-button);
+  color: inherit;
+  font: inherit;
+  border: none;
+  border-radius: 1cqw;
+  padding: 1cqw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.screen .lit {
+  background: var(--color-selected);
+}
+.top,
+nav {
+  display: flex;
+  gap: 1cqw;
+}
+.top,
+nav {
+  background: var(--color-surface);
+  padding: 0 2cqw;
+  align-items: center;
+  justify-content: space-between;
+}
+.top {
+  display: grid;
+  padding-left: calc(23 * var(--px));
+  grid-template-columns: calc(201 * var(--px)) calc(457 * var(--px)) 1fr;
+  gap: 0;
+}
+.top b {
+  color: var(--color-primary);
+}
+.screen b {
+  font-weight: normal;
+}
+nav {
+  padding: 0 calc(13 * var(--px));
+  gap: calc(15 * var(--px));
+}
+nav button {
+  flex: 1;
+  height: calc(68 * var(--px));
+}
+@media (max-width: 980px) {
+  .inventory-dialog section,
+  form {
+    padding: 14px;
+  }
+  form > * {
+    flex-basis: 100% !important;
+  }
+  .filters select {
+    flex: auto;
+  }
+}
+
+.room {
+  justify-content: space-between;
+}
+.room button {
+  padding: 0 10px;
+  background: transparent;
+  border: 0;
+}
+.readings {
+  background: var(--color-raised);
+  padding: 12px;
+  border-radius: 0 0 10px 10px;
+}
+.readings .row {
+  padding: 8px 0;
+  gap: 6px;
+}
+.readings .row div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.readings select {
+  max-width: 70%;
+  padding: 6px;
+}
+.readings button {
+  padding: 5px 9px;
+}
+.readings button:disabled {
+  opacity: 0.35;
+}

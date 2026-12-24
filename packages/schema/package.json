@@ -1,0 +1,15 @@
+{
+  "name": "@homepanel/schema",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./domain/*": "./src/domain/*"
+  }
+}

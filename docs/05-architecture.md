@@ -1,24 +1,47 @@
 # 05 · Responsabilidades y flujo de datos
 
-Empieza por los paquetes del [punto de entrada](../firmware/homepanel.yaml). [shared.yaml](../firmware/shared.yaml) reúne los paquetes comunes al panel real y a la demo. Cada ruta parte del documento que hace la inclusión. El archivo C++ se incorpora mediante `esphome.includes` del paquete system.
+Studio prepara el diseño. Una vez instalado, el ESP32 funciona de forma autónoma mientras Home Assistant siga disponible.
 
 ```mermaid
 flowchart LR
-  HA[Home Assistant] <--> API[core/api]
-  API <--> I[integrations]
-  I <--> F[features]
-  F <--> U[ui]
-  U <--> H[hardware]
+  Editor[React] <-->|HTTP y SSE| API[Astro]
+  API <-->|WebSocket| HA[Home Assistant]
+  API --> DB[(SQLite)]
+  API -->|YAML y tablas LVGL| Worker[Worker ESPHome]
+  Worker -->|OTA| P[Waveshare]
+  Worker -->|Imagen de fábrica| Editor
+  Editor -->|USB| P
+  P <-->|API nativa| HA
 ```
 
-Los sensores importan valores. Los scripts encapsulan operaciones que se repiten y la interfaz utiliza esos valores al dibujar. El temporizador de renderizado local de 500 ms comprueba qué cambió. El intervalo remoto de 30 s solo consulta tareas si su vista está abierta.
+1. El [cliente WebSocket](../apps/api/src/modules/home-assistant/session.ts) mantiene los estados y registros. El [catálogo](../packages/schema/src/catalog.ts) identifica las capacidades de cada entidad.
+2. El [lienzo](../apps/editor/src/canvas/Canvas.tsx) y el [generador](../apps/api/src/modules/generator/generate.ts) comparten la [geometría](../packages/schema/src/layout.ts). La [simulación](../apps/editor/src/preview/Screen.tsx) conserva los cambios en el navegador.
+3. Al guardar, el [repositorio](../apps/api/src/database/repository.ts) registra una revisión sin estados transitorios. Al publicar, la [cola](../apps/api/src/modules/publishing/queue.ts) elige la revisión solicitada y encarga el trabajo al [worker](../apps/worker/src/jobs/execute.ts). La [guía de Studio](studio.md#flujo-de-llamadas) detalla el progreso y la recuperación.
 
-`task_view` distingue el listado del editor aunque ambos pertenezcan a la pestaña 2. El [script de navegación](../firmware/features/navigation.yaml) también amplía el táctil para reactivar la luz al soltar.
+## Identidad, presentación y distribución
 
-## Práctica y resultado esperado
+- Una [entidad](../packages/schema/src/domain/device.ts) contiene los datos de Home Assistant. El registro aporta su clave estable, el identificador de dispositivo, el nombre personalizado o registrado y la estancia. El área explícita de la entidad tiene prioridad.
+- [PhysicalDevice](../packages/schema/src/domain/card.ts) agrupa por dispositivo y estancia. La clave de registro o el identificador de la entidad sirven de alternativa cuando falta el dispositivo. El nombre y la posición pueden cambiar sin unir equipos homónimos. Para la HP, el descubrimiento resuelve los registros que comparten serie antes de entregar el catálogo. Conserva los identificadores de entidad y descarta la serie. Las lecturas equivalentes comparten fila y mantienen ambas suscripciones.
+- `DeviceCard` resuelve el tipo, los controles y la lectura destacada a partir de las entidades seleccionadas y de `CardPreferences`. Un sensor de temperatura o humedad independiente sustituye el atributo equivalente del climatizador. La [reconciliación](../packages/schema/src/domain/panel.ts) remapea las referencias tras un cambio de nombre de entidad y migra los diseños anteriores. El historial conserva la selección y las capacidades, sin guardar estados instantáneos.
+- La [distribución](../packages/schema/src/domain/room.ts) trabaja con tarjetas ya resueltas. La primera aparición del dispositivo determina el orden. Al importar un borrador v1 o v2, los favoritos se colocan en Inicio. Los dos recorridos comparten el estado de cada entidad.
+- Los [adaptadores](../packages/schema/src/domain/adapters.ts) relacionan los [bits de capacidad](../packages/schema/src/domain/actuator.ts) con los atributos y las acciones. El generador escribe una sola suscripción por entidad y atributo seleccionado. Una posición publicada sin permiso de ajuste se muestra en modo de lectura.
 
-Localiza las dos instancias de la tarjeta de Salón. Anota sus IDs y su origen común `living`. Debes encontrar dos vistas y una única suscripción.
+## Sistema de diseño
 
-**Si algo falla.** Un ID de widget repetido impide generar código. Asigna IDs propios a cada instancia reutilizada.
+La API consulta la última publicación completada del panel activo mediante `GET /api/designs/{id}/screen`. Si utiliza una referencia local, devuelve `published: false`. La revisión del editor se carga por separado. [previewSelection](../packages/schema/src/document.ts) incorpora únicamente campos transitorios de las entidades correspondientes.
 
-[Referencia oficial](https://esphome.io/automations/actions/) · [Volver al índice](README.md)
+[panelModel](../packages/schema/src/render.ts) produce las tablas de entidades, tarjetas, posiciones y suscripciones. ESPHome las inicializa en C++ y [NativePanel](../apps/editor/src/preview/NativePanel.tsx) las entrega al mismo código LVGL compilado para WebAssembly. React gestiona el editor, la cabecera, la navegación y la simulación de Tareas y Ajustes. Cada visor tiene memoria propia y las miniaturas conservan solo los píxeles.
+
+## En la pantalla
+
+[common.yaml](../firmware/common.yaml) reúne servicios, navegación y tareas del panel. El panel por habitaciones usa [ui/panel.yaml](../firmware/ui/panel.yaml) para definir las páginas. El [estado](../firmware/ui/design-system/card_state.h) separa las entidades de las tarjetas. Cada lectura apunta a una entidad y a una posición de su tabla de valores. La posición cero contiene el estado. Los avisos de Home Assistant marcan los cambios cuando el valor es distinto. Al recibir cambios, [minimal.h](../firmware/ui/design-system/minimal.h) comprueba si debe actualizar la cuadrícula o el [detalle](../firmware/ui/design-system/card_detail.h). El [paginador](../firmware/ui/design-system/navigation.h) desplaza las tarjetas de Inicio y Habitaciones dentro de la zona de contenido. La [geometría](../packages/schema/src/layout.ts) reserva 32 píxeles por cada lado con página vecina. El modelo entrega las coordenadas y el paso al firmware y al visor. Solo se crean objetos para las tarjetas que intersectan la pantalla y se reutilizan al avanzar. El detalle conserva cinco filas. [studio.h](../firmware/ui/design-system/studio.h) gestiona hasta 32 componentes visibles por página editable. La [vista compartida](../firmware/ui/design-system/appliance.h) de impresora, router y aspirador adapta textos, indicadores e ilustraciones a cada tamaño. Los editores de luz y clima conservan sus actualizaciones mientras se usan.
+
+En [Minimal](../firmware/ui/design-system/minimal.h), el generador reserva 16 KiB de pila para la tarea principal. Cada 20 ms se comprueba si hay cambios pendientes. En reposo se conserva el intervalo de 250 ms. El detalle se abre directamente a la derecha y el fondo recupera los últimos estados al cerrar. La latencia táctil también depende del tiempo de dibujo. La capa exterior transparente recoge los toques y permite repintar solo el área del detalle. Al arrancar, se preparan los controles y las opciones del primer termostato. Si quedan al menos 96 KiB de RAM interna libres tras reservar 32 KiB, LVGL dibuja en franjas de 16 líneas en esa memoria. En caso contrario, conserva el búfer inicial de ESPHome.
+
+Minimal agrupa las lecturas de temperatura y humedad del mismo sensor. El modelo calcula las posiciones y tamaños de ambas lecturas en [appearance.ts](../packages/schema/src/appearance.ts). Los sensores son de solo lectura y los enchufes de una toma se accionan desde el interruptor. Los equipos con varias tomas mantienen el detalle.
+
+Cada orden lleva un único destino. Al confirmar una maniobra se vuelve a comprobar la disponibilidad de esa entidad. Cambiar de vista, cancelar o parar descarta la orden pendiente. El visor guarda las acciones simuladas en la memoria de cada instancia de WebAssembly.
+
+El renderizado común actualiza la navegación y la lista de tareas cada 500 ms. El sondeo remoto de tareas se realiza cada 30 segundos si la lista está abierta.
+
+[Guía de Studio](studio.md) · [Volver al índice](README.md)
