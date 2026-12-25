@@ -15,10 +15,4 @@ La [placa 7B](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7B) combina un LCD R
 
 La flash conserva el firmware al apagar. La PSRAM actúa como memoria de trabajo para los píxeles. El expansor CH32V003 recibe órdenes I²C para manejar salidas adicionales. `number: 2` bajo `waveshare_io_ch32v003: expander` designa EXIO2, distinto de GPIO2. EXIO2 habilita la luz. La salida [PWM invertida](https://esphome.io/components/waveshare_io_ch32v003/) arranca al 75 % y conserva los límites del controlador.
 
-## Práctica y resultado esperado
-
-Al arrancar la placa localiza en el registro la inicialización de la memoria y del bus I²C. Comprueba la presencia de PSRAM.
-
-**Si algo falla.** Si la placa es de otra resolución, detente y cambia el perfil. La documentación general distingue también una variante sin táctil.
-
 [Referencia oficial](https://docs.waveshare.com/ESP32-S3-Touch-LCD-7B) · [Volver al índice](README.md)

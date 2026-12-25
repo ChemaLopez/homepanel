@@ -14,6 +14,4 @@ La sustitución ocurre al compilar. El ID `room_temp` identifica el objeto en el
 
 El [generador](../apps/api/src/modules/generator/generate.ts) crea las suscripciones al validar o compilar una revisión. En una instalación local puedes seguir una entidad en `.studio/project/panel.yaml`. Edita el diseño en Studio para conservar los cambios entre compilaciones.
 
-**Si algo falla.** Usa espacios en lugar de tabuladores. Si una clave aparece dos veces al mismo nivel, agrupa las entradas bajo una sola lista.
-
 [Referencia oficial](https://esphome.io/components/packages/) · [Volver al índice](README.md)

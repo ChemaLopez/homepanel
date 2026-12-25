@@ -17,10 +17,4 @@ sequenceDiagram
     H-->>P: Estado de light.salon
 ```
 
-## Práctica y resultado esperado
-
-Observa el estado de una luz desde el panel y el móvil. Una actualización de Home Assistant debe aparecer en ambos sitios.
-
-**Si algo falla.** Si no ves nada, distingue un cable de carga de uno de datos y revisa UART1 y 115200 baudios.
-
 [Referencia oficial](https://esphome.io/) · [Volver al índice](README.md)

@@ -19,7 +19,7 @@ import './studio.css'
 import './preview/minimal.css'
 import { DesignSystem } from './preview/DesignSystem'
 
-function App() {
+export function App() {
   const { doc, page, past, future, travel, add, edit, note: status } = useEditor()
   const [live, refresh] = useState<Discovery>()
   const [zoom, setZoom] = useState(1),
@@ -306,4 +306,3 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)

@@ -20,6 +20,4 @@ Para [Studio](studio.md) usa Node.js 24.14 o posterior. Ejecuta `npm ci` y `npm 
 
 Sigue el [procedimiento de compilación](../CONTRIBUTING.md#validar-el-firmware-en-una-copia-temporal) para generar un panel sin utilizar datos domésticos.
 
-**Si algo falla.** Si pip o ESPHome indican un fallo de DNS al descargar dependencias, comprueba la conexión antes de editar el YAML.
-
 [Referencia oficial](https://esphome.io/guides/installing_esphome/) · [Volver al índice](README.md)
