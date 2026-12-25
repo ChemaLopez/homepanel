@@ -8,11 +8,16 @@
     "dev": "astro dev"
   },
   "dependencies": {
-    "astro": "7.5.2",
     "@astrojs/node": "11.2.1",
-    "yaml": "2.9.1",
+    "@astrojs/react": "^7.1.11",
+    "@homepanel/schema": "*",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "astro": "7.5.2",
     "esp-web-tools": "^10.5.2",
-    "zod": "4.6.7",
-    "@homepanel/schema": "*"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
   }
 }
