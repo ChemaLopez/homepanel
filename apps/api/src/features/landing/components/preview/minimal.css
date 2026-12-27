@@ -1,7 +1,3 @@
-@font-face {
-  font-family: Panel;
-  src: url('../../../../firmware/assets/fonts/LiberationSans-Regular.ttf');
-}
 .panel .screen,
 .screen .surface .piece {
   font-family: Panel, sans-serif;
@@ -49,4 +45,90 @@
 }
 .screen {
   color-scheme: light;
+}
+
+.panel-react-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.react-panel-faces { position:absolute; inset:0; overflow:hidden; }
+.react-generic-face { position:absolute; display:grid; align-content:center; gap:8px; overflow:hidden; padding:16px; color:var(--color-text); font-size:26px; }
+.react-generic-face span { color:var(--color-secondary); font-size:20px; }
+.piece-label { display:grid; place-items:center; width:100%; height:100%; color:var(--color-text); background:var(--color-raised); border:2px solid var(--color-primary); }
+
+.room-reading-card {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 20px;
+  font-family: Panel, sans-serif;
+  line-height: 1.15;
+}
+.room-reading-card :is(span, img) {
+  position: absolute;
+}
+.room-reading-card span {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-detail {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 456px;
+  overflow: hidden;
+  background: #0b1422;
+}
+.card-detail button:focus-visible,
+.card-detail input:focus-visible,
+.card-detail-open:focus-visible {
+  outline: 2px solid #61e5cb;
+  outline-offset: -2px;
+}
+.card-detail-slider {
+  appearance: none;
+  border: 0;
+  border-radius: 20px;
+  margin: 0;
+}
+.card-detail-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: white;
+}
+.card-detail-slider::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+}
+.card-detail-wheel {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  touch-action: none;
+  background: radial-gradient(circle closest-side, #fff, transparent),
+    conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.card-detail-open,
+.card-detail-dismiss {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.card-detail-dismiss {
+  position: absolute;
+  inset: 0;
+}
+.card-detail-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

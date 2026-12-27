@@ -95,7 +95,7 @@ flowchart TB
 | Lenguaje | TypeScript estricto |
 | Backend | **Astro SSR** |
 | Adaptador | `@astrojs/node` |
-| Frontend | React + Vite |
+| Frontend | Astro SSR + React |
 | Estado | Zustand |
 | Editor visual | dnd-kit |
 | Validación | Zod |
@@ -113,18 +113,12 @@ flowchart TB
 ```text
 homepanel/
 ├── apps/
-│   ├── editor/src/
-│   │   ├── canvas/
-│   │   ├── climate/
-│   │   ├── devices/
-│   │   ├── inspector/
-│   │   ├── preview/
-│   │   ├── publishing/
-│   │   ├── rooms/
-│   │   ├── store/
-│   │   └── tasks/
 │   ├── api/src/
 │   │   ├── pages/
+│   │   ├── layouts/
+│   │   ├── features/landing/
+│   │   │   ├── landing.astro
+│   │   │   └── components/
 │   │   ├── modules/
 │   │   │   ├── home-assistant/
 │   │   │   ├── generator/
@@ -172,11 +166,11 @@ Fuente compartida de definiciones y reglas.
 - Contratos HTTP.
 - Migraciones de diseños.
 
-Cada componente nace en el sistema de diseño. Un contrato TypeScript alimenta una única implementación C++ con LVGL para el ESP32 y el visor WebAssembly de React.
+Cada componente genérico nace en el Catálogo de componentes. Un contrato portable de TypeScript alimenta los componentes React puros de Astro y la implementación C++ con LVGL para el ESP32. El visor WebAssembly ya no forma parte del ciclo de Astro.
 
-### `apps/editor`
+### Editor en `apps/api/src/features/landing`
 
-Diseñador visual independiente.
+Astro renderiza Studio y React hidrata los controles que comparten el diseño en memoria.
 
 - Catálogo de componentes.
 - Inventario de Home Assistant.
@@ -204,7 +198,7 @@ Backend Astro organizado por módulos funcionales.
 - Coordinación del worker.
 - Eventos SSE.
 - Documentación OpenAPI.
-- Distribución del frontend compilado.
+- Renderizado SSR de Studio y distribución de componentes React desde Astro.
 
 Separar rutas, servicios, repositorios y clientes externos. Mantener la lógica de negocio fuera de las rutas Astro.
 
@@ -466,7 +460,7 @@ Persistir diseños, revisiones, configuración, artefactos y cachés. Mantener a
 
 - **Fases 0–2**. La rama contiene los cuatro paquetes con un lockfile común. El documento v3 añade `selection` para conservar los metadatos de v2. Los enlaces simples admiten también el ejemplo mínimo de esta guía.
 - **Fases 3–4**. Astro sirve la aplicación y la API. SQLite mantiene las siete tablas. El inventario se inicia al descubrir y conserva una sesión de lectura. La reconexión y los permisos de una instancia real siguen pendientes de prueba.
-- **Fase 5**. El lienzo usa arrastre y ajuste a celdas. El inspector redimensiona con ancho y alto. La simulación y el inventario se mantienen en `apps/editor/src`. Tareas y Ajustes se simulan localmente. El [Sistema de diseño](studio.md#sistema-de-diseño) compila las mismas cabeceras C++ de Minimal para el navegador y el panel.
+- **Fase 5**. El lienzo usa arrastre y ajuste a celdas. El inspector redimensiona con ancho y alto. La simulación y el inventario pertenecen al editor React de Studio. Tareas y Ajustes se simulan localmente. El [Catálogo de componentes](studio.md#catálogo-de-componentes), el simulador y Minimal consumen las definiciones compartidas; el navegador no compila LVGL.
 - **Fases 6–7**. La generación se ejecuta en Astro y el worker compila una copia propia. Las tablas se incluyen en el bloque C++ de arranque. Se validaron la compilación, el manifiesto USB y la descarga de la imagen de fábrica con datos ficticios.
 - **Fases 8–9**. El flujo OTA exige confirmación y comprueba el puerto 6053. El manifiesto de USB usa la imagen de fábrica de un trabajo concreto. Quedan pendientes las instalaciones físicas y la ejecución de los contenedores en un equipo con Docker.
 - **Fase 10**. Durante el desarrollo se verificaron los contratos, la migración, la persistencia, el renderizado y la navegación. Tras retirar las pruebas auxiliares, CI conserva la comprobación de tipos y la construcción de Studio, las imágenes y el firmware. Falta observar una ejecución remota de CI.

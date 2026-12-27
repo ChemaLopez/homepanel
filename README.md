@@ -8,7 +8,7 @@ Necesitas una Waveshare ESP32-S3-Touch-LCD-7B, un cable USB-C de datos para la p
 
 1. Sigue la [guía de instalación local o con Docker](docs/studio.md). Prepara los archivos privados y arranca Astro y el worker.
 2. Abre [Studio](http://127.0.0.1:4173). En **Inventario** conecta Home Assistant y selecciona dispositivos y una lista de tareas editable.
-3. Al cerrar Inventario revisa el Inicio Minimal editable. Abre el [Sistema de diseño](docs/studio.md#sistema-de-diseño) para consultar las tarjetas y sus estados. Usa **Simular** para comprobar los controles en el navegador. **Guardar** crea una revisión recuperable.
+3. Al cerrar Inventario revisa el Inicio Minimal editable. Abre el [Catálogo de componentes](docs/studio.md#catálogo-de-componentes) para consultar Luz, Clima, Temperatura y Humedad. Usa **Simular** para comprobar los controles locales. **Guardar** crea una revisión recuperable.
 4. En **Publicar** valida el diseño y compila para USB. Para la primera instalación selecciona el puerto UART1 en un navegador con Web Serial. La instalación reemplaza el firmware de la placa.
 5. [Vincula la pantalla con Home Assistant](docs/home-assistant.md). Para actualizar por OTA utiliza siempre **Publicar** en Studio, conserva las claves de API y OTA y comprueba el destino antes de confirmar.
 
@@ -16,12 +16,11 @@ Necesitas una Waveshare ESP32-S3-Touch-LCD-7B, un cable USB-C de datos para la p
 
 | Directorio | Responsabilidad |
 | --- | --- |
-| [apps/editor](apps/editor) | Diseñador React, inventario, simulación y consola |
-| [apps/api](apps/api) | Astro SSR, conexión WebSocket, SQLite, generador y cola |
+| [apps/api](apps/api) | Astro SSR, editor React, conexión WebSocket, SQLite, generador y cola |
 | [apps/worker](apps/worker) | Validación, compilación y publicación con ESPHome |
 | [packages/schema](packages/schema) | Contratos, componentes, geometría y migraciones de diseños |
 | [firmware/ui/design-system](firmware/ui/design-system) | Tarjetas y detalles C++ con LVGL para la placa y Studio |
-| [packages/design-system](packages/design-system) | Compilación del visor WebAssembly y pruebas de representación |
+| [packages/design-system](packages/design-system) | Componentes React y contrato visual compartido con LVGL |
 | [firmware](firmware) | Perfil 7B, controladores, funciones del panel e interfaz LVGL |
 
 [Documentación](docs/README.md) · [Arquitectura](docs/05-architecture.md) · [Diagnóstico](docs/12-troubleshooting.md) · [Contribuciones](CONTRIBUTING.md) · [Cambios](CHANGELOG.md) · [Hoja de ruta](ROADMAP.md)

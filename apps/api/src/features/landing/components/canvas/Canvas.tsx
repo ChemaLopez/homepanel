@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useId } from 'react'
 import { DndContext, PointerSensor, useDraggable, useSensor, useSensors } from '@dnd-kit/core'
 import { appearance, homeFrame, type Component, type PanelDocument } from '@homepanel/schema'
-import { NativePanel } from '../preview/NativePanel'
+import { PanelFaces } from '../preview/PanelFaces'
 import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 import { Screen, Header, type Tab } from '../preview/Screen'
 import { useEditor } from '../store/editor'
@@ -19,16 +19,8 @@ function Handle({
   const selected = useEditor((state) => state.selected)
   const { attributes, listeners, setNodeRef, transform } = useDraggable({ id: c.id })
   const { bounds, label, radius } = appearance(c, frame)
-  const ghost = useRef<HTMLCanvasElement>(null)
   const moving = !!transform
   const { left, top, width, height } = bounds
-  useLayoutEffect(() => {
-    // Recortar los píxeles existentes para que el arrastre tampoco tenga una vista propia.
-    const copy = ghost.current
-    const source = copy?.closest('.editing')?.querySelector<HTMLCanvasElement>('canvas.lvgl')
-    if (copy && source)
-      copy.getContext('2d')?.drawImage(source, left, top, width, height, 0, 0, width, height)
-  }, [moving, left, top, width, height])
   return (
     <button
       ref={setNodeRef}
@@ -46,14 +38,7 @@ function Handle({
         zIndex: transform ? 3 : 1,
       }}
     >
-      {moving && (
-        <canvas
-          ref={ghost}
-          width={width}
-          height={height}
-          style={{ display: 'block', opacity: 0.85 }}
-        />
-      )}
+      {moving && <span className="piece-label">{label}</span>}
     </button>
   )
 }
@@ -91,6 +76,7 @@ export function Canvas({
     editor.page
   const p = doc.pages.find((p) => p.id === page)!
   const frame = homeFrame(doc, page)
+  const dragId = useId()
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }))
   return (
     <div style={{ width: 1024 * scale, height: 600 * scale, margin: 'auto' }}>
@@ -111,6 +97,7 @@ export function Canvas({
             <div className="screen">
               <Header />
               <DndContext
+                id={dragId}
                 sensors={sensors}
                 onDragEnd={({ active, delta }) => {
                   const c = p.components.find((c) => c.id === active.id)!
@@ -130,7 +117,7 @@ export function Canvas({
                     if (e.target === e.currentTarget) useEditor.setState({ selected: undefined })
                   }}
                 >
-                  <NativePanel doc={doc} config={config} page={page} />
+                  <PanelFaces doc={doc} config={config} page={page} />
                   {p.components.map((c) => (
                     <Handle key={c.id} frame={frame} c={c} scale={scale} />
                   ))}

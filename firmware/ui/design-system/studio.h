@@ -1,5 +1,8 @@
 #pragma once
 #include "appliance.h"
+#ifdef __EMSCRIPTEN__
+#include <set>
+#endif
 
 namespace hp {
 // Índices estables de las tablas que genera Studio. Un enlace no duplica
@@ -172,6 +175,39 @@ struct StudioTile : Tile {
   }
 };
 
+#ifdef __EMSCRIPTEN__
+inline std::set<int> react_home, react_rooms;
+#endif
+
+inline string studio_value(const Component &c, float pending) {
+  string value;
+  if (c.clock)
+    value = studio_clock;
+  else if (c.tasks)
+    value = connected && std::isfinite(pending) ? std::to_string(int(pending))
+                                                : "--";
+  else if (c.item >= 0) {
+    const auto &d = items[c.item];
+    if (!connected || !d.ready())
+      value = connected ? "No disponible" : "Sin conexión";
+    else if (c.face.width && d.is("cover.") && !d.values[1].empty() &&
+             d.values[1].find_first_not_of("0123456789") == string::npos)
+      value = d.values[1] + " %";
+    else if (c.slot == 1)
+      value = d.values[1].empty()
+                  ? "--"
+                  : std::to_string((atoi(d.values[1].c_str()) * 100 + 127) /
+                                   255) +
+                        " %";
+    else if (!c.brightness && d.is("light."))
+      value = d.values[0] == "on" ? "Encendido" : "Apagado";
+    else
+      value = Reading{c.item, c.slot, nullptr}.value();
+  } else if (c.card >= 0)
+    value = cards[c.card].summary();
+  return value;
+}
+
 // Solo se crean los objetos visibles y sus direcciones se mantienen para LVGL.
 inline void paint_studio(lv_obj_t *home, float pending) {
   static std::deque<StudioTile> tiles;
@@ -191,31 +227,10 @@ inline void paint_studio(lv_obj_t *home, float pending) {
     auto &tile = tiles[used++];
     if (!tile.box)
       tile.init(home, c.x, c.y, c.width, c.height);
-    string value;
-    if (c.clock)
-      value = studio_clock;
-    else if (c.tasks)
-      value = connected && std::isfinite(pending) ? std::to_string(int(pending))
-                                                  : "--";
-    else if (c.item >= 0) {
-      const auto &d = items[c.item];
-      if (!connected || !d.ready())
-        value = connected ? "No disponible" : "Sin conexión";
-      else if (c.face.width && d.is("cover.") && !d.values[1].empty() &&
-               d.values[1].find_first_not_of("0123456789") == string::npos)
-        value = d.values[1] + " %";
-      else if (c.slot == 1)
-        value = d.values[1].empty()
-                    ? "--"
-                    : std::to_string((atoi(d.values[1].c_str()) * 100 + 127) /
-                                     255) +
-                          " %";
-      else if (!c.brightness && d.is("light."))
-        value = d.values[0] == "on" ? "Encendido" : "Apagado";
-      else
-        value = Reading{c.item, c.slot, nullptr}.value();
-    } else if (c.card >= 0)
-      value = cards[c.card].summary();
+#ifdef __EMSCRIPTEN__
+    lv_obj_set_style_opa(tile.box, react_home.count(i) ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
+#endif
+    const auto value = studio_value(c, pending);
     tile.paint(c, i, value);
     lv_obj_set_x(tile.box, x);
   }

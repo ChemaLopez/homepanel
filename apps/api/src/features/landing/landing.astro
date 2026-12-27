@@ -1,17 +1,12 @@
 ---
-import { cssColors } from '@homepanel/schema'
-import { App} from './components/main'
+import PageLayout from '../../layouts/PageLayout.astro'
+import StudioHeader from '../../layouts/StudioHeader.astro'
+import { App } from './components/main'
 ---
-<!doctype html>
-<html lang="es" style={cssColors}>
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <link rel="icon" href="/favicon.svg" />
-    <title>HomePanel Studio</title>
-    <link rel="stylesheet" href="/studio/main.css" />
-  </head>
-  <body>
-    <App />
-  </body>
-</html>
+
+<PageLayout title="HomePanel Studio">
+  <StudioHeader active="configurator" />
+  <App client:load>
+    <Fragment slot="hardware">Waveshare 7B　1024 × 600</Fragment>
+  </App>
+</PageLayout>

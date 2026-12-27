@@ -25,10 +25,5 @@ export const onRequest: MiddlewareHandler = async ({ request }, next) => {
   response.headers.set('Cache-Control', 'no-store, no-transform')
   response.headers.set('Cross-Origin-Resource-Policy', 'same-origin')
   response.headers.set('X-Content-Type-Options', 'nosniff')
-  const styles = "; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:"
-  response.headers.set(
-    'Content-Security-Policy',
-    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'" + styles,
-  )
   return response
 }

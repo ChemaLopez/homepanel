@@ -40,8 +40,8 @@ export function queue(db: Repository, settings: Settings, url: string, key: stri
             if (done) break
           }
           if (!done) throw Error()
-        } catch (error) {
-          console.error('Fallo en el worker. Revisa la configuración y el servicio worker.', error.message)
+        } catch {
+          console.error('Fallo en el worker. Revisa la configuración y el servicio worker.')
           db.record(id, {
             kind: 'failed',
             message: 'Trabajo interrumpido. Revisa la configuración y el servicio worker.',

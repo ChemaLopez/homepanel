@@ -8,6 +8,7 @@
     "dev": "astro dev"
   },
   "dependencies": {
+    "@homepanel/design-system": "*",
     "@astrojs/node": "11.2.1",
     "@astrojs/react": "^7.1.11",
     "@homepanel/schema": "*",
@@ -18,6 +19,8 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "yaml": "2.9.1",
-    "zod": "4.6.7"
+    "zod": "4.6.7",
+    "@dnd-kit/core": "^6.3.1",
+    "zustand": "^5"
   }
 }

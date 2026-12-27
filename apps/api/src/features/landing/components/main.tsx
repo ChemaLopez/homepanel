@@ -1,5 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   previewSelection,
   definitions,
@@ -11,23 +10,19 @@ import type { Discovery } from '@homepanel/schema/domain/api.ts'
 import { Canvas } from './canvas/Canvas'
 import { Inspector } from './inspector/Inspector'
 import { Inventory } from './Inventory'
-import { useEditor } from './store/editor'
+import { restoreWorkingCopy, useEditor } from './store/editor'
 import { Console } from './publishing/Console'
 import { api, note, type Revision } from './api'
 import './preview.css'
 import './studio.css'
 import './preview/minimal.css'
-import { DesignSystem } from './preview/DesignSystem'
-
-export function App() {
+export function App({ hardware }: { hardware: ReactNode }) {
   const { doc, page, past, future, travel, add, edit, note: status } = useEditor()
   const [live, refresh] = useState<Discovery>()
   const [zoom, setZoom] = useState(1),
     [fit, resize] = useState(0.75)
   const [ready, setReady] = useState(false),
     [simulate, preview] = useState(false)
-  const [design, showDesign] = useState(false)
-  const library = useRef<HTMLDialogElement>(null)
   const fresh = useRef(false)
   const saved = useRef<Revision | undefined>(undefined)
   const [publish, toggle] = useState(false)
@@ -41,6 +36,12 @@ export function App() {
     return api<typeof history>('designs/homepanel/revisions').then(list)
   }
   async function load(revision?: number) {
+    if (!revision && restoreWorkingCopy()) {
+      fresh.current = false
+      await revisions()
+      setReady(true)
+      return
+    }
     const data = await api<Revision | null>(
       'designs/homepanel' + (revision ? '?revision=' + revision : ''),
     )
@@ -133,9 +134,6 @@ export function App() {
   return (
     <div className="studio">
       <div className="toolbar">
-        <strong>
-          <i>⌂</i> HomePanel <span>Studio</span>
-        </strong>
         <button disabled={!past.length || simulate} title="Deshacer" onClick={() => travel(true)}>
           ↶
         </button>
@@ -158,14 +156,6 @@ export function App() {
           ))}
         </select>
         <div className="spacer" />
-        <button
-          onClick={() => {
-            showDesign(true)
-            library.current?.showModal()
-          }}
-        >
-          Sistema de diseño
-        </button>
         <button
           onClick={() => {
             preview(!simulate)
@@ -251,7 +241,7 @@ export function App() {
         </div>
         <div className="foot">
           <span>
-            Waveshare 7B　1024 × 600
+            {hardware}
             {!live && !simulate && config.devices.length > 0 ? ' · Valores de ejemplo' : ''}
           </span>
           <span role="status">
@@ -293,9 +283,6 @@ export function App() {
             <Inspector />
           ))}
       </aside>
-      <dialog className="library" ref={library} onClose={() => showDesign(false)}>
-        {design && <DesignSystem draft={doc} live={live} close={() => library.current?.close()} />}
-      </dialog>
       <dialog className="inventory-dialog" ref={dialog} onClose={() => generateHome(true)}>
         <header className="inventory-header">
           <h2>Inventario</h2>

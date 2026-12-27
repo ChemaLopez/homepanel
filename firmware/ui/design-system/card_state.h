@@ -173,12 +173,18 @@ struct Reading {
                : v + " " + (slot == 5 ? "%" : d.unit);
   }
 };
+struct RoomFace {
+  bool compact;
+  int title_x, title_y, reading_x, reading_y, icon_x, icon_y,
+      status_y, power_x, power_y, right;
+};
 struct RoomStyle {
   int x, y, width, height, background, accent, ink;
   bool illustrated;
   lv_image_dsc_t *(*picture)();
   int ambient_start = -1, page = 0;
   lv_image_dsc_t *(*hero)();
+  RoomFace face{};
 };
 // El generador de Studio y el visor activan Minimal con las mismas tablas.
 inline std::vector<RoomStyle> room_styles;

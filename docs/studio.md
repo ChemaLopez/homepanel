@@ -15,25 +15,15 @@ node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
 
 Copia [.env.example](../.env.example) en `.env` si todavía no lo tienes. Guarda el valor aleatorio en `WORKER_TOKEN` y limita el acceso a tu cuenta. Es la clave entre los dos procesos. Revisa en privado la WiFi y las claves de `firmware/secrets.yaml`, además del nombre y la zona horaria en `firmware/settings.yaml`. Reinicia ambos procesos al cambiar estos ajustes. Si usas una IP fija para OTA, indica la dirección de la Waveshare en `PANEL_IP`.
 
-En una terminal ejecuta `source .venv/bin/activate` y `npm run worker`. En otra ejecuta `npm start`. Abre [Studio en el ordenador](http://127.0.0.1:4173). Para desarrollar puedes ejecutar `npm run dev` en lugar de `npm start`. Vuelve a lanzar el comando cuando cambie el editor Vite. El servidor de desarrollo también carga el archivo `.env` de la raíz.
+En una terminal ejecuta `source .venv/bin/activate` y `npm run worker`. En otra ejecuta `npm start`. Abre [Studio en el ordenador](http://127.0.0.1:4173). Para desarrollar, `npm run dev` arranca Astro con recarga automática. No requiere Emscripten ni compilar el firmware. El servidor de desarrollo también carga el archivo `.env` de la raíz.
 
-Para compilar el visor necesitas Bash, Git, curl, tar, sha256sum y FreeType. La primera compilación descarga LVGL 9.6.0 y prepara Emscripten 4.0.23 en `.cache/ds` si falta `emcc`. Las siguientes reutilizan la biblioteca. Consulta el [proceso de compilación](../packages/design-system/README.md).
+La compilación del firmware sigue usando ESPHome según la guía de validación en copia temporal. El navegador muestra el simulador React con el contrato compartido.
 
-## Sistema de diseño
+## Catálogo de componentes
 
-Abre **Sistema de diseño → Tarjetas** y busca por nombre, tipo o identificador de entidad. El selector de origen distingue tres fuentes.
+Abre **Catálogo de componentes** para consultar Luz, Clima, Temperatura y Humedad genéricos. Prueba sus controles y estados de muestra con datos locales.
 
-- **Pantalla · OTA** usa la última instalación confirmada por Studio en el panel activo. Si aún no hay ninguna, **Referencia local** identifica la revisión Minimal recuperada que indica `PANEL_REFERENCE_REVISION` (por defecto 2, con 0 se desactiva). Studio no lee el diseño del ESP32. Una referencia local no acredita una instalación.
-- **Borrador** utiliza el diseño abierto, incluidos los cambios sin guardar. Es la opción para comparar directamente el catálogo con **Simular** durante una edición.
-- **Ejemplos** contiene todos los tipos, incluidas una luz regulable y otra con color, blancos y efectos. Si faltan la referencia y el borrador, Studio abre estos ejemplos.
-
-Cada origen conserva los dispositivos, sus vínculos, las capacidades y la agrupación de las tarjetas. Al abrir el catálogo se toma una copia de las lecturas disponibles. Sin inventario conectado se indican los valores de ejemplo. Una entidad ausente del inventario conectado aparece como no disponible. Las pruebas de interacción son locales y se descartan al cerrar.
-
-- **Inicio** compara los formatos de 2 × 1, 2 × 2 y 4 × 2 celdas. Pulsa **Ver los 32 tamaños** para revisar cualquier combinación de la cuadrícula de 8 × 4.
-- **Habitaciones** muestra los formatos compacto, vertical y completo. El número de equipos de la estancia determina el espacio que ocupa cada tarjeta.
-- **Ver detalle** abre los controles del dispositivo seleccionado. La lista señala estas fichas con la etiqueta **Detalle**. Un enchufe sencillo se controla directamente desde la tarjeta y un sensor solo muestra lecturas.
-
-**Navegación** permite empezar en una página única, en la primera, en una intermedia o en la última. Si faltan páginas para la prueba, el catálogo indica que usa datos ficticios. Desliza desde el interruptor de Inicio y vuelve para comprobar que conserva su estado. **Pantallas** permite recorrer el panel completo. **Colores** muestra las variables CSS de la [paleta compartida](../packages/schema/src/colors.ts). Los ejemplos usan datos ficticios. Al cerrar el catálogo se descartan sus cambios.
+El catálogo usa componentes React puros y muestra muestras de encendido, modos, lecturas cero y falta de disponibilidad. Sus controles solo cambian la vista local. **Añadir al diseño** incorpora el componente genérico al borrador conservado y vuelve al configurador para enlazar una entidad compatible de Home Assistant. No muestra tarjetas de dispositivos concretos como impresoras o aspiradores.
 
 | [Inicio](images/minimal.png) | [Salón](images/minimal-salon.png) |
 | --- | --- |
@@ -83,7 +73,7 @@ Desde otro ordenador abre `ssh -N -L 4173:127.0.0.1:4173 usuario@servidor` y ent
 
 ## Flujo de llamadas
 
-El [editor](../apps/editor/src/main.tsx) recibe el catálogo compartido y consulta la [sesión WebSocket](../apps/api/src/modules/home-assistant/session.ts) cada cinco segundos. Los cambios en memoria pertenecen a Zustand. Al guardar, la [ruta Astro](../apps/api/src/pages/api/[...path].ts) comprueba el identificador, migra el documento y elimina estados transitorios. El [repositorio](../apps/api/src/database/repository.ts) registra la revisión en SQLite.
+El [editor](../apps/api/src/features/landing/components/main.tsx) recibe el catálogo compartido y consulta la [sesión WebSocket](../apps/api/src/modules/home-assistant/session.ts) cada cinco segundos. Los cambios en memoria pertenecen a Zustand. Al guardar, la [ruta Astro](../apps/api/src/pages/api/[...path].ts) comprueba el identificador, migra el documento y elimina estados transitorios. El [repositorio](../apps/api/src/database/repository.ts) registra la revisión en SQLite.
 
 Cada trabajo de validación, compilación o publicación obtiene su revisión antes de entrar en la [cola](../apps/api/src/modules/publishing/queue.ts). El [generador](../apps/api/src/modules/generator/generate.ts) convierte los índices en tablas C++ dentro del YAML. El [worker](../apps/worker/src/jobs/execute.ts) conserva el proyecto y la caché en `.studio/project`. Astro lee los artefactos por identificador y reenvía eventos persistidos por SSE. Si Astro se interrumpe, el trabajo en curso queda marcado como fallido al arrancar. Comprueba la placa antes de repetir una transferencia.
 

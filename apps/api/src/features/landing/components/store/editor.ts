@@ -35,7 +35,8 @@ type State = {
   travel: (back: boolean) => void
   update: (id: string, patch: Partial<Component>) => void
   move: (tile: Component, target?: string) => void
-  add: (kind: Kind) => void
+  add: (kind: Kind, unbound?: boolean) => void
+  addUnbound: (kind: Kind) => void
   inventory: (selection: PanelConfig) => void
   generateHome: (hasTasks: boolean) => void
 }
@@ -113,15 +114,15 @@ export const useEditor = create<State>((set, get) => ({
       id,
     )
   },
-  add(type) {
+  add(type, unbound = false) {
     const { doc, page, edit } = get()
     const p = doc.pages.find((p) => p.id === page)!
     const used = p.components.map((c) => c.layout)
     const layout = vacant(used)
     const [label, domain] = definitions[type]
-    const device = doc.selection.devices.find((e) => compatible(type, e))
+    const device = unbound ? undefined : doc.selection.devices.find((e) => compatible(type, e))
     const entityId = type === 'todo' ? doc.selection.todo : device?.id
-    if ((domain && !entityId) || (type === 'room' && !doc.selection.devices.length))
+    if ((domain && !entityId && !unbound) || (type === 'room' && !doc.selection.devices.length))
       return set({ note: 'Selecciona entidades en Inventario' })
     const target =
       type === 'room'
@@ -141,7 +142,7 @@ export const useEditor = create<State>((set, get) => ({
       type,
       version: 1,
       layout: layout ?? vacant([]),
-      properties: { title, target },
+      properties: { title: device?.name ?? label, target },
       bindings: entityId ? { entity: { entityId } } : {},
     })
     if (!layout) return get().move(c)
@@ -152,6 +153,9 @@ export const useEditor = create<State>((set, get) => ({
       },
       c.id,
     )
+  },
+  addUnbound(type) {
+    get().add(type, true)
   },
   generateHome(hasTasks) {
     const { doc, edit } = get()
@@ -184,3 +188,36 @@ export const useEditor = create<State>((set, get) => ({
     edit(doc.homeStyle || pages.some((p) => p.components.length) ? includeFavorites(next) : next)
   },
 }))
+
+const workingCopyKey = 'homepanel:working-copy'
+export function persistWorkingCopy() {
+  if (typeof window === 'undefined') return
+  const { doc, page } = useEditor.getState()
+  window.sessionStorage.setItem(workingCopyKey, JSON.stringify({ doc, page }))
+}
+
+export function restoreWorkingCopy() {
+  if (typeof window === 'undefined') return false
+  try {
+    const raw = window.sessionStorage.getItem(workingCopyKey)
+    if (!raw) return false
+    const saved = JSON.parse(raw) as { doc: unknown; page?: string }
+    const doc = panelDocument.parse(saved.doc)
+    useEditor.setState({ doc, page: doc.pages.some((page) => page.id === saved.page) ? saved.page! : doc.homePage, selected: undefined, note: 'Cambios sin guardar' })
+    return true
+  } catch {
+    window.sessionStorage.removeItem(workingCopyKey)
+    return false
+  }
+}
+
+if (typeof window !== 'undefined') {
+  restoreWorkingCopy()
+  useEditor.subscribe((state) => {
+    if (state.note === 'Cambios sin guardar') {
+      persistWorkingCopy()
+    } else if (state.note.startsWith('Guardado') || state.note.startsWith('Revisión')) {
+      window.sessionStorage.removeItem(workingCopyKey)
+    }
+  })
+}

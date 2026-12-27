@@ -4,7 +4,7 @@ Aplica la [guía raíz](../AGENTS.md). Usa el ESPHome fijado en [requirements.tx
 
 ## Componentes compartidos
 
-Cada componente nuevo y cualquier cambio visual empiezan en el [sistema de diseño](ui/design-system). Las tarjetas, los controles y sus detalles se implementan una sola vez en C++ con LVGL. Tanto ESPHome como el [visor WebAssembly](../packages/design-system) deben incluir las mismas cabeceras. Mantén [Luz](ui/design-system/light_detail.h) y [Clima](ui/design-system/climate_detail.h) tal como están aprobados. Prueba las variantes con las mismas capacidades y vínculos antes de integrarlas en el editor. No introduzcas componentes específicos del navegador ni bifurcaciones visuales según la plataforma.
+Las tarjetas de Inicio y Habitaciones de Luz, Temperatura, Humedad y Clima usan definiciones compartidas con React en [packages/design-system/src](../packages/design-system/src). El generador traduce sus posiciones, colores e imágenes a la tabla que consume [studio.h](ui/design-system/studio.h). Los detalles de [Luz](ui/design-system/light_detail.h) y [Clima](ui/design-system/climate_detail.h) toman las posiciones generadas para los controles. Conserva las vistas aprobadas y comprueba las variantes con las mismas capacidades y vínculos. El navegador usa el simulador React; ESPHome compila la representación LVGL del firmware sin depender del visor WebAssembly.
 
 ## Restricciones de la pantalla
 

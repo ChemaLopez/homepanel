@@ -192,6 +192,7 @@ export function panelModel(config: PanelConfig, doc?: PanelDocument, roomSlots?:
         start,
         placement.page,
         isProfile(card.kind) ? imageSource('hero_' + card.kind) : null,
+        roomStyle.face ? Object.values(roomStyle.face) : [],
       ]
       add('room_styles', style)
       cardIndex++

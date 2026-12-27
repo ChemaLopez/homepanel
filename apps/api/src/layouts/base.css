@@ -1,0 +1,18 @@
+@font-face {
+  font-family: Panel;
+  src: url('../../../../firmware/assets/fonts/LiberationSans-Regular.ttf');
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  color-scheme: dark;
+  background: var(--color-background);
+  color: var(--color-text);
+  font: 14px/1.45 Panel, sans-serif;
+  accent-color: var(--color-primary);
+}
+a {
+  color: var(--color-primary);
+}

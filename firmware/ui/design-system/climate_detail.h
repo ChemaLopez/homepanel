@@ -21,6 +21,11 @@ inline void add_climate(ClimateSpec spec) {
   climates.push_back(std::move(spec));
 }
 
+struct ClimateLayout {
+  DetailRect back, name, action, power, dial, caption, target, ambient, minus,
+      plus, options;
+};
+inline ClimateLayout climate_layout;
 struct ClimateView {
   lv_obj_t *root = nullptr, *dial, *options;
   PowerSwitch power;
@@ -130,22 +135,21 @@ struct ClimateView {
   void init(lv_obj_t *parent) {
     const int width = minimal_demo() ? 856 : 1024;
     root = box(parent, 0, 0, width, 456);
-    back.init(root, 20, 12, 70, 60);
+    climate_layout.back.or_default({20, 12, 70, 60}).init(back, root);
     back.set("<", [](int) { choose(-1); }, 0, 0x254362);
-    name.init(root, 96, 12, minimal_demo() ? 378 : 505, 60);
-    action.init(root, minimal_demo() ? 482 : 604, 12,
-                minimal_demo() ? 242 : 264, 60);
-    power.init(root, width - 120, 13);
+    climate_layout.name.or_default({96, 12, minimal_demo() ? 378 : 505, 60}).init(name, root);
+    climate_layout.action.or_default({minimal_demo() ? 482 : 604, 12, minimal_demo() ? 242 : 264, 60}).init(action, root);
+    climate_layout.power.or_default({width - 120, 13, 100, 56}).init(power, root);
     lv_obj_set_style_bg_opa(action.box, LV_OPA_TRANSP, 0);
-    dial = box(root, 48, 90, 300, 300);
+    dial = climate_layout.dial.or_default({48, 90, 300, 300}).make_box(root);
     lv_obj_add_event_cb(dial, arc, LV_EVENT_DRAW_MAIN, this);
-    caption.init(dial, 50, 62, 200, 40);
-    temp.init(dial, 31, 106, 238, 70);
+    climate_layout.caption.or_default({50, 62, 200, 40}).init(caption, dial);
+    climate_layout.target.or_default({31, 106, 238, 70}).init(temp, dial);
     lv_obj_set_style_text_font(temp.text, ::hp_digits->get_lv_font(), 0);
-    room_temp.init(dial, 38, 180, 224, 45);
-    minus.init(root, 98, 365, 92, 68);
-    plus.init(root, 204, 365, 92, 68);
-    options = box(root, 396, 88, width - 418, 348, 0x17273C);
+    climate_layout.ambient.or_default({38, 180, 224, 45}).init(room_temp, dial);
+    climate_layout.minus.or_default({98, 365, 92, 68}).init(minus, root);
+    climate_layout.plus.or_default({204, 365, 92, 68}).init(plus, root);
+    options = climate_layout.options.or_default({396, 88, width - 418, 348}).make_box(root, 0x17273C);
     modes.init(options, 21, "Modo", true);
     fans.init(options, 202, "Ventilador", false);
   }

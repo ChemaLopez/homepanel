@@ -102,4 +102,25 @@ struct PowerSwitch {
   }
 };
 
+// Los proyectos generados inicializan estas posiciones al arrancar.
+struct DetailRect {
+  int x = 0, y = 0, width = 0, height = 0;
+  DetailRect or_default(DetailRect fallback) const {
+    return width ? *this : fallback;
+  }
+  void place(lv_obj_t *obj) const {
+    lv_obj_set_pos(obj, x, y);
+    lv_obj_set_size(obj, width, height);
+  }
+  lv_obj_t *make_box(lv_obj_t *parent, int color = 0x0B1422) const {
+    return box(parent, x, y, width, height, color);
+  }
+  void init(Tile &tile, lv_obj_t *parent) const {
+    tile.init(parent, x, y, width, height);
+  }
+  void init(PowerSwitch &power, lv_obj_t *parent) const {
+    power.init(parent, x, y);
+  }
+};
+
 } // namespace hp

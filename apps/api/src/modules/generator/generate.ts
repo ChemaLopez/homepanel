@@ -1,3 +1,4 @@
+import { climateDetail, lightDetail, lightPresets } from '@homepanel/design-system'
 import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 import type { Settings } from './settings.ts'
 import { stringify } from 'yaml'
@@ -55,6 +56,9 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
     'hp::items.reserve(' + config.devices.length + ');',
     'hp::cards.reserve(' + records.filter((r) => r.table === 'cards').length + ');',
     'hp::minimal_enabled = true;',
+    ...Object.entries(lightDetail).map(([name, rect]) => 'hp::light_layout.' + name + ' = ' + cpp([...rect]) + ';'),
+    ...Object.entries(climateDetail).map(([name, rect]) => 'hp::climate_layout.' + name + ' = ' + cpp([...rect]) + ';'),
+    'hp::light_palette = ' + cpp([...lightPresets]) + ';',
     ...records.map(({ table, fields }) =>
       table === 'add_climate'
         ? 'hp::add_climate(' + cpp(fields) + ');'

@@ -2,6 +2,13 @@
 #include "panel_base.h"
 #include <esp_heap_caps.h>
 namespace hp {
+struct LightLayout {
+  DetailRect back, sample, title, power, wheel, white, compactWhite, tracks,
+      effect, red, green, blue, kelvin, brightness, compactBrightness;
+};
+inline LightLayout light_layout;
+inline std::array<int, 8> light_palette{0xff3046, 0xff8e24, 0xffe130, 0x24e27a,
+                                        0x19c8ff, 0x4363ff, 0xb455ff, 0xff4eb0};
 struct LightView {
   lv_obj_t *root = nullptr, *wheel, *cursor, *sample, *white, *tracks,
            *sliders[5]{};
@@ -12,8 +19,6 @@ struct LightView {
   bool dragging = false;
   uint32_t edited = 0;
   static constexpr int radius = 138;
-  static constexpr int palette[] = {0xff3046, 0xff8e24, 0xffe130, 0x24e27a,
-                                    0x19c8ff, 0x4363ff, 0xb455ff, 0xff4eb0};
   static lv_color_t color_at(int x, int y) {
     float angle = atan2f(float(x), float(-y)) * 57.29578f;
     if (angle < 0)
@@ -53,7 +58,7 @@ struct LightView {
     image.header.stride = size * 2;
     image.data_size = size * size * 2;
     image.data = reinterpret_cast<uint8_t *>(pixels);
-    wheel = box(root, 60, 94, size, size);
+    wheel = light_layout.wheel.or_default({60, 94, size, size}).make_box(root);
     lv_obj_set_style_bg_image_src(wheel, &image, 0);
     lv_obj_set_press_lock(wheel, true);
     lv_obj_set_clickable(wheel, true);
@@ -112,15 +117,15 @@ inline LightView light_view;
 inline void LightView::init(lv_obj_t *parent, lv_obj_t *bar) {
   const int width = minimal_demo() ? 856 : 1024;
   root = box(parent, 0, 0, width, 456);
-  back.init(root, 20, 12, 65, 58);
+  light_layout.back.or_default({20, 12, 65, 58}).init(back, root);
   back.set("<", [](int) { choose(-1); }, 0, 0x254362);
-  sample = box(root, 98, 22, 38, 38);
+  sample = light_layout.sample.or_default({98, 22, 38, 38}).make_box(root);
   lv_obj_set_style_radius(sample, LV_RADIUS_CIRCLE, 0);
-  title.init(root, 146, 12, 322, 58);
-  power.init(root, width - 120, 13);
+  light_layout.title.or_default({146, 12, 322, 58}).init(title, root);
+  light_layout.power.or_default({width - 120, 13, 100, 56}).init(power, root);
   for (int i = 0; i < 3; i++)
     modes[i].init(root, 477 + i * 132, 12, 125, 58);
-  white = box(root, 98, 157, 200, 200);
+  white = light_layout.white.or_default({98, 157, 200, 200}).make_box(root);
   lv_obj_set_style_radius(white, LV_RADIUS_CIRCLE, 0);
   for (int i = 0; i < 8; i++) {
     presets[i].init(root, 22 + 45 * i, 393, 37, 37);
@@ -129,13 +134,14 @@ inline void LightView::init(lv_obj_t *parent, lv_obj_t *bar) {
     lv_obj_set_style_outline_pad(presets[i].box, 2, 0);
     lv_obj_set_ext_click_area(presets[i].box, 3);
   }
-  tracks = box(root, 396, 87, width - 418, 350, 0x17273c);
+  tracks = light_layout.tracks.or_default({396, 87, width - 418, 350}).make_box(root, 0x17273c);
   for (int i = 0; i < 3; i++)
     whites[i].init(root, minimal_demo() ? 402 + i * 144 : 421 + i * 188, 233,
                    minimal_demo() ? 140 : 178, 65);
-  effect.init(root, minimal_demo() ? 412 : 425, 159, minimal_demo() ? 400 : 545,
-              80);
+  light_layout.effect.or_default({minimal_demo() ? 412 : 425, 159, minimal_demo() ? 400 : 545, 80}).init(effect, root);
   const int colors[] = {0xff4959, 0x24e28a, 0x528bff, 0xafd6ff, 0xffe6c6};
+  const DetailRect positions[] = {light_layout.red, light_layout.green, light_layout.blue,
+                                  light_layout.kelvin, light_layout.brightness};
   const int ys[] = {134, 216, 298, 165, 386};
   for (int i = 0; i < 5; i++) {
     int y = ys[i];
@@ -145,8 +151,7 @@ inline void LightView::init(lv_obj_t *parent, lv_obj_t *bar) {
     if (i == 4)
       lv_obj_set_parent(bar, root);
     auto *s = sliders[i] = i == 4 ? bar : lv_slider_create(root);
-    lv_obj_set_pos(s, minimal_demo() ? 524 : 537, y - 17);
-    lv_obj_set_size(s, minimal_demo() ? 187 : 326, 34);
+    positions[i].or_default({minimal_demo() ? 524 : 537, y - 17, minimal_demo() ? 187 : 326, 34}).place(s);
     lv_slider_set_range(s, i == 4 ? 1 : 0, 255);
     lv_obj_set_ext_click_area(s, 14);
     lv_obj_set_style_bg_opa(s, LV_OPA_COVER, LV_PART_MAIN);
@@ -183,12 +188,13 @@ inline void LightView::open(lv_obj_t *parent, lv_obj_t *bar, Item &item) {
     bool compact = item.mask == 1;
     lv_obj_set_width(root, compact ? 478 : 856);
     lv_obj_set_x(power.button, compact ? 358 : 736);
-    lv_obj_set_pos(white, compact ? 139 : 98, compact ? 98 : 157);
+    (compact ? light_layout.compactWhite.or_default({139, 98, 200, 200})
+             : light_layout.white.or_default({98, 157, 200, 200})).place(white);
     show(tracks, !compact);
     lv_obj_set_pos(labels[4].box, compact ? 12 : 399, 356);
     lv_obj_set_pos(values[4].box, compact ? 356 : 724, 356);
-    lv_obj_set_x(sliders[4], compact ? 128 : 524);
-    lv_obj_set_width(sliders[4], compact ? 214 : 187);
+    (compact ? light_layout.compactBrightness.or_default({128, 369, 214, 34})
+             : light_layout.brightness.or_default({524, 369, 187, 34})).place(sliders[4]);
   }
   edited = 0;
   dragging = false;
@@ -205,12 +211,12 @@ inline void LightView::paint_values() {
     auto hsv = lv_color_to_hsv(color);
     float rad = hsv.h * 0.017453293f;
     int distance = hsv.s * radius / 100;
-    lv_obj_set_pos(cursor, 181 + int(distance * sinf(rad)),
-                   215 - int(distance * cosf(rad)));
+    lv_obj_set_pos(cursor, lv_obj_get_x(wheel) + radius - 17 + int(distance * sinf(rad)),
+                   lv_obj_get_y(wheel) + radius - 17 - int(distance * cosf(rad)));
     lv_obj_set_style_bg_color(cursor, color, 0);
     for (int i = 0; i < 8; ++i)
       lv_obj_set_style_outline_width(
-          presets[i].box, palette[i] == ((r << 16) | (g << 8) | b) ? 2 : 0, 0);
+          presets[i].box, light_palette[i] == ((r << 16) | (g << 8) | b) ? 2 : 0, 0);
   } else if (mode != 0) {
     float fraction =
         float(value(sliders[3]) - lv_slider_get_min_value(sliders[3])) /
@@ -273,11 +279,11 @@ inline void LightView::paint(bool error) {
     presets[i].set(
         color ? " " : "",
         [](int n) {
-          int rgb = LightView::palette[n];
+          int rgb = light_palette[n];
           light_view.set_rgb(rgb >> 16, (rgb >> 8) & 255, rgb & 255);
           light_view.commit(0);
         },
-        i, palette[i]);
+        i, light_palette[i]);
   const char *white_names[] = {"Cálido", "Neutro", "Frío"};
   for (int i = 0; i < 3; i++)
     whites[i].set(

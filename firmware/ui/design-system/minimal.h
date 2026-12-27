@@ -34,6 +34,10 @@ struct CardTile {
   }
   void paint(int index, int shift) {
     const int start = index < 0 ? -1 : room_styles[index].ambient_start;
+#ifdef __EMSCRIPTEN__
+    const auto opacity = react_rooms.count(index) ? LV_OPA_TRANSP : LV_OPA_COVER;
+    lv_obj_set_style_opa(face.box, opacity, 0);
+#endif
     if (start >= 0) {
       show(face.box, false);
       for (int i = 0; i < 2; ++i) {
@@ -42,6 +46,9 @@ struct CardTile {
         if (!tile.box)
           tile.init(lv_obj_get_parent(face.box), panel.x, panel.y, panel.width,
                     panel.height);
+#ifdef __EMSCRIPTEN__
+        lv_obj_set_style_opa(tile.box, opacity, 0);
+#endif
         tile.paint(panel, start + i, Reading{panel.item, 0, nullptr}.value());
         lv_obj_set_x(tile.box, panel.x + shift);
       }
@@ -56,6 +63,8 @@ struct CardTile {
     }
     const auto &c = cards[index];
     auto s = room_styles[index];
+    const auto &layout = s.face;
+    const bool generated = layout.right > 0;
     s.x += shift;
     const int target = c.quick;
     auto *d = target >= 0 ? &items[target] : nullptr;
@@ -66,14 +75,14 @@ struct CardTile {
     bool travel = s.width >= 472 && s.height >= 180 && d && connected &&
                   d->ready() && (d->is("cover.") || d->is("valve.")) &&
                   (d->mask & 11);
-    if (s.width < 472 || s.height < 180) {
+    if (generated ? layout.compact : s.width < 472 || s.height < 180) {
       show(art, false);
       show(icon, false);
       show(status, false);
       if (power.button) {
         lv_obj_set_pos(power.button,
-                       s.width >= 220 ? s.width - 112 : (s.width - 100) / 2,
-                       (s.height - 56) / 2);
+                       generated ? layout.power_x : s.width >= 220 ? s.width - 112 : (s.width - 100) / 2,
+                       generated ? layout.power_y : (s.height - 56) / 2);
         power.set(toggle, toggle && d->values[0] == "on", power_action, target);
       }
       if (buttons.buttons[0].box)
@@ -86,13 +95,14 @@ struct CardTile {
       show(value, !toggle);
       lv_obj_set_width(face.text, s.width - (toggle ? 128 : 20));
       lv_obj_set_style_text_color(face.text, lv_color_hex(s.ink), 0);
-      lv_obj_align(face.text, LV_ALIGN_TOP_LEFT, 10,
-                   toggle ? (s.height - 32) / 2 : 10);
+      lv_obj_align(face.text, LV_ALIGN_TOP_LEFT, generated ? layout.title_x : 10,
+                   toggle ? (s.height - 32) / 2 : generated ? layout.title_y : 10);
       lv_obj_set_width(value, s.width - 20);
       lv_obj_set_style_text_font(value, ::body_font->get_lv_font(), 0);
       lv_obj_set_style_text_color(value, lv_color_hex(s.accent), 0);
       lv_obj_set_style_max_height(value, s.height - 50, 0);
-      lv_obj_set_pos(value, 10, 46);
+      lv_obj_set_pos(value, generated ? layout.reading_x : 10,
+                     generated ? layout.reading_y : 46);
       auto summary = c.summary();
       if (summary != lv_label_get_text(value))
         lv_label_set_text(value, summary.c_str());
@@ -106,19 +116,19 @@ struct CardTile {
     lv_obj_set_size(face.box, s.width, s.height);
     face.set(c.name, [](int n) { open_card(n); }, index, s.background);
     lv_obj_set_clickable(face.box, c.has_detail());
-    int right = s.illustrated ? 184 : toggle ? 144 : 32;
-    int left = s.illustrated ? 28 : 72;
+    int right = toggle && !s.illustrated ? 144 : generated ? layout.right : s.illustrated ? 184 : 32;
+    int left = generated ? layout.title_x : s.illustrated ? 28 : 72;
     lv_obj_set_width(face.text, s.width - left - right);
     lv_obj_set_style_text_color(face.text, lv_color_hex(s.ink), 0);
-    lv_obj_align(face.text, LV_ALIGN_TOP_LEFT, left, offset - 53);
+    lv_obj_align(face.text, LV_ALIGN_TOP_LEFT, left, generated ? layout.title_y : offset - 53);
     show(art, s.picture != nullptr);
     show(icon, !s.picture);
     if (s.picture) {
       auto *image = s.picture();
       lv_obj_set_size(art, image->header.w, image->header.h);
       lv_obj_set_style_bg_image_src(art, image, 0);
-      lv_obj_set_pos(art, s.illustrated ? s.width - 166 : 22,
-                     s.illustrated ? middle - 72 : offset - 56);
+      lv_obj_set_pos(art, generated ? layout.icon_x : s.illustrated ? s.width - 166 : 22,
+                     generated ? layout.icon_y : s.illustrated ? middle - 72 : offset - 56);
     } else {
       lv_obj_set_pos(icon, 22, offset - 56);
       lv_obj_set_style_text_color(icon, lv_color_hex(s.accent), 0);
@@ -137,12 +147,13 @@ struct CardTile {
         value, big ? ::hp_digits->get_lv_font() : ::hp_value->get_lv_font(), 0);
     lv_obj_set_style_max_height(value, big ? 68 : 42, 0);
     lv_obj_set_style_text_color(value, lv_color_hex(s.accent), 0);
-    lv_obj_set_pos(value, 28, offset - (big ? 12 : 6));
+    lv_obj_set_pos(value, generated ? layout.reading_x : 28,
+                   generated ? layout.reading_y - (big ? 6 : 0) : offset - (big ? 12 : 6));
     if (text != lv_label_get_text(value))
       lv_label_set_text(value, text.c_str());
     show(status, c.has_detail() && !travel && s.height > 200);
     lv_obj_set_width(status, s.width - right - 28);
-    lv_obj_set_pos(status, 28, s.height - 60);
+    lv_obj_set_pos(status, generated ? layout.reading_x : 28, generated ? layout.status_y : s.height - 60);
     lv_obj_set_style_text_color(status, lv_color_hex(s.ink), 0);
     string caption = c.kind;
     if (d && d->is("climate.") && connected && d->ready() &&
@@ -152,8 +163,8 @@ struct CardTile {
     if (caption != lv_label_get_text(status))
       lv_label_set_text(status, caption.c_str());
     if (power.button) {
-      lv_obj_set_pos(power.button, s.width - (s.illustrated ? 144 : 124),
-                     s.illustrated ? s.height - 78 : middle - 28);
+      lv_obj_set_pos(power.button, generated ? layout.power_x : s.width - (s.illustrated ? 144 : 124),
+                     generated ? layout.power_y : s.illustrated ? s.height - 78 : middle - 28);
       power.set(toggle, toggle && d->values[0] == "on", power_action, target);
     }
     if (travel && !buttons.buttons[0].box)

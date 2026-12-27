@@ -1,12 +1,3 @@
-body {
-  color-scheme: dark;
-  background: var(--color-background);
-  color: var(--color-text);
-  font:
-    14px/1.45 Panel,
-    sans-serif;
-  accent-color: var(--color-primary);
-}
 .studio {
   height: 100dvh;
   min-width: 940px;
@@ -38,8 +29,7 @@ body {
   gap: 5px;
 }
 .toolbar strong span,
-.online,
-a {
+.online {
   color: var(--color-primary);
 }
 .toolbar i {
@@ -54,8 +44,7 @@ a {
 .spacer {
   flex: 1;
 }
-.studio :is(.toolbar, aside, .tabs, .foot) :is(button, input, select),
-body > article button {
+.studio :is(.toolbar, aside, .tabs, .foot) :is(button, input, select) {
   background: var(--color-raised);
   border: 1px solid var(--color-edge);
   color: var(--color-text);
@@ -64,8 +53,7 @@ body > article button {
   border-radius: 10px;
   cursor: pointer;
 }
-.studio .toolbar .primary,
-body > article button {
+.studio .toolbar .primary {
   background: var(--color-primary);
   color: var(--color-ink);
   font-weight: 650;
@@ -286,14 +274,6 @@ dialog form,
 .inventory-dialog p,
 .inventory-dialog section {
   margin: 16px 0;
-}
-body > article {
-  max-width: 640px;
-  margin: 10vh auto;
-}
-body > article p {
-  margin: 20px 0;
-  color: var(--color-secondary);
 }
 @media (max-width: 1150px) {
   .studio {

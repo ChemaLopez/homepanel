@@ -1,0 +1,21 @@
+---
+const { active } = Astro.props as { active: 'configurator' | 'catalog' }
+---
+
+<header class="studio-header">
+  <a class="studio-brand" href="/">⌂ HomePanel <span>Studio</span></a>
+  <nav aria-label="Secciones de Studio">
+    <a href="/" aria-current={active === 'configurator' ? 'page' : undefined}>Configurador</a>
+    <a href="/catalogo" aria-current={active === 'catalog' ? 'page' : undefined}>Catálogo de componentes</a>
+  </nav>
+</header>
+
+<style>
+  .studio-header { display:flex; align-items:center; gap:24px; min-height:56px; padding:0 24px; background:var(--color-surface); border-bottom:var(--edge); }
+  .studio-brand { color:var(--color-text); font-weight:700; text-decoration:none; white-space:nowrap; }
+  .studio-brand span { color:var(--color-secondary); font-weight:400; }
+  nav { display:flex; gap:8px; margin-left:auto; }
+  nav a { padding:9px 14px; color:var(--color-secondary); text-decoration:none; border-radius:10px; }
+  nav a[aria-current="page"] { color:var(--color-text); background:var(--color-selected); }
+  nav a:hover { color:var(--color-text); background:var(--color-raised); }
+</style>

@@ -109,7 +109,7 @@ Con datos ficticios se comprobaron la migración, el movimiento en el lienzo, la
 - [ ] Contrastar en privado el recuento de equipos compatibles con Home Assistant y revisar las exclusiones.
 - [ ] Con autorización, publicar desde Studio y confirmar la reconexión y los estados. Comprobar imagen, táctil, memoria disponible, latencia y recuperación después del reposo en la placa.
 
-## Sistema de diseño C++ compartido · 24 de diciembre de 2026
+## Compatibilidad del contrato React y LVGL · 24 de diciembre de 2026
 
 - [x] Comparar los píxeles de los detalles de brillo, luz RGB y clima al abrirlos por toque y desde el catálogo con las mismas entidades ficticias.
 - [x] Comprobar en Chromium la coincidencia del área de contenido completa para la luz RGB, los 32 tamaños de Inicio y los tres de Habitaciones. Al conmutar la luz en el catálogo, el simulador mantuvo su estado y el navegador no envió acciones.
@@ -122,3 +122,25 @@ Con datos ficticios se comprobaron la migración, el movimiento en el lienzo, la
 - [x] Comparar píxeles de HP, X50 y Roborock en los 32 tamaños y sus detalles. Verificar las dos fuentes de tinta, el cambio de unidades, la pérdida de WAN y las acciones simuladas del robot.
 - [x] Comparar en Chromium el catálogo y el simulador con la misma selección ficticia. Mover el router a una página nueva y comprobar el documento enviado a la API simulada.
 - [ ] Tras una OTA autorizada desde Studio, medir en la Waveshare 7B la fluidez y el tiempo de ajuste, la respuesta del GT911 y la memoria libre al recorrer repetidamente las páginas. Verificar el bloqueo de gestos con el detalle abierto y comprobar que el arrastre sobre un interruptor no ejecuta acciones. Usar entidades de prueba.
+
+## Migración del editor a Astro
+
+- [x] Comprobar en Chromium el renderizado inicial, la hidratación y el visor WebAssembly en desarrollo, producción local y Docker Compose. Con datos ficticios, recorrer Inicio, Inventario, arrastre, guardado, recuperación desde Historial, catálogo y simulación de Luces y Clima.
+- [x] Validar una revisión desde Studio con el worker de Compose y seguir su resultado por SSE. Comprobar también la página y el manifiesto USB con un artefacto ficticio.
+- [x] Compilar el diseño de ejemplo para la Waveshare 7B con ESPHome 2026.12.0 en una copia temporal.
+- [ ] Tras una instalación autorizada desde Studio, comparar la misma revisión en el simulador y en la placa, y comprobar imagen, táctil y reconexión.
+
+
+## Primeras tarjetas React con salida LVGL
+
+- [x] Comprobar en Chromium las muestras de Inicio de Luz RGB, Temperatura, Humedad y Clima, los 32 tamaños y la carga de iconos. Probar el cambio local de brillo y de consigna en los detalles React.
+- [x] Comparar los campos de la composición React con las tablas LVGL que genera Studio para las cuatro tarjetas en los 32 tamaños. Compilar el firmware 7B del ejemplo con ESPHome en una copia temporal.
+- [ ] Con la misma revisión y selección, comparar en la 7B tipografía, rueda de color, zonas táctiles y respuesta de los controles. Realizar la instalación desde Studio con autorización.
+
+## Catálogo de componentes Astro y simulador React
+
+- [ ] Abrir `/catalogo` directamente y recorrer Luz, Clima, Temperatura y Humedad con estados ficticios, muestras y controles locales.
+- [ ] Añadir un componente al borrador, volver al configurador y comprobar que el borrador sin guardar y la selección se conservan hasta vincular una entidad.
+- [ ] Comprobar Inicio, Habitaciones y el simulador general con la misma fixture y verificar que no se envían acciones a Home Assistant.
+- [ ] Ejecutar `npm run dev`, `npm run build` y Docker Compose sin Emscripten ni `packages/design-system/build.sh`.
+- [ ] Comparar el contrato consumido por React con `panelModel()` y compilar el ejemplo de firmware en copia temporal. La validación física en la Waveshare sigue pendiente.

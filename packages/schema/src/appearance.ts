@@ -3,17 +3,21 @@ import { colors } from './colors.ts'
 import type { DeviceCard } from './domain/card.ts'
 import { definitions, type Component, type Kind } from './components.ts'
 import { pixels, pageFrame, roomLayout } from './layout.ts'
-
-export const panelFonts = { body: 26, value: 33, digits: 55 } as const
+import { isReadingCard, readingLayout, roomReadingFace } from '@homepanel/design-system'
+export { panelFonts } from '@homepanel/design-system'
 
 const symbols: Partial<Record<Kind, string>> = {
-  'light-card': 'bulb',
-  climate: 'air',
   cover: 'blinds',
   fan: 'fan',
-  humidity: 'drop',
-  temperature: 'sun',
   todo: 'list',
+}
+
+export function readingCardProps(c: Component, frame = pageFrame()) {
+  const { title, accentColor } = c.properties
+  return {
+    bounds: pixels(c.layout, frame), label: title || definitions[c.type][0],
+    colors, accent: accentColor, columns: c.layout.columns,
+  }
 }
 
 // Coordenadas locales al botón. El editor superpone sus zonas de selección a los rectángulos de LVGL.
@@ -21,26 +25,22 @@ export function appearance(c: Component, frame = pageFrame()) {
   const { title, icon, roomIcon, accentColor } = c.properties
   const label = c.type === 'icon' ? icon : title || definitions[c.type][0]
   const bounds = pixels(c.layout, frame)
-  const { width, height } = bounds
+  if (isReadingCard(c.type)) {
+    const { face, background, radius } = readingLayout(c.type, readingCardProps(c, frame))
+    return { bounds, label, background, radius, face }
+  }
   if (c.type === 'icon' || c.layout.columns < 2)
     return { label, bounds, background: colors.surface, radius: 12, face: null }
 
+  const { width, height } = bounds
   const room = c.type === 'room'
-  const hero = width >= 472 && height >= 220 && (c.type === 'temperature' || c.type === 'humidity')
   const large = height >= 220
-  const art = room ? roomIcon : symbols[c.type]
-  const picture = hero ? 'hero_' + art : art
+  const picture = room ? roomIcon : symbols[c.type]
   const single = !definitions[c.type][1] && c.type !== 'clock'
-  const inset = hero ? 30 : large ? 24 : 16
+  const inset = large ? 24 : 16
   const left = large || !picture ? inset : 68
-  const textWidth = width - left - inset - (hero ? 152 : 0)
-  const background = hero
-    ? c.type === 'temperature'
-      ? colors.temperature
-      : colors.humidity
-    : room
-      ? colors.raised
-      : colors.tile
+  const textWidth = width - left - inset
+  const background = room ? colors.raised : colors.tile
   return {
     label,
     bounds,
@@ -48,17 +48,15 @@ export function appearance(c: Component, frame = pageFrame()) {
     radius: 20,
     face: {
       picture,
-      iconX: hero ? width - 172 : inset,
-      iconY: hero ? 38 : large ? 22 : Math.round((height - 36) / 2),
+      iconX: inset,
+      iconY: large ? 22 : Math.round((height - 36) / 2),
       left,
       textWidth,
-      titleY: single ? Math.round((height - 32) / 2) : hero ? 43 : large ? 83 : 15,
-      titleColor: hero ? colors.label : single ? colors.text : colors.secondary,
-      valueY: hero ? 92 : large ? 133 : 51,
-      valueColor: hero ? colors.ink : accentColor,
-      digits:
-        hero ||
-        (large && (c.type === 'light-card' || c.type === 'temperature' || c.type === 'climate')),
+      titleY: single ? Math.round((height - 32) / 2) : large ? 83 : 15,
+      titleColor: single ? colors.text : colors.secondary,
+      valueY: large ? 133 : 51,
+      valueColor: accentColor,
+      digits: false,
     },
   }
 }
@@ -103,6 +101,12 @@ function ambientPanels(card: DeviceCard, width: number, height: number) {
   }))
 }
 
+export function isReactRoomCard(card: DeviceCard) {
+  return card.kind === 'light' || card.kind === 'climate' ||
+    ((card.kind === 'sensor' || card.kind === 'environment') &&
+      (card.primary.kind === 'temperature' || card.primary.kind === 'humidity'))
+}
+
 // Las tarjetas crecen hasta ocupar la página. Con tres, la primera ocupa ambas filas.
 export function roomAppearance(
   card: DeviceCard,
@@ -129,6 +133,7 @@ export function roomAppearance(
     accent,
     picture,
     illustrated,
+    face: isReactRoomCard(card) ? roomReadingFace(bounds.width, bounds.height, illustrated) : null,
     bright,
     ink: bright ? '#19313B' : colors.text,
   }
