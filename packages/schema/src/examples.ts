@@ -3,6 +3,9 @@ import { discover } from './catalog.ts'
 import { homeComponents } from './home.ts'
 import { panelDocument, type PanelDocument } from './document.ts'
 import { cardId, cards, versionTwo, type DeviceCard } from './domain/card.ts'
+import type { DetailAction, LightDetailTab } from './domain/detail.ts'
+import type { Device } from './domain/device.ts'
+import { colors } from './colors.ts'
 
 const areas = [
   { area_id: 'salon', name: 'Salón' },
@@ -422,4 +425,92 @@ export function navigationExample() {
     page('Limpieza', [['vacuum', 0, 0, 8, 4]]),
   )
   return doc
+}
+
+const unavailableStates = [
+  { id: 'no-disponible', label: 'No disponible', value: 'unavailable' },
+  { id: 'sin-conexion', label: 'Sin conexión' },
+] as const
+const readingStates = (value: string, unit: string) => [
+  { id: 'normal', label: `${value} ${unit}`, value },
+  { id: 'cero', label: `0 ${unit}`, value: '0' },
+  ...unavailableStates,
+]
+
+type CatalogState = { id: string; label: string; value?: string; tab?: LightDetailTab }
+export const catalogItems = [
+  { id: 'luz', title: 'Luz', kind: 'light-card', entityId: 'light.rgb', states: [
+    { id: 'rgb', label: 'Encendida · 80 %', value: 'on', tab: 'rgb_color' },
+    { id: 'blancos', label: 'Blancos · 3200 K', value: 'on', tab: 'color_temp_kelvin' },
+    { id: 'efectos', label: 'Efectos · Fijo', value: 'on', tab: 'effect' },
+    { id: 'solo-brillo', label: 'Solo brillo', value: 'on' },
+    { id: 'apagada', label: 'Apagada', value: 'off' },
+    ...unavailableStates,
+  ] },
+  { id: 'clima', title: 'Clima', kind: 'climate', entityId: 'climate.casa', states: [
+    { id: 'frio', label: 'Frío', value: 'cool' },
+    { id: 'calor', label: 'Calor', value: 'heat' },
+    { id: 'mixto', label: 'Mixto', value: 'heat_cool' },
+    { id: 'ventilar', label: 'Ventilar', value: 'fan_only' },
+    { id: 'apagado', label: 'Apagado', value: 'off' },
+    ...unavailableStates,
+  ] },
+  { id: 'temperatura', title: 'Temperatura', kind: 'temperature', entityId: 'sensor.ambiente', states: readingStates('22.5', '°C') },
+  { id: 'humedad', title: 'Humedad', kind: 'humidity', entityId: 'sensor.humedad', states: readingStates('48', '%') },
+  { id: 'ventana', title: 'Ventana', kind: 'binary_sensor', entityId: 'binary_sensor.ventana', states: [
+    { id: 'cerrada', label: 'Cerrada', value: 'off' },
+    { id: 'abierta', label: 'Abierta', value: 'on' },
+    ...unavailableStates,
+  ] },
+] as const satisfies readonly { id: string; title: string; kind: Kind; entityId: string; states: readonly CatalogState[] }[]
+export type CatalogItem = (typeof catalogItems)[number]
+
+/** Crea una copia ficticia con los mismos tipos y capacidades que recibe el panel. */
+export function catalogExample(item: CatalogItem, stateId: string) {
+  const doc = exampleDocument()
+  const sample: CatalogState = item.states.find((state) => state.id === stateId) ?? item.states[0]!
+  const original = doc.selection.devices.find((device) => device.id === item.entityId)!
+  const names: Partial<Record<CatalogItem['id'], string>> = { luz: 'Sofá', clima: 'Clima salón', ventana: 'Ventana Dormitorio' }
+  const name = names[item.id] ?? original.name
+  let entity: Device = {
+    ...original, name, alias: name, state: sample.value ?? original.state,
+    deviceId: undefined, deviceName: undefined,
+  }
+  if (entity.domain === 'light') {
+    entity = {
+      ...entity, brightness: 204, rgb_color: [255, 145, 54], color_temp_kelvin: 3200,
+      controls: sample.id === 'solo-brillo' ? ['brightness'] : entity.controls.filter((key) => key !== 'effect' || sample.id === 'efectos'),
+    }
+  }
+  if (entity.domain === 'climate') {
+    entity = {
+      ...entity, temperature: 22, current_temperature: 0, hvac_action: null, fan_mode: null,
+      modes: ['off', 'heat_cool', 'cool', 'heat', 'fan_only'], fans: ['auto', 'low', 'medium', 'high'],
+      controls: ['temperature', 'hvac_mode', 'fan_mode'],
+    }
+  }
+  const tile = component.parse({
+    id: 'muestra-' + item.id, type: item.kind, version: 1,
+    layout: { column: 0, row: 0, columns: 2, rows: 1 },
+    properties: {
+      title: item.id === 'luz' ? 'Luces' : item.title,
+      accentColor: item.id === 'luz' ? colors.light : item.id === 'clima' ? colors.climate : colors.primary,
+    },
+    bindings: { entity: { entityId: entity.id } },
+  })
+  return { doc, tile, entity, offline: sample.id === 'sin-conexion', initialTab: sample.tab }
+}
+
+/** Aplica las acciones del detalle únicamente a la copia de ejemplo. */
+export function simulateCatalogAction(entity: Device, action: DetailAction): Device {
+  if (entity.domain === 'light') {
+    if (action.type === 'toggle') return { ...entity, state: entity.state === 'on' ? 'off' : 'on' }
+    if (action.type === 'brightness' || action.type === 'color_temp_kelvin' || action.type === 'rgb_color' || action.type === 'effect')
+      return { ...entity, [action.type]: action.value }
+  }
+  if (entity.domain === 'climate') {
+    if (action.type === 'hvac_mode') return { ...entity, state: action.value, hvac_action: null }
+    if (action.type === 'fan_mode' || action.type === 'temperature') return { ...entity, [action.type]: action.value }
+  }
+  return entity
 }

@@ -3,8 +3,9 @@ import { colors } from './colors.ts'
 import type { DeviceCard } from './domain/card.ts'
 import { definitions, type Component, type Kind } from './components.ts'
 import { pixels, pageFrame, roomLayout } from './layout.ts'
-import { isReadingCard, readingLayout, roomReadingFace } from '@homepanel/design-system'
-export { panelFonts } from '@homepanel/design-system'
+import { isReadingCard, readingLayout } from './reading-layout.ts'
+import { roomReadingFace } from './room-card.ts'
+export { panelFonts } from './reading-layout.ts'
 
 const symbols: Partial<Record<Kind, string>> = {
   cover: 'blinds',

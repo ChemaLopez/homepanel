@@ -1,0 +1,32 @@
+import { catalogItems } from '@homepanel/schema'
+import { capture, expect, openCatalog, test } from './fixtures'
+
+// Los estados adicionales de Luz se revisan en el detalle. El tile usa el mismo brillo.
+const detailOnlyStates = new Set(['blancos', 'efectos', 'solo-brillo'])
+const surfaces = ['inicio', 'habitaciones', 'automatico'] as const
+const rows = ['1', '2', '3', '4']
+
+for (const item of catalogItems) {
+  const contexts = surfaces.filter((surface) => item.id !== 'ventana' || surface !== 'inicio')
+  for (const { id } of item.states.filter((state) => !detailOnlyStates.has(state.id))) {
+    for (const surface of contexts) {
+      for (const row of surface === 'automatico' ? [''] : rows) {
+        const name = row ? `${surface}-${row}` : surface
+        test(`tile ${item.id} ${id} ${name}`, async ({ page }, info) => {
+          await openCatalog(page, { entidad: item.id, estado: id, superficie: surface, filas: row })
+          const group = page.locator(`[data-capture="${name}"]`)
+          await expect(group.locator('[data-size]')).toHaveCount(row ? 8 : 3)
+          await capture(group, ['tiles', item.id, id, name], info)
+        })
+      }
+    }
+  }
+}
+
+test('tile ambiente con temperatura y humedad', async ({ page }, info) => {
+  await openCatalog(page, { entidad: 'temperatura', superficie: 'ambiente' })
+  const group = page.locator('[data-capture="ambiente"] .catalog-tile')
+  await expect(group.getByText('22.5 °C')).toBeVisible()
+  await expect(group.getByText('48 %')).toBeVisible()
+  await capture(group, ['tiles', 'ambiente'], info)
+})

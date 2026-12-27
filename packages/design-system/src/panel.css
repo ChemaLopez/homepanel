@@ -1,0 +1,97 @@
+@font-face {
+  font-family: Panel;
+  src: url('../../../firmware/assets/fonts/LiberationSans-Regular.ttf');
+}
+
+.room-reading-card {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 20px;
+  font-family: Panel, sans-serif;
+  line-height: 1.15;
+}
+.room-reading-card :is(span, img) {
+  position: absolute;
+}
+.room-reading-card span {
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-detail {
+  position: absolute;
+  inset: 0 0 0 auto;
+  height: 456px;
+  font-family: Panel, sans-serif;
+  color-scheme: light;
+  overflow: hidden;
+  background: var(--color-detail-panel, #0b1622);
+}
+.card-detail button:focus-visible,
+.card-detail input:focus-visible,
+.room-card-power:focus-visible {
+  outline: 2px solid #61e5cb;
+  outline-offset: -2px;
+}
+.card-detail-slider {
+  appearance: none;
+  border: 0;
+  border-radius: 20px;
+  margin: 0;
+  padding: 0;
+}
+.card-detail-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: white;
+}
+.card-detail-slider::-moz-range-thumb {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: white;
+}
+.card-detail-wheel {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  touch-action: none;
+  background: radial-gradient(circle closest-side, #fff, transparent),
+    conic-gradient(#f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.card-detail-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.room-card-power {
+  position: absolute;
+  z-index: 2;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.room-card-power img {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.react-panel-faces { position:absolute; inset:0; overflow:hidden; }
+.react-generic-face { position:absolute; display:grid; align-content:center; gap:8px; overflow:hidden; padding:16px; color:var(--color-text); font-size:26px; }
+.react-generic-face span { color:var(--color-secondary); font-size:20px; }
+
+.card-detail-options {
+  overflow-y: hidden;
+  scrollbar-width: auto;
+}
+.card-detail-options::-webkit-scrollbar { height: 4px; }
+.card-detail-options::-webkit-scrollbar-thumb { border-radius: 2px; background: #425b69; }

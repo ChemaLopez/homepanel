@@ -43,3 +43,20 @@ jobs:
             esphome config "firmware/$name.yaml" >/dev/null
             esphome compile "firmware/$name.yaml"
           done
+  catalog:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:bc6ab0d6d44ff4826e4cb8c1e6d801e185bfc42bb0753f8e2a30efc70db054c7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.14.0'
+          cache: npm
+      - run: npm ci
+      - run: npm run test:visual:catalog
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: catalogo-playwright
+          path: tests/visual/catalog/results/
+          if-no-files-found: ignore

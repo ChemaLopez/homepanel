@@ -3,13 +3,7 @@ import { homeFrame, readingCardProps, source, type Component, type PanelDocument
 import { available, displayed } from '@homepanel/schema/domain/device.ts'
 import { climateLabel } from '@homepanel/schema/domain/climate.ts'
 
-const assets = import.meta.glob(
-  '../../../../../../../firmware/assets/icons/studio/{bulb,air,sun,drop,hero_sun,hero_drop}.svg',
-  { eager: true, import: 'default', query: '?url&no-inline' },
-)
-export const readingImages = Object.fromEntries(
-  Object.entries(assets).map(([path, url]) => [path.split('/').at(-1)!.slice(0, -4), String(url)]),
-)
+import { panelImages } from './panelImages'
 
 export function readingValue(tile: Component, doc: PanelDocument, offline: boolean) {
   const binding = source(tile)
@@ -33,16 +27,17 @@ export function readingValue(tile: Component, doc: PanelDocument, offline: boole
   return displayed(entity)
 }
 
-export function ReadingPreview({ tile, doc, offline, page = doc.homePage, shift = 0, value }: {
+export function ReadingPreview({ tile, doc, offline, page = doc.homePage, shift = 0, value, origin }: {
   tile: Component
   doc: PanelDocument
   offline: boolean
   page?: string
   shift?: number
   value?: string
+  origin?: { left: number; top: number }
 }) {
   const Card = catalogCard(tile.type)
   const props = readingCardProps(tile, homeFrame(doc, page))
-  return Card && <Card {...props} bounds={{ ...props.bounds, left: props.bounds.left + shift }}
-    value={value ?? readingValue(tile, doc, offline)} images={readingImages} />
+  return Card && <Card {...props} bounds={{ ...props.bounds, left: props.bounds.left + shift, ...origin }}
+    value={value ?? readingValue(tile, doc, offline)} images={panelImages} />
 }

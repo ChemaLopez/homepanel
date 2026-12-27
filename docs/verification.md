@@ -144,3 +144,17 @@ Con datos ficticios se comprobaron la migración, el movimiento en el lienzo, la
 - [ ] Comprobar Inicio, Habitaciones y el simulador general con la misma fixture y verificar que no se envían acciones a Home Assistant.
 - [ ] Ejecutar `npm run dev`, `npm run build` y Docker Compose sin Emscripten ni `packages/design-system/build.sh`.
 - [ ] Comparar el contrato consumido por React con `panelModel()` y compilar el ejemplo de firmware en copia temporal. La validación física en la Waveshare sigue pendiente.
+
+## Catálogo web y regresión visual
+
+- [x] Validar las fixtures y el contrato React con las tablas de `panelModel()` mediante `npm test`.
+- [x] Construir Studio con `npm run build` y construir el catálogo estático para las pruebas de Chromium.
+- [x] Validar y compilar el ejemplo de la Waveshare 7B con ESPHome 2026.12.0 en una copia temporal con datos ficticios.
+- [x] Ejecutar las ocho pruebas de interacción y generar las 204 capturas de revisión en Chromium con el catálogo aislado.
+- [x] Aprobar las capturas de revisión, generar las 204 baselines en Playwright 1.63.0 sobre Linux amd64 con Node 24.14.0 y activar la comparación visual en el trabajo `catalog` de CI.
+- [x] Repetir tres veces la suite del catálogo en el contenedor fijado con las baselines aprobadas. Pasaron los 636 casos.
+- [x] Comprobar que un cambio de color deliberado en una copia temporal produce un diff y hace fallar la comparación visual de Luz.
+- [x] Verificar el piloto de Luz en Astro con la misma muestra RGB en el catálogo, el configurador y el simulador. Comprobar la apertura del detalle, los ajustes locales y el retorno al borrador desde el catálogo.
+- [x] Ejecutar las 10 pruebas de interacción y las 204 comparaciones visuales con el piloto de Luz en el contenedor Linux de CI. Validar y compilar el ejemplo 7B con ESPHome 2026.12.0 en una copia temporal.
+- [x] Verificar los cinco módulos del catálogo con 11 pruebas de interacción y 204 comparaciones visuales en el contenedor Linux de CI. Probar Luz, Clima, Temperatura y Humedad también en el editor y el simulador con los mismos datos ficticios. Validar y compilar el ejemplo 7B en una copia temporal tras la migración.
+- [ ] Con una revisión autorizada en la 7B, comprobar imagen, manejo táctil y controles en la pantalla física.

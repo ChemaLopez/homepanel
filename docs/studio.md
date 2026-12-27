@@ -21,9 +21,11 @@ La compilación del firmware sigue usando ESPHome según la guía de validación
 
 ## Catálogo de componentes
 
-Abre **Catálogo de componentes** para consultar Luz, Clima, Temperatura y Humedad genéricos. Prueba sus controles y estados de muestra con datos locales.
+Abre **Catálogo de componentes** para consultar Luz, Clima, Temperatura, Humedad y Ventana con datos ficticios. Elige un estado y prueba las composiciones de Inicio y Habitaciones. Cada cuadrícula permite revisar los 32 tamaños y Habitaciones incluye Compacta, Vertical y Completa en modo automático. Ventana muestra su lectura en Habitaciones. **Escala 1:1** conserva las dimensiones lógicas del panel y habilita el desplazamiento horizontal cuando falta espacio.
 
-El catálogo usa componentes React puros y muestra muestras de encendido, modos, lecturas cero y falta de disponibilidad. Sus controles solo cambian la vista local. **Añadir al diseño** incorpora el componente genérico al borrador conservado y vuelve al configurador para enlazar una entidad compatible de Home Assistant. No muestra tarjetas de dispositivos concretos como impresoras o aspiradores.
+Pulsa una tarjeta de Luz o Clima para abrir el detalle lateral. **Ver detalle** abre la misma vista directamente y conserva el estado elegido en la URL. La flecha, el área exterior y Escape vuelven a la ficha. Temperatura, Humedad y Ventana muestran sus lecturas en la propia tarjeta. Los controles aplican cambios exclusivamente a la muestra local.
+
+**Añadir al diseño** incorpora Luz, Clima, Temperatura o Humedad al borrador y vuelve al configurador para enlazar la entidad. Consulta las [pruebas y el procedimiento de aprobación visual](../tests/visual/catalog/README.md) para revisar cambios en el catálogo.
 
 | [Inicio](images/minimal.png) | [Salón](images/minimal-salon.png) |
 | --- | --- |
@@ -31,15 +33,15 @@ El catálogo usa componentes React puros y muestra muestras de encendido, modos,
 
 Las pestañas superiores cambian de habitación. La distribución automática reparte hasta cuatro dispositivos por página. Para cambiar el tamaño, despliega el equipo en **Inventario** y elige **Tamaño en habitación**. En una estancia personalizada, las tarjetas sin tamaño explícito ocupan 4 × 2. Al recuperar **Automático** en todas las tarjetas, vuelven a crecer según el espacio disponible.
 
-En Inicio y en cada habitación, las tarjetas del borde pertenecen a la página contigua. Desliza a la izquierda para avanzar o a la derecha para volver. Pulsa **Inicio** para ir a la primera página. El desplazamiento se bloquea mientras hay un detalle abierto. Los detalles se abren en el lateral derecho sobre la pantalla de origen, sin animación. Pulsa la flecha, toca fuera del detalle o usa Escape en el navegador para volver.
+En la pantalla 7B, las tarjetas del borde de Inicio y Habitaciones pertenecen a la página contigua. Desliza a la izquierda para avanzar o a la derecha para volver. Pulsa **Inicio** para ir a la primera página. El desplazamiento se bloquea mientras hay un detalle abierto. Los detalles se abren en el lateral derecho sobre la pantalla de origen, sin animación. Pulsa la flecha o toca fuera del detalle para volver.
 
 Los sensores muestran el estado directamente. Un sensor ambiental con temperatura y humedad ocupa una sola plaza y muestra dos lecturas con los iconos de Inicio. La ventana indica si está abierta o cerrada. Para cambiar el estado de un enchufe sencillo, pulsa su interruptor en Inicio o en la habitación. El resto de la tarjeta es informativo. Las regletas conservan el detalle para elegir cada toma.
 
-| [Clima](images/minimal-clima.png) | [Luces](images/minimal-luces.png) |
-| --- | --- |
-| ![Termostato sobre Inicio](images/minimal-clima.png) | ![Ajuste de brillo sobre Salón](images/minimal-luces.png) |
+| [Clima en frío](images/minimal-clima-frio.png) | [Clima en calor](images/minimal-clima-calor.png) | [Luz RGB](images/minimal-luces.png) |
+| --- | --- | --- |
+| ![Termostato en frío](images/minimal-clima-frio.png) | ![Termostato en calor](images/minimal-clima-calor.png) | ![Rueda de color y brillo](images/minimal-luces.png) |
 
-Estas dos vistas son las referencias aprobadas de Minimal. En **Pantallas** prueba el enchufe desde Inicio y comprueba su estado en Cocina. Añade una tarea y comprueba el contador. **Escala 1:1** muestra los 1024 × 600 píxeles de la pantalla.
+Las capturas de `docs/images/` son la referencia visual de Minimal. Las [muestras de Luz](images/catalogo-ejemplo-luces.png) y [Ventana](images/minimal-ventanas.png) documentan la composición en varios tamaños y contextos.
 
 ### Impresora, router y aspirador
 

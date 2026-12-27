@@ -39,8 +39,7 @@ const base = z.object({
   selection: legacy.optional(),
 })
 
-/** Un documento mínimo también puede declarar solo los enlaces, sin inventario previo. */
-export const panelDocument = base
+const normalizedDocument = base
   .transform((d) => {
     if (d.selection) return { ...d, selection: d.selection }
     const ids = new Set(
@@ -63,6 +62,8 @@ export const panelDocument = base
       } as PanelConfig,
     }
   })
+
+const documentSchema = (allowUnbound: boolean) => normalizedDocument
   .superRefine((d, ctx) => {
     const error = (message: string) => ctx.addIssue({ code: 'custom', message })
     const pages = new Set(d.pages.map((p) => p.id))
@@ -79,13 +80,13 @@ export const panelDocument = base
         const domain = definitions[c.type][1]
         const b = source(c)
         const entity = d.selection.devices.find((e) => e.id === b?.entityId)
-        if (
+        const blank = allowUnbound && Object.keys(c.bindings).length === 0
+        if (!blank && (
           Object.keys(c.bindings).length !== (domain ? 1 : 0) ||
           (domain === 'todo'
             ? b?.entityId !== d.selection.todo
             : domain && (!entity || !compatible(c.type, entity)))
-        )
-          error('Vinculación incompatible con ' + c.type)
+        )) error('Vinculación incompatible con ' + c.type)
         if (
           b?.attribute &&
           (b.attribute === 'brightness' ? entity?.domain !== 'light' : entity?.domain !== 'climate')
@@ -98,6 +99,11 @@ export const panelDocument = base
       }
     }
   })
+
+/** Un documento mínimo también puede declarar solo los enlaces, sin inventario previo. */
+export const panelDocument = documentSchema(false)
+/** Una copia de trabajo puede contener tarjetas pendientes de vincular a una entidad. */
+export const workingPanelDocument = documentSchema(true)
 export type PanelDocument = z.infer<typeof panelDocument>
 
 /** Conserva la selección completa en Habitaciones y reparte los favoritos por páginas. */

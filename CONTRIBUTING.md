@@ -12,7 +12,7 @@ git diff --check
 git diff --cached --check
 ```
 
-La compilación incluye el [visor LVGL](packages/design-system/README.md) y sus pruebas de píxeles. Comprueba tipos en los cuatro paquetes, genera el editor Vite y construye el servidor Astro. Para cambios de interfaz revisa el recorrido en [Studio](docs/studio.md). Comprueba que los cambios en el simulador quedan en el navegador.
+La compilación comprueba los tipos y construye Studio con Astro y React. Para cambios de interfaz, revisa el recorrido en [Studio](docs/studio.md). La [regresión visual del catálogo](tests/visual/catalog/README.md) usa un servidor estático con componentes React y datos ficticios.
 
 ## Validar el firmware en una copia temporal
 

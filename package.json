@@ -10,6 +10,7 @@
     "packages/*"
   ],
   "scripts": {
+    "lint": "eslint \"**/*.{js,mjs,cjs,jsx,ts,tsx,astro}\"",
     "test": "node --test --test-isolation=none tests/*.test.mjs",
     "build": "npm run typecheck && npm run build -w @homepanel/api",
     "typecheck": "npm run typecheck --workspaces",
@@ -17,10 +18,23 @@
     "dev": "npm run dev -w @homepanel/api",
     "worker": "node --env-file-if-exists=.env apps/worker/src/main.ts",
     "setup": "node apps/worker/src/setup.ts",
-    "setup:local": "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && npm run setup"
+    "setup:local": "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt && npm run setup",
+    "catalog:visual:serve": "astro build --config tests/visual/catalog/astro.config.mjs && node tests/visual/catalog/serve.mjs",
+    "test:visual:catalog": "playwright test -c tests/visual/catalog/playwright.config.ts --update-snapshots=none",
+    "test:visual:catalog:interaction": "npm run test:visual:catalog -- interactions.spec.ts",
+    "test:visual:catalog:review": "CATALOG_REVIEW=1 npm run test:visual:catalog -- tiles.spec.ts details.spec.ts",
+    "test:visual:catalog:baseline": "playwright test -c tests/visual/catalog/playwright.config.ts --update-snapshots=all",
+    "test:visual:catalog:update": "playwright test -c tests/visual/catalog/playwright.config.ts --update-snapshots=changed"
   },
   "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@playwright/test": "1.63.0",
     "@types/node": "^24",
-    "typescript": "5.9.3"
+    "eslint": "^9.39.5",
+    "eslint-plugin-astro": "~1.5.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.77.0"
   }
 }

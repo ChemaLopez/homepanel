@@ -34,7 +34,9 @@ La API consulta la última publicación completada del panel activo mediante `GE
 
 [panelModel](../packages/schema/src/render.ts) produce las tablas de entidades, tarjetas, posiciones y suscripciones. ESPHome las inicializa en C++ para LVGL. React renderiza el catálogo y el simulador general desde las definiciones compartidas; sus controles solo alteran valores locales. El borrador activo se conserva al navegar entre el configurador y el catálogo.
 
-Luz, Temperatura, Humedad y Clima usan [componentes React](../packages/design-system/src/cards.ts) para el catálogo, Inicio, Habitaciones y el simulador general. Su contrato compartido alimenta la geometría, iconos, tipografía, colores, estados y acciones que el generador entrega a LVGL. Los [detalles React](../packages/design-system/src/details.tsx) y el firmware comparten la [geometría de controles](../packages/design-system/src/detail-layout.ts). `build.sh` y el visor WebAssembly ya no forman parte del arranque ni de la compilación de Astro.
+El [registro del catálogo](../apps/api/src/entities/registry.ts) monta Luz, Clima, Temperatura, Humedad y Ventana dentro de una isla React. Cada módulo exporta el esquema, el tile, el detalle cuando corresponde y las muestras. Los detalles de Luz y Clima reciben el estado normalizado y comunican las acciones al catálogo, que actualiza la muestra local. Temperatura, Humedad y Ventana presentan lecturas. Ambiente reúne las dos lecturas del sensor en una plaza. El configurador y el simulador general usan los [componentes React del panel](../packages/design-system/src/cards.ts).
+
+El contrato portable alimenta la geometría, iconos, tipografía, colores, estados y acciones que el generador entrega a LVGL. Los detalles React y el firmware comparten la [geometría de controles](../packages/schema/src/detail-layout.ts). El catálogo se puede construir [como sitio estático aislado](../tests/visual/catalog/README.md) para comprobar las mismas vistas con fixtures. La compilación de Astro usa React y los recursos web del panel.
 
 ## En la pantalla
 

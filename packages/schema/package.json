@@ -6,11 +6,13 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@homepanel/design-system": "*",
     "zod": "4.6.7"
   },
   "exports": {
     ".": "./src/index.ts",
+    "./reading-layout": "./src/reading-layout.ts",
+    "./detail-layout": "./src/detail-layout.ts",
+    "./room-card": "./src/room-card.ts",
     "./domain/*": "./src/domain/*"
   }
 }

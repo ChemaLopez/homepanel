@@ -1,4 +1,4 @@
-import { climateDetail, lightDetail, lightPresets } from '@homepanel/design-system'
+import { climateDetail, lightDetail, lightPresets } from '@homepanel/schema/detail-layout'
 import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 import type { Settings } from './settings.ts'
 import { stringify } from 'yaml'

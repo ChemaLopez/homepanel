@@ -1,12 +1,66 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { dirname, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import ts from 'typescript'
 import { catalogCard, climateDetail, lightDetail, roomReadingFace } from '@homepanel/design-system'
-import { exampleDocument, panelDocument, panelModel, readingCardProps, samplePage } from '@homepanel/schema'
+import { catalogExample, catalogItems, exampleDocument, panelDocument, panelModel, readingCardProps, roomAppearance, samplePage, simulateCatalogAction, workingPanelDocument } from '@homepanel/schema'
+import { cards, hasDetail } from '@homepanel/schema/domain/card.ts'
 import { generate } from '../apps/api/src/modules/generator/generate.ts'
 import { readSettings } from '../apps/api/src/modules/generator/settings.ts'
 import { persistWorkingCopy, restoreWorkingCopy, useEditor } from '../apps/api/src/features/landing/components/store/editor.ts'
+import { LightConfigSchema as lightConfig } from '../apps/api/src/entities/light/light.contract.ts'
+import { LightFixture as lightFixture } from '../apps/api/src/entities/light/light.fixtures.ts'
+import { lightHomeReading, normalizeLightState } from '../apps/api/src/entities/light/light.logic.ts'
+import { ClimateConfigSchema as climateConfig } from '../apps/api/src/entities/climate/climate.contract.ts'
+import { ClimateFixture as climateFixture } from '../apps/api/src/entities/climate/climate.fixtures.ts'
+import { normalizeClimateState as normalizeClimate, climateStepTemperature } from '../apps/api/src/entities/climate/climate.logic.ts'
+import { TemperatureConfigSchema as temperatureConfig } from '../apps/api/src/entities/temperature/temperature.contract.ts'
+import { TemperatureFixture as temperatureFixture } from '../apps/api/src/entities/temperature/temperature.fixtures.ts'
+import { HumidityConfigSchema as humidityConfig } from '../apps/api/src/entities/humidity/humidity.contract.ts'
+import { HumidityFixture as humidityFixture } from '../apps/api/src/entities/humidity/humidity.fixtures.ts'
+import { WindowConfigSchema as windowConfig } from '../apps/api/src/entities/window/window.contract.ts'
+import { WindowFixture as windowFixture } from '../apps/api/src/entities/window/window.fixtures.ts'
+
+test('Las entidades de Astro mantienen sus dependencias dentro de su carpeta y shared', () => {
+  const root = fileURLToPath(new URL('../apps/api/src/entities/', import.meta.url))
+  for (const entry of readdirSync(root, { recursive: true })) {
+    if (!/\.(ts|tsx|css)$/.test(entry) || entry === 'registry.ts') continue
+    const [folder] = entry.split(sep)
+    const file = join(root, entry)
+    const code = readFileSync(file, 'utf8')
+    if (entry.endsWith('.css')) {
+      assert(entry.endsWith('.module.css'), entry)
+      assert.doesNotMatch(code, /@import\b|:global\b/, entry)
+      continue
+    }
+
+    const source = ts.createSourceFile(file, code, ts.ScriptTarget.Latest, true)
+    function checkImport(specifier) {
+      assert(specifier && ts.isStringLiteralLike(specifier), `Importación no literal en ${entry}`)
+      const { text } = specifier
+      if (text.startsWith('.')) {
+        const [targetFolder] = relative(root, realpathSync(resolve(dirname(file), text))).split(sep)
+        assert(targetFolder === folder || targetFolder === 'shared', `${entry} → ${text}`)
+      } else {
+        const sharedContract = folder === 'shared' && /^@homepanel\/schema(?:\/|$)/.test(text)
+        assert(text === 'react' || sharedContract, `${entry} → ${text}`)
+      }
+    }
+    function visit(node) {
+      if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier)
+        checkImport(node.moduleSpecifier)
+      if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) checkImport(node.argument.literal)
+      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) checkImport(node.arguments[0])
+      assert(!ts.isImportEqualsDeclaration(node), `Usa importaciones ESM en ${entry}`)
+      ts.forEachChild(node, visit)
+    }
+    visit(source)
+  }
+})
 
 test('El catálogo puede añadir componentes genéricos sin enlazarlos a una entidad', () => {
   const doc = panelDocument.parse({ id: 'draft', name: 'Borrador', version: 3, hardware: 'waveshare-7b', homePage: 'home', pages: [{ id: 'home', name: 'Inicio', components: [] }] })
@@ -26,6 +80,9 @@ test('El borrador genérico sobrevive a la navegación entre catálogo y configu
     const doc = panelDocument.parse({ id: 'draft', name: 'Borrador', version: 3, hardware: 'waveshare-7b', homePage: 'home', pages: [{ id: 'home', name: 'Inicio', components: [] }] })
     useEditor.setState({ doc, page: 'home', past: [], future: [], note: '', selected: undefined })
     useEditor.getState().addUnbound('light-card')
+    const draft = useEditor.getState().doc
+    assert.equal(workingPanelDocument.safeParse(draft).success, true)
+    assert.equal(panelDocument.safeParse(draft).success, false)
     persistWorkingCopy()
     useEditor.setState({ doc, page: 'home', note: '' })
     assert.equal(restoreWorkingCopy(), true)
@@ -38,12 +95,14 @@ test('El borrador genérico sobrevive a la navegación entre catálogo y configu
 
 test('Las tarjetas React y LVGL comparten las caras de Inicio en los 32 tamaños', () => {
   const doc = exampleDocument()
-  for (const kind of ['light-card', 'temperature', 'humidity', 'climate']) {
+  const configs = { 'light-card': lightConfig, temperature: temperatureConfig, humidity: humidityConfig, climate: climateConfig }
+  for (const [kind, parseConfig] of Object.entries(configs)) {
     const source = doc.pages.flatMap((page) => page.components).find((card) => card.type === kind)
     assert(source, kind)
     for (let columns = 1; columns <= 8; columns++) {
       for (let rows = 1; rows <= 4; rows++) {
         const card = { ...source, layout: { column: 0, row: 0, columns, rows } }
+        assert.deepEqual(parseConfig.parse(card), card)
         const sample = samplePage(doc, card)
         const props = readingCardProps(card)
         const view = catalogCard(kind)(props).props
@@ -85,4 +144,50 @@ test('Las caras de Habitaciones proceden del contrato React en todos sus tamaño
     }
     assert(migrated >= 4)
   }
+})
+
+test('Las muestras tipadas conservan capacidades, lecturas cero y acciones locales', () => {
+  const fixtures = { luz: lightFixture, clima: climateFixture, temperatura: temperatureFixture, humedad: humidityFixture, ventana: windowFixture }
+  for (const item of catalogItems) {
+    const exampleFor = fixtures[item.id]
+    for (const { id } of item.states) {
+      const example = exampleFor(id)
+      const portable = catalogExample(item, id)
+      assert.deepEqual(example, exampleFor(id))
+      assert.deepEqual(example.entity, portable.entity)
+      assert.deepEqual(example.tile, portable.tile)
+      assert.equal(example.offline, portable.offline)
+      assert.equal(example.initialTab, portable.initialTab)
+    }
+  }
+  const rgb = lightFixture('rgb')
+  assert.equal(lightConfig.safeParse({ ...rgb.tile, type: 'climate' }).success, false)
+  assert.deepEqual(rgb.entity.rgb_color, [255, 145, 54])
+  assert.equal(rgb.entity.brightness, 204)
+  assert.deepEqual(lightFixture('solo-brillo').entity.controls, ['brightness'])
+  assert.equal(lightFixture('blancos').initialTab, 'color_temp_kelvin')
+  assert.equal(simulateCatalogAction(rgb.entity, { type: 'brightness', value: 0 }).brightness, 0)
+  assert.equal(rgb.entity.brightness, 204)
+  assert.equal(lightFixture('no-disponible').entity.state, 'unavailable')
+  assert.equal(lightFixture('sin-conexion').offline, true)
+  const zero = normalizeLightState(simulateCatalogAction(rgb.entity, { type: 'brightness', value: 0 }), false)
+  assert.equal(lightHomeReading({ ...rgb.tile, bindings: { entity: { entityId: rgb.entity.id, attribute: 'brightness' } } }, zero), '0 %')
+  assert.equal(normalizeLightState(lightFixture('no-disponible').entity, false).status, 'unavailable')
+  assert.equal(normalizeLightState(rgb.entity, true).status, 'offline')
+
+  const climate = climateFixture('calor')
+  assert.equal(climate.entity.state, 'heat')
+  assert.equal(climate.entity.current_temperature, 0)
+  assert.equal(simulateCatalogAction(climate.entity, { type: 'temperature', value: 22.5 }).temperature, 22.5)
+  const thermostat = normalizeClimate(climate.entity, false, cards({ devices: [climate.entity] })[0])
+  assert.equal(thermostat.ambient, '0°C')
+  assert.equal(climateStepTemperature(thermostat, thermostat.temperature, 1), 22.5)
+  assert.equal(climateStepTemperature(thermostat, thermostat.max, 1), thermostat.max)
+
+  const window = windowFixture('cerrada')
+  assert.equal(windowConfig.safeParse(window.tile).success, true)
+  const contact = cards({ devices: [window.entity] })[0]
+  assert.equal(contact.kind, 'contact')
+  assert.equal(hasDetail(contact), false)
+  assert.equal(roomAppearance(contact, 0, 4).picture, 'hero_window')
 })

@@ -1,22 +1,8 @@
 ---
-import PageLayout from '../layouts/PageLayout.astro'
-import StudioHeader from '../layouts/StudioHeader.astro'
-import { GenericCatalogCard } from '../features/landing/components/GenericCatalog'
+import CatalogPage from '../features/landing/CatalogPage.astro'
+import { StudioCatalog } from '../features/landing/components/GenericCatalog'
 ---
 
-<PageLayout title="Catálogo de componentes · HomePanel Studio">
-  <StudioHeader active="catalog" />
-  <main class="component-catalog">
-    <header class="catalog-intro">
-      <p class="eyebrow">COMPONENTES COMPARTIDOS · REACT Y LVGL 7B</p>
-      <h1>Catálogo de componentes</h1>
-      <p>Prueba controles locales y consulta estados de muestra. Al añadir uno, vuelve al configurador para enlazarlo con Home Assistant.</p>
-    </header>
-    <div class="catalog-grid">
-      <GenericCatalogCard client:load type="light-card" />
-      <GenericCatalogCard client:load type="climate" />
-      <GenericCatalogCard client:load type="temperature" />
-      <GenericCatalogCard client:load type="humidity" />
-    </div>
-  </main>
-</PageLayout>
+<CatalogPage>
+  <StudioCatalog client:load />
+</CatalogPage>

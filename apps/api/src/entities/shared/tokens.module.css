@@ -1,0 +1,9 @@
+.theme {
+  --entity-font: Panel, sans-serif;
+  --entity-focus: var(--color-primary, #61e5cb);
+  --entity-detail-bg: var(--color-detail-panel, #0b1622);
+  --entity-radius-small: 12px;
+  --entity-radius-large: 20px;
+  --entity-padding-compact: 4px 5px;
+  --entity-shadow: none;
+}

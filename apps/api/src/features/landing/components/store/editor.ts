@@ -8,6 +8,7 @@ import {
   definitions,
   fits,
   panelDocument,
+  workingPanelDocument,
   source,
   vacant,
   type Kind,
@@ -202,7 +203,7 @@ export function restoreWorkingCopy() {
     const raw = window.sessionStorage.getItem(workingCopyKey)
     if (!raw) return false
     const saved = JSON.parse(raw) as { doc: unknown; page?: string }
-    const doc = panelDocument.parse(saved.doc)
+    const doc = workingPanelDocument.parse(saved.doc)
     useEditor.setState({ doc, page: doc.pages.some((page) => page.id === saved.page) ? saved.page! : doc.homePage, selected: undefined, note: 'Cambios sin guardar' })
     return true
   } catch {

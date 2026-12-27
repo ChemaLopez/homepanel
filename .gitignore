@@ -26,3 +26,8 @@ apps/api/public/studio/
 
 /.cache/
 /packages/design-system/dist/
+
+/tests/visual/catalog/cache/
+/tests/visual/catalog/dist/
+/tests/visual/catalog/results/
+/tests/visual/catalog/site/.astro/
