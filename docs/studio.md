@@ -21,11 +21,13 @@ La compilación del firmware sigue usando ESPHome según la guía de validación
 
 ## Catálogo de componentes
 
-Abre **Catálogo de componentes** para consultar Luz, Clima, Temperatura, Humedad, Ventana y Router X50 con datos ficticios. Elige un estado y prueba las composiciones de Inicio y Habitaciones. Cada cuadrícula permite revisar los 32 tamaños y Habitaciones incluye Compacta, Vertical y Completa en modo automático. Ventana muestra su lectura en Habitaciones. **Escala 1:1** conserva las dimensiones lógicas del panel y habilita el desplazamiento horizontal cuando falta espacio.
+Abre **Catálogo de componentes** para consultar Luz, Clima, Temperatura, Humedad, Ventana, Router e Impresora con datos ficticios. Elige un estado y prueba las composiciones de Inicio y Habitaciones. Cada cuadrícula permite revisar los 32 tamaños y Habitaciones incluye Compacta, Vertical y Completa en modo automático. Ventana muestra su lectura en Habitaciones. **Escala 1:1** conserva las dimensiones lógicas del panel y habilita el desplazamiento horizontal cuando falta espacio.
 
 Pulsa una tarjeta de Luz o Clima para abrir el detalle lateral. **Ver detalle** abre la misma vista directamente y conserva el modo elegido en la URL. La flecha, el área exterior y Escape vuelven a la ficha. Temperatura, Humedad y Ventana muestran sus lecturas en la propia tarjeta. Los controles de Luz y Clima aplican cambios exclusivamente a la muestra local.
 
-En **Router X50**, pulsa **Ver lecturas reales** para consultar en solo lectura el estado WAN y las velocidades UPnP. Studio reutiliza la sesión de Inventario o abre la conexión del servidor configurada en `.env`. La tarjeta del X50 empieza en 2 × 2 tanto en el catálogo como en el panel LVGL. El estado WAN, la bajada y la subida se leen en la propia tarjeta. **Ver muestra** recupera los datos ficticios.
+En **Router**, pulsa **Ver lecturas reales** para consultar en solo lectura el estado WAN y las velocidades UPnP del router compatible. Studio reutiliza la sesión de Inventario o abre la conexión del servidor configurada en `.env`. La tarjeta del router empieza en 2 × 2 tanto en el catálogo como en el panel LVGL. El estado WAN, la bajada y la subida se leen en la propia tarjeta. **Ver muestra** recupera los datos ficticios.
+
+**Impresora** muestra el estado de conexión o impresión y los niveles de los cartuchos negro y tricolor dentro de la propia tarjeta. La muestra incluye tinta baja y pérdida de conexión.
 
 **Añadir al diseño** incorpora Luz, Clima, Temperatura o Humedad al borrador y vuelve al configurador para enlazar la entidad. Consulta las [pruebas y el procedimiento de aprobación visual](../tests/visual/catalog/README.md) para revisar cambios en el catálogo.
 
@@ -77,7 +79,7 @@ Desde otro ordenador abre `ssh -N -L 4173:127.0.0.1:4173 usuario@servidor` y ent
 
 ## Flujo de llamadas
 
-El [editor](../apps/api/src/features/landing/components/main.tsx) recibe el catálogo compartido y consulta la [sesión WebSocket](../apps/api/src/modules/home-assistant/session.ts) cada cinco segundos. Los cambios en memoria pertenecen a Zustand. Al guardar, la [ruta Astro](../apps/api/src/pages/api/[...path].ts) comprueba el identificador, migra el documento y elimina estados transitorios. El [repositorio](../apps/api/src/database/repository.ts) registra la revisión en SQLite.
+El [editor](../apps/api/src/configurator/ConfiguratorPage.tsx) recibe el catálogo compartido y consulta el inventario cada cinco segundos mediante el [cliente HTTP](../apps/api/src/api-client/api.ts). La [sesión WebSocket](../apps/api/src/modules/home-assistant/session.ts) mantiene esos datos en el servidor. Los cambios en memoria pertenecen a Zustand. Al guardar, la [ruta Astro](../apps/api/src/pages/api/[...path].ts) comprueba el identificador, migra el documento y elimina estados transitorios. El [repositorio](../apps/api/src/database/repository.ts) registra la revisión en SQLite.
 
 Cada trabajo de validación, compilación o publicación obtiene su revisión antes de entrar en la [cola](../apps/api/src/modules/publishing/queue.ts). El [generador](../apps/api/src/modules/generator/generate.ts) convierte los índices en tablas C++ dentro del YAML. El [worker](../apps/worker/src/jobs/execute.ts) conserva el proyecto y la caché en `.studio/project`. Astro lee los artefactos por identificador y reenvía eventos persistidos por SSE. Si Astro se interrumpe, el trabajo en curso queda marcado como fallido al arrancar. Comprueba la placa antes de repetir una transferencia.
 

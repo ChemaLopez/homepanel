@@ -124,10 +124,37 @@ for (const [item, state, reading] of [
     const automatic = page.locator('[data-capture="automatico"]')
     await control.selectOption(state)
     await expect(automatic.getByText(reading, { exact: true })).toHaveCount(3)
+    if (item === 'ventana') {
+      await expect(page).toHaveURL(/\/catalogo\/ventana\?.*estado=abierta/)
+      const scale = page.getByRole('button', { name: 'Escala 1:1' })
+      await scale.click()
+      await expect(scale).toHaveAttribute('aria-pressed', 'true')
+      await expect(automatic.locator('.catalog-scale').last()).toHaveCSS('overflow-x', 'auto')
+    }
     await control.selectOption('sin-conexion')
     await expect(automatic.getByText('Sin conexión', { exact: true })).toHaveCount(3)
   })
 }
+
+test.describe('SSR de Ventana', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('el enlace del catálogo sirve la ficha y su estado sin JavaScript', async ({ page }) => {
+    await page.goto('/catalogo')
+    await page.getByRole('link', { name: 'Ventana', exact: true }).click()
+    await expect(page).toHaveURL(/\/catalogo\/ventana$/)
+    await expect(page.getByRole('link', { name: 'Ventana', exact: true })).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('astro-island')).toHaveCount(1)
+    await expect(page.locator('astro-island').getByRole('heading', { name: 'Ventana', exact: true })).toBeVisible()
+    await expect(page.locator('[data-capture="automatico"]').getByText('Cerrada', { exact: true })).toHaveCount(3)
+
+    await page.goto('/catalogo/ventana?estado=abierta&superficie=habitaciones&filas=2')
+    await expect(page.getByRole('combobox', { name: 'Estado de muestra' })).toHaveValue('abierta')
+    await expect(page.locator('.catalog-sizes')).toHaveAttribute('open', '')
+    await expect(page.locator('[data-capture="habitaciones-2"]').getByText('Abierta', { exact: true })).toHaveCount(8)
+    await expect(page.locator('[data-capture="habitaciones-1"], [data-capture="automatico"]')).toHaveCount(0)
+  })
+})
 
 test('muestra las 32 medidas lógicas de cada cuadrícula y las tres automáticas', async ({ page }) => {
   await openCatalog(page, { entidad: 'luz', superficie: 'inicio' })
@@ -147,13 +174,15 @@ test('muestra las 32 medidas lógicas de cada cuadrícula y las tres automática
   await expect(auto.locator('[data-size="completa"] .catalog-tile')).toHaveCSS('width', '1016px')
 })
 
-test('el X50 conserva el estado en el tile compacto y muestra el tráfico al ganar espacio', async ({ page }) => {
+test('el Router conserva el estado en el tile compacto y muestra el tráfico al ganar espacio', async ({ page }) => {
   for (const superficie of ['inicio', 'habitaciones']) {
     await openCatalog(page, { entidad: 'router', superficie })
+    await expect(page.getByRole('heading', { name: 'Router', exact: true })).toBeVisible()
     const grid = page.locator('.catalog-sizes')
     await expect(grid.locator('[data-size]')).toHaveCount(21)
     const smallest = grid.locator('[data-size="2x2"]')
     const largest = grid.locator('[data-size="8x4"]')
+    await expect(smallest.getByText('Router', { exact: true })).toBeVisible()
     await expect(smallest.getByText('Conectado', { exact: true })).toBeVisible()
     await expect(smallest.getByText('824 KiB/s')).toBeVisible()
     await expect(largest.getByText('824 KiB/s')).toBeVisible()
@@ -165,7 +194,7 @@ test('el X50 conserva el estado en el tile compacto y muestra el tráfico al gan
   await expect(auto.getByText('0 KiB/s', { exact: true })).toHaveCount(6)
 })
 
-test('el tráfico aprovecha el ancho y la altura de los tiles grandes del X50', async ({ page }) => {
+test('el tráfico aprovecha el ancho y la altura de los tiles grandes del Router', async ({ page }) => {
   for (const superficie of ['inicio', 'habitaciones']) {
     await openCatalog(page, { entidad: 'router', superficie })
     for (const size of ['6x2', '7x2', '8x2', '3x3', '3x4']) {
@@ -203,7 +232,7 @@ test('el tráfico aprovecha el ancho y la altura de los tiles grandes del X50', 
   }
 })
 
-test('el X50 muestra la ficha al abrir un enlace antiguo de detalle', async ({ page }) => {
+test('el Router muestra la ficha al abrir un enlace antiguo de detalle', async ({ page }) => {
   await openCatalog(page, { entidad: 'router', vista: 'detalle' })
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Ver detalle/ })).toHaveCount(0)
@@ -211,7 +240,38 @@ test('el X50 muestra la ficha al abrir un enlace antiguo de detalle', async ({ p
   await expect(page.locator('[data-capture="inicio-destacados"] [data-size="2x2"]')).toBeVisible()
 })
 
-test('el X50 solo consulta Studio en modo real y actualiza las lecturas sin conservar valores obsoletos', async ({ page }) => {
+test('la Impresora muestra el estado y los dos cartuchos en todos sus tamaños', async ({ page }) => {
+  await openCatalog(page, { entidad: 'impresora', vista: 'detalle' })
+  await expect(page.getByRole('heading', { name: 'Impresora', exact: true })).toBeVisible()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Ver detalle/ })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Abrir detalle/ })).toHaveCount(0)
+  for (const superficie of ['inicio', 'habitaciones']) {
+    await openCatalog(page, { entidad: 'impresora', estado: 'tinta-baja', superficie })
+    const sizes = page.locator('.catalog-sizes [data-size]')
+    await expect(sizes).toHaveCount(32)
+    await expect(sizes.getByText('Conectada', { exact: true })).toHaveCount(32)
+    await expect(sizes.getByText('84 %', { exact: true })).toHaveCount(32)
+    await expect(sizes.locator('[data-cartridge="black"][data-low]').getByText('7 %', { exact: true })).toHaveCount(32)
+    for (const size of ['1x1', '2x1']) {
+      const tile = page.locator(`[data-size="${size}"] [data-layout]`)
+      expect(await tile.evaluate((element) => {
+        const bounds = element.getBoundingClientRect()
+        return [...element.querySelectorAll('[data-cartridge]')].every((ink) => {
+          const reading = ink.getBoundingClientRect()
+          return reading.bottom <= bounds.bottom - 3 && reading.right <= bounds.right
+        })
+      })).toBe(true)
+    }
+  }
+  await openCatalog(page, { entidad: 'impresora', estado: 'sin-conexion', superficie: 'automatico' })
+  const automatic = page.locator('[data-capture="automatico"]')
+  await expect(automatic.locator('[data-size]')).toHaveCount(3)
+  await expect(automatic.getByText('Sin conexión', { exact: true })).toHaveCount(3)
+  await expect(automatic.getByText('—', { exact: true })).toHaveCount(6)
+})
+
+test('el Router solo consulta Studio en modo real y actualiza las lecturas sin conservar valores obsoletos', async ({ page }) => {
   let requests = 0
   const ready = {
     status: 'ready', wan: 'on', externalIpDetected: true,
@@ -229,6 +289,7 @@ test('el X50 solo consulta Studio en modo real y actualiza las lecturas sin cons
   await page.getByRole('link', { name: 'Ver lecturas reales' }).click()
   await expect(page).toHaveURL(/fuente=ha/)
   const sample = page.locator('[data-size="compacta"]')
+  await expect(sample.getByText('Router', { exact: true })).toBeVisible()
   await expect(sample.getByText('218,5 KiB/s')).toBeVisible()
   await expect(sample.getByText('0 KiB/s')).toBeVisible()
   await expect(page.getByRole('combobox', { name: 'Estado de muestra' })).toHaveCount(0)

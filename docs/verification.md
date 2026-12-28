@@ -127,6 +127,7 @@ Con datos ficticios se comprobaron la migración, el movimiento en el lienzo, la
 
 - [x] Comprobar en Chromium el renderizado inicial, la hidratación y el visor WebAssembly en desarrollo, producción local y Docker Compose. Con datos ficticios, recorrer Inicio, Inventario, arrastre, guardado, recuperación desde Historial, catálogo y simulación de Luces y Clima.
 - [x] Validar una revisión desde Studio con el worker de Compose y seguir su resultado por SSE. Comprobar también la página y el manifiesto USB con un artefacto ficticio.
+- [x] Tras extraer la interfaz de `/usb`, comprobar en SSR un manifiesto de fábrica ficticio y las redirecciones de trabajos inválidos. Comparar en Chromium el botón y el aviso de incompatibilidad antes y después, sin abrir el puerto ni descargar un binario.
 - [x] Compilar el diseño de ejemplo para la Waveshare 7B con ESPHome 2026.12.0 en una copia temporal.
 - [ ] Tras una instalación autorizada desde Studio, comparar la misma revisión en el simulador y en la placa, y comprobar imagen, táctil y reconexión.
 
@@ -157,5 +158,8 @@ Con datos ficticios se comprobaron la migración, el movimiento en el lienzo, la
 - [x] Verificar el piloto de Luz en Astro con la misma muestra RGB en el catálogo, el configurador y el simulador. Comprobar la apertura del detalle, los ajustes locales y el retorno al borrador desde el catálogo.
 - [x] Ejecutar las 10 pruebas de interacción y las 204 comparaciones visuales con el piloto de Luz en el contenedor Linux de CI. Validar y compilar el ejemplo 7B con ESPHome 2026.12.0 en una copia temporal.
 - [x] Verificar los cinco módulos del catálogo con 11 pruebas de interacción y 204 comparaciones visuales en el contenedor Linux de CI. Probar Luz, Clima, Temperatura y Humedad también en el editor y el simulador con los mismos datos ficticios. Validar y compilar el ejemplo 7B en una copia temporal tras la migración.
+- [x] Tras reorganizar el catálogo, ejecutar las 17 pruebas de interacción, comprobar en SSR el enlace antiguo de Ventana y recuperar el borrador ficticio al volver al configurador. Usar la misma muestra RGB en catálogo, editor y simulación de Inicio y Habitaciones. Compilar el ejemplo 7B con ESPHome 2026.12.0 en una copia temporal.
+- [x] Tras mover y refactorizar el configurador en dos pasos, repetir el build y las pruebas de interacción. Comparar en el SSR la geometría y los estilos de la cabecera, el editor y el simulador, y comprobar la validación con eventos SSE de un trabajo ficticio.
+- [ ] Resolver los 36 fallos de Temperatura que ya aparecían antes de reorganizar el catálogo. En Linux amd64 con Playwright 1.63.0 y Node 24.14.0, la ejecución inicial y las dos fases de la reorganización dieron 185 casos correctos y los mismos 36 fallos. Las 12 capturas que discrepaban de las baselines fueron idénticas en las tres ejecuciones.
 - [ ] Con una revisión autorizada en la 7B, comprobar imagen, manejo táctil y controles en la pantalla física.
 - [ ] Tras una instalación autorizada, comparar en la 7B el aspecto del X50 desde 2 × 2, verificar que tocarlo conserva la página y comprobar el estado WAN, las tasas de tráfico y la recuperación tras una desconexión.

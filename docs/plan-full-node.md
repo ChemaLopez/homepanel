@@ -116,9 +116,13 @@ homepanel/
 │   ├── api/src/
 │   │   ├── pages/
 │   │   ├── layouts/
-│   │   ├── features/landing/
-│   │   │   ├── landing.astro
-│   │   │   └── components/
+│   │   ├── catalog/
+│   │   ├── configurator/
+│   │   ├── entities/
+│   │   ├── api-client/
+│   │   ├── ui/panel/
+│   │   ├── usb/UsbInstall.astro
+│   │   ├── StudioCatalogPage.tsx
 │   │   ├── modules/
 │   │   │   ├── home-assistant/
 │   │   │   ├── generator/
@@ -168,7 +172,7 @@ Fuente compartida de definiciones y reglas.
 
 Cada componente genérico nace en el Catálogo de componentes. Un contrato portable de TypeScript alimenta los componentes React puros de Astro y la implementación C++ con LVGL para el ESP32. El visor WebAssembly ya no forma parte del ciclo de Astro.
 
-### Editor en `apps/api/src/features/landing`
+### Editor en `apps/api/src/configurator`
 
 Astro renderiza Studio y React hidrata los controles que comparten el diseño en memoria.
 

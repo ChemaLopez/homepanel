@@ -31,7 +31,7 @@ Valida tamaños y estados con las [pruebas del contrato React y LVGL](../tests/r
 
 ## 3. Integrar inventario e inspector
 
-En [main.tsx](../apps/api/src/features/landing/components/main.tsx) agrega `'W'` al final de `symbols`. [editor.ts](../apps/api/src/features/landing/components/store/editor.ts) filtra la elección inicial del dispositivo y [Inspector.tsx](../apps/api/src/features/landing/components/inspector/Inspector.tsx) aplica el mismo filtro a las opciones. Añade la siguiente condición después de comprobar el dominio en `compatible` de [components.ts](../packages/schema/src/components.ts).
+En [ConfiguratorPage.tsx](../apps/api/src/configurator/ConfiguratorPage.tsx) agrega `'W'` al final de `symbols`. [editor.ts](../apps/api/src/configurator/store/editor.ts) filtra la elección inicial del dispositivo y [Inspector.tsx](../apps/api/src/configurator/inspector/Inspector.tsx) aplica el mismo filtro a las opciones. Añade la siguiente condición después de comprobar el dominio en `compatible` de [components.ts](../packages/schema/src/components.ts).
 
 ```ts
 if (kind === 'power') return entity.unit === 'W'

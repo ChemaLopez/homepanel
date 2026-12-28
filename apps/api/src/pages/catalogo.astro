@@ -1,8 +1,12 @@
 ---
-import CatalogPage from '../features/landing/CatalogPage.astro'
-import { StudioCatalog } from '../features/landing/components/GenericCatalog'
+import CatalogLayout from '../catalog/CatalogLayout.astro'
+import { windowCatalogRedirect } from '../catalog/route-params'
+import { StudioCatalogPage } from '../StudioCatalogPage'
+
+const redirect = windowCatalogRedirect(Astro.url.searchParams)
+if (redirect) return Astro.redirect(redirect, 308)
 ---
 
-<CatalogPage>
-  <StudioCatalog client:load />
-</CatalogPage>
+<CatalogLayout>
+  <StudioCatalogPage client:load />
+</CatalogLayout>

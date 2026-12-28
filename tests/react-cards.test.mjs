@@ -11,7 +11,7 @@ import { catalogExample, catalogItems, exampleDocument, panelDocument, panelMode
 import { cards, hasDetail } from '@homepanel/schema/domain/card.ts'
 import { generate } from '../apps/api/src/modules/generator/generate.ts'
 import { readSettings } from '../apps/api/src/modules/generator/settings.ts'
-import { persistWorkingCopy, restoreWorkingCopy, useEditor } from '../apps/api/src/features/landing/components/store/editor.ts'
+import { persistWorkingCopy, restoreWorkingCopy, useEditor } from '../apps/api/src/configurator/store/editor.ts'
 import { LightConfigSchema as lightConfig } from '../apps/api/src/entities/light/light.contract.ts'
 import { LightFixture as lightFixture } from '../apps/api/src/entities/light/light.fixtures.ts'
 import { lightHomeReading, normalizeLightState } from '../apps/api/src/entities/light/light.logic.ts'
@@ -25,19 +25,46 @@ import { HumidityFixture as humidityFixture } from '../apps/api/src/entities/hum
 import { WindowConfigSchema as windowConfig } from '../apps/api/src/entities/window/window.contract.ts'
 import { WindowFixture as windowFixture } from '../apps/api/src/entities/window/window.fixtures.ts'
 import { RouterMetadata } from '../apps/api/src/entities/router/router.contract.ts'
-import { RouterFixture as routerFixture, normalizeRouterState } from '../apps/api/src/entities/router/router.fixtures.ts'
+import { RouterFixture as routerFixture } from '../apps/api/src/entities/router/router.fixtures.ts'
+import { normalizeRouterState } from '../apps/api/src/entities/router/router.logic.ts'
 import { liveRouterState } from '../apps/api/src/entities/router/router.live.ts'
+import { PrinterMetadata } from '../apps/api/src/entities/printer/printer.contract.ts'
+import { PrinterFixture as printerFixture } from '../apps/api/src/entities/printer/printer.fixtures.ts'
+import { normalizePrinterState } from '../apps/api/src/entities/printer/printer.logic.ts'
 
-test('Las entidades de Astro mantienen sus dependencias dentro de su carpeta y shared', () => {
-  const root = fileURLToPath(new URL('../apps/api/src/entities/', import.meta.url))
-  for (const entry of readdirSync(root, { recursive: true })) {
-    if (!/\.(ts|tsx|css)$/.test(entry) || entry === 'registry.ts') continue
-    const [folder] = entry.split(sep)
+test('El frontend respeta las fronteras de dependencias entre sus capas', () => {
+  const root = fileURLToPath(new URL('../apps/api/src/', import.meta.url))
+  const entries = ['entities', 'catalog', 'configurator', 'ui', 'api-client'].flatMap((area) =>
+    readdirSync(join(root, area), { recursive: true }).map((entry) => join(area, entry)),
+  )
+  entries.push('StudioCatalogPage.tsx')
+  const areas = {
+    catalog: ['catalog', 'entities', 'api-client', 'ui'],
+    configurator: ['configurator', 'entities', 'api-client', 'ui'],
+    ui: ['ui'],
+    'api-client': ['api-client'],
+    'StudioCatalogPage.tsx': ['catalog', 'configurator'],
+  }
+  const packages = {
+    entities: ['react'],
+    catalog: ['react', '@homepanel/schema', '@homepanel/design-system'],
+    configurator: ['react', '@homepanel/schema', '@homepanel/design-system', '@dnd-kit/core', 'zustand'],
+    ui: ['react', '@homepanel/schema', '@homepanel/design-system'],
+    'api-client': ['@homepanel/schema', 'zod'],
+    'StudioCatalogPage.tsx': ['@homepanel/schema'],
+  }
+  const printerArt = resolve(root, '../../../firmware/assets/icons/studio/hero_printer.svg')
+  const resolveOptions = { moduleResolution: ts.ModuleResolutionKind.Bundler }
+  for (const entry of entries) {
+    if (!/\.(ts|tsx|css)$/.test(entry)) continue
+    const [area, folder] = entry.split(sep)
     const file = join(root, entry)
     const code = readFileSync(file, 'utf8')
     if (entry.endsWith('.css')) {
-      assert(entry.endsWith('.module.css'), entry)
-      assert.doesNotMatch(code, /@import\b|:global\b/, entry)
+      if (area === 'entities') {
+        assert(entry.endsWith('.module.css'), entry)
+        assert.doesNotMatch(code, /@import\b|:global\b/, entry)
+      }
       continue
     }
 
@@ -45,12 +72,26 @@ test('Las entidades de Astro mantienen sus dependencias dentro de su carpeta y s
     function checkImport(specifier) {
       assert(specifier && ts.isStringLiteralLike(specifier), `Importación no literal en ${entry}`)
       const { text } = specifier
+      const message = `${entry} → ${text}`
       if (text.startsWith('.')) {
-        const [targetFolder] = relative(root, realpathSync(resolve(dirname(file), text))).split(sep)
-        assert(targetFolder === folder || targetFolder === 'shared', `${entry} → ${text}`)
+        const [path] = text.split('?')
+        const candidate = resolve(dirname(file), path)
+        const resolved = ts.sys.fileExists(candidate) ? candidate
+          : ts.resolveModuleName(path, file, resolveOptions, ts.sys).resolvedModule?.resolvedFileName
+        assert(resolved, message)
+        const target = realpathSync(resolved)
+        const [targetArea, targetFolder, targetEntry, ...nested] = relative(root, target).split(sep)
+        if (area === 'entities') {
+          assert(targetArea === 'entities' && (targetFolder === folder || targetFolder === 'shared'), message)
+        } else {
+          assert(areas[area].includes(targetArea) || (area === 'catalog' && target === printerArt), message)
+          if (targetArea === 'entities') assert(targetEntry === 'index.ts' && nested.length === 0, message)
+        }
       } else {
-        const sharedContract = folder === 'shared' && /^@homepanel\/schema(?:\/|$)/.test(text)
-        assert(text === 'react' || sharedContract, `${entry} → ${text}`)
+        const [scope, name] = text.split('/')
+        const packageName = scope.startsWith('@') ? scope + '/' + name : scope
+        const sharedSchema = area === 'entities' && folder === 'shared' && packageName === '@homepanel/schema'
+        assert(packages[area].includes(packageName) || sharedSchema, message)
       }
     }
     function visit(node) {
@@ -58,6 +99,12 @@ test('Las entidades de Astro mantienen sus dependencias dentro de su carpeta y s
         checkImport(node.moduleSpecifier)
       if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) checkImport(node.argument.literal)
       if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) checkImport(node.arguments[0])
+      if (area !== 'api-client' && (ts.isCallExpression(node) || ts.isNewExpression(node))) {
+        const callee = node.expression
+        const name = ts.isPropertyAccessExpression(callee) ? callee.name : callee
+        if (ts.isIdentifier(name))
+          assert(!['fetch', 'EventSource', 'XMLHttpRequest'].includes(name.text), `Usa api-client desde ${entry}`)
+      }
       assert(!ts.isImportEqualsDeclaration(node), `Usa importaciones ESM en ${entry}`)
       ts.forEachChild(node, visit)
     }
@@ -152,7 +199,7 @@ test('Las caras de Habitaciones proceden del contrato React en todos sus tamaño
 test('Las muestras tipadas conservan capacidades, lecturas cero y acciones locales', () => {
   const fixtures = {
     luz: lightFixture, clima: climateFixture, temperatura: temperatureFixture,
-    humedad: humidityFixture, ventana: windowFixture, router: routerFixture,
+    humedad: humidityFixture, ventana: windowFixture, router: routerFixture, impresora: printerFixture,
   }
   for (const item of catalogItems) {
     const exampleFor = fixtures[item.id]
@@ -234,10 +281,42 @@ test('El X50 real reutiliza el estado visual y distingue velocidades pequeñas, 
     down: { value: 0.001, unit: 'KiB/s' }, up: { value: 0, unit: 'KiB/s' },
   }
   assert.deepEqual(liveRouterState(snapshot), {
-    title: 'Router X50', source: 'live', status: 'connected', disabled, externalIp: 'Detectada',
+    title: 'Router', source: 'live', status: 'connected', disabled, externalIp: 'Detectada',
     down: { value: '<0,01', unit: 'KiB/s' }, up: { value: '0', unit: 'KiB/s' },
   })
   assert.deepEqual(liveRouterState({ status: 'offline' }), {
-    title: 'Router X50', source: 'live', status: 'offline',
+    title: 'Router', source: 'live', status: 'offline',
   })
+})
+
+test('La impresora de ejemplo separa el estado de conexión de los dos niveles de tinta', () => {
+  const targets = [
+    ['lista', 'connected'], ['imprimiendo', 'printing'], ['tinta-baja', 'connected'],
+    ['detenida', 'stopped'], ['no-disponible', 'unavailable'], ['sin-conexion', 'offline'],
+  ]
+  assert.equal(PrinterMetadata.canAdd, false)
+  for (const [id, status] of targets) {
+    const example = printerFixture(id)
+    const grouped = cards({ devices: [example.entity, ...example.additionalEntities] })
+    assert.equal(grouped.length, 1)
+    const [card] = grouped
+    assert.equal(card.kind, 'printer')
+    assert.equal(card.name, 'Impresora')
+    assert.deepEqual(card.sources.map(({ entity }) => entity.metric), ['printing', 'black', 'color'])
+    assert.deepEqual(card.controls, [])
+    const state = normalizePrinterState(example.entity, example.offline, card)
+    assert.equal(state.status, status)
+    assert.deepEqual(state.ink.map(({ label }) => label), ['Negro', 'Tricolor'])
+    if (status === 'offline' || status === 'unavailable') {
+      assert.deepEqual(state.ink.map(({ level }) => level), [undefined, undefined])
+    } else {
+      assert.deepEqual(state.ink.map(({ level }) => level), [id === 'tinta-baja' ? 7 : 68, 84])
+    }
+  }
+  const example = printerFixture('lista')
+  const ink = { ...example.additionalEntities[0], name: 'Cartucho negro', state: '0' }
+  const [card] = cards({ devices: [example.entity, ink] })
+  assert.deepEqual(normalizePrinterState(example.entity, false, card).ink, [
+    { id: 'black', label: 'Cartucho negro', level: 0 },
+  ])
 })

@@ -130,7 +130,7 @@ export function includeFavorites(doc: PanelDocument) {
       type,
       id: crypto.randomUUID(),
       version: 1,
-      layout: { column: 0, row: 0, columns: 2, rows: 1 },
+      layout: { column: 0, row: 0, columns: 2, rows: type === 'router' ? 2 : 1 },
       properties: { title: card.name.slice(0, 96) },
       bindings: { entity: { entityId: d.id } },
     })

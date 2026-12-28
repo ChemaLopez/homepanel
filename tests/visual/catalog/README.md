@@ -1,6 +1,6 @@
 # Regresión visual del catálogo
 
-La compilación estática monta `/catalogo` con las vistas React que usa Studio y las fixtures de `packages/schema/src/examples.ts`. El servidor local acepta la página, sus recursos y el icono. Playwright rechaza peticiones de API y de otros orígenes.
+El servidor Astro aislado monta `/catalogo` y `/catalogo/ventana` con las vistas React de Studio y las fixtures de `packages/schema/src/examples.ts`. Playwright limita las peticiones a esas rutas y sus recursos. La ficha de Ventana también se comprueba con JavaScript desactivado.
 
 ## Revisión inicial
 

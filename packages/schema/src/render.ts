@@ -192,10 +192,10 @@ export function panelModel(config: PanelConfig, doc?: PanelDocument, roomSlots?:
         roomStyle.illustrated,
         panels.length
           ? null
-          : imageSource(roomStyle.picture, isProfile(card.kind) ? 36 : undefined),
+          : imageSource(roomStyle.picture, card.kind === 'router' ? 44 : isProfile(card.kind) ? 36 : undefined),
         start,
         placement.page,
-        isProfile(card.kind) ? imageSource('hero_' + card.kind) : null,
+        isProfile(card.kind) ? imageSource('hero_' + card.kind, card.kind === 'router' ? 110 : undefined) : null,
         roomStyle.face ? Object.values(roomStyle.face) : [],
       ]
       add('room_styles', style)

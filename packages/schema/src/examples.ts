@@ -440,18 +440,32 @@ const readingStates = (value: string, unit: string) => [
 
 type CatalogState = { id: string; label: string; value?: string; tab?: LightDetailTab }
 const routerCatalogDevice = {
-  deviceId: 'demo-x50', deviceName: 'Router X50', profile: 'router',
+  deviceId: 'demo-router', deviceName: 'Router', profile: 'router',
   areaId: 'salon', area: 'Salón',
 } as const
 const routerCatalogWan: Device = {
   ...routerCatalogDevice, controls: [], effects: [],
-  id: 'binary_sensor.demo_x50_wan', name: 'Estado WAN', domain: 'binary_sensor',
+  id: 'binary_sensor.demo_router_wan', name: 'Estado WAN', domain: 'binary_sensor',
   kind: 'connectivity', metric: 'wan', diagnostic: true, state: 'on',
 }
 const routerCatalogReadings = [
-  { id: 'sensor.demo_x50_down', name: 'Bajada', metric: 'down', kind: 'data_rate', unit: 'KiB/s', state: '824' },
-  { id: 'sensor.demo_x50_up', name: 'Subida', metric: 'up', kind: 'data_rate', unit: 'KiB/s', state: '72' },
-  { id: 'sensor.demo_x50_ip', name: 'IP externa', metric: 'external_ip', diagnostic: true, state: '192.0.2.42' },
+  { id: 'sensor.demo_router_down', name: 'Bajada', metric: 'down', kind: 'data_rate', unit: 'KiB/s', state: '824' },
+  { id: 'sensor.demo_router_up', name: 'Subida', metric: 'up', kind: 'data_rate', unit: 'KiB/s', state: '72' },
+  { id: 'sensor.demo_router_ip', name: 'IP externa', metric: 'external_ip', diagnostic: true, state: '192.0.2.42' },
+] as const
+
+const printerCatalogDevice = {
+  deviceId: 'demo-printer', deviceName: 'Impresora', profile: 'printer',
+  areaId: 'salon', area: 'Salón',
+} as const
+const printerCatalogStatus = {
+  ...printerCatalogDevice, id: 'sensor.demo_printer_status', name: 'Estado',
+  domain: 'sensor', metric: 'printing', state: 'idle',
+  controls: [], effects: [],
+} satisfies Device
+const printerCatalogReadings = [
+  { id: 'sensor.demo_printer_black', metric: 'black', name: 'Negro', state: '68' },
+  { id: 'sensor.demo_printer_color', metric: 'color', name: 'Tricolor', state: '84' },
 ] as const
 
 // El registro enumera estas lecturas, pero no aporta estados ni unidades.
@@ -483,10 +497,17 @@ export const catalogItems = [
     { id: 'abierta', label: 'Abierta', value: 'on' },
     ...unavailableStates,
   ] },
-  { id: 'router', title: 'Router X50', kind: 'router', entityId: routerCatalogWan.id, states: [
+  { id: 'router', title: 'Router', kind: 'router', entityId: routerCatalogWan.id, states: [
     { id: 'conectado', label: 'Conectado', value: 'on' },
     { id: 'sin-trafico', label: 'Conectado · sin tráfico', value: 'on' },
     { id: 'sin-wan', label: 'WAN caída', value: 'off' },
+    ...unavailableStates,
+  ] },
+  { id: 'impresora', title: 'Impresora', kind: 'printer', entityId: printerCatalogStatus.id, states: [
+    { id: 'lista', label: 'Conectada', value: 'idle' },
+    { id: 'imprimiendo', label: 'Imprimiendo', value: 'printing' },
+    { id: 'tinta-baja', label: 'Tinta negra baja', value: 'idle' },
+    { id: 'detenida', label: 'Detenida', value: 'stopped' },
     ...unavailableStates,
   ] },
 ] as const satisfies readonly { id: string; title: string; kind: Kind; entityId: string; states: readonly CatalogState[] }[]
@@ -497,14 +518,16 @@ export function catalogExample(item: CatalogItem, stateId: string) {
   const doc = exampleDocument()
   const sample: CatalogState = item.states.find((state) => state.id === stateId) ?? item.states[0]!
   const isRouter = item.id === 'router'
-  const original = isRouter ? routerCatalogWan : doc.selection.devices.find((device) => device.id === item.entityId)!
+  const isPrinter = item.id === 'impresora'
+  const original = isRouter ? routerCatalogWan : isPrinter ? printerCatalogStatus
+    : doc.selection.devices.find((device) => device.id === item.entityId)!
   const names: Partial<Record<CatalogItem['id'], string>> = {
-    luz: 'Sofá', clima: 'Clima salón', ventana: 'Ventana Dormitorio', router: 'Router X50',
+    luz: 'Sofá', clima: 'Clima salón', ventana: 'Ventana Dormitorio', router: 'Router', impresora: 'Impresora',
   }
   const name = names[item.id] ?? original.name
   let entity: Device = {
     ...original, name, alias: name, state: sample.value ?? original.state,
-    ...(isRouter ? {} : { deviceId: undefined, deviceName: undefined }),
+    ...(isRouter || isPrinter ? {} : { deviceId: undefined, deviceName: undefined }),
   }
   if (entity.domain === 'light') {
     entity = {
@@ -533,8 +556,17 @@ export function catalogExample(item: CatalogItem, stateId: string) {
     ...routerCatalogDevice, ...reading, domain: 'sensor', controls: [], effects: [],
     state: offline || entity.state !== 'on' ? 'unavailable'
       : sample.id === 'sin-trafico' && 'unit' in reading ? '0' : reading.state,
-  })) : []
+  })) : isPrinter ? printerCatalogEntities(sample.id, offline) : []
   return { doc, tile, entity, additionalEntities, offline, initialTab: sample.tab }
+}
+
+/** Muestra dos cartuchos con identificadores y niveles ficticios. */
+function printerCatalogEntities(stateId: string, offline: boolean): Device[] {
+  return printerCatalogReadings.map((reading) => ({
+    ...printerCatalogDevice, ...reading, domain: 'sensor', unit: '%', controls: [], effects: [],
+    state: offline || stateId === 'no-disponible' ? 'unavailable'
+      : stateId === 'tinta-baja' && reading.metric === 'black' ? '7' : reading.state,
+  }))
 }
 
 /** Aplica las acciones del detalle únicamente a la copia de ejemplo. */

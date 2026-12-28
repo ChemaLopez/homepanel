@@ -1,0 +1,16 @@
+---
+import PageLayout from './PageLayout.astro'
+import StudioHeader from './StudioHeader.astro'
+
+interface Props {
+  title: string
+  active?: 'configurator' | 'catalog'
+}
+
+const { title, active } = Astro.props
+---
+
+<PageLayout title={title}>
+  {active && <StudioHeader active={active} />}
+  <slot />
+</PageLayout>

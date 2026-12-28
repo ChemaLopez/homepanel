@@ -1,0 +1,48 @@
+---
+interface Props {
+  jobId: string
+}
+
+const { jobId } = Astro.props
+---
+
+<article>
+  <a href="/">← Volver a Studio</a>
+  <h1>Instalar por USB</h1>
+  <p>Conecta la Waveshare 7B por UART1. La instalación reemplazará el programa de la placa seleccionada.</p>
+  <esp-web-install-button manifest={'/api/artifacts/' + jobId + '/manifest.json'}>
+    <button slot="activate">Elegir puerto e instalar</button>
+    <span slot="unsupported">Usa un navegador con Web Serial.</span>
+  </esp-web-install-button>
+</article>
+
+<script>
+  import 'esp-web-tools/dist/install-button.js'
+</script>
+
+<style>
+  article {
+    max-width: 640px;
+    margin: 10vh auto;
+  }
+  h1 {
+    margin: 0;
+    font-size: 23px;
+    letter-spacing: -0.7px;
+  }
+  p {
+    margin: 20px 0;
+    color: var(--color-secondary);
+    font-size: 13px;
+  }
+  button {
+    background: var(--color-primary);
+    border: 1px solid var(--color-edge);
+    border-radius: 10px;
+    color: var(--color-ink);
+    padding: 8px 11px;
+    font: inherit;
+    font-weight: 650;
+    cursor: pointer;
+  }
+</style>

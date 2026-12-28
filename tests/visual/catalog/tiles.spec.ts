@@ -7,8 +7,8 @@ const surfaces = ['inicio', 'habitaciones', 'automatico'] as const
 const rows = ['1', '2', '3', '4']
 
 for (const item of catalogItems) {
-  // El X50 se captura para revisión hasta que se apruebe su aspecto.
-  if (item.id === 'router' && process.env.CATALOG_REVIEW !== '1') continue
+  // El router y la impresora se capturan en modo de revisión mientras se aprueba su aspecto.
+  if ((item.id === 'router' || item.id === 'impresora') && process.env.CATALOG_REVIEW !== '1') continue
   const contexts = surfaces.filter((surface) => item.id !== 'ventana' || surface !== 'inicio')
   for (const { id } of item.states.filter((state) => !detailOnlyStates.has(state.id))) {
     for (const surface of contexts) {
@@ -17,7 +17,10 @@ for (const item of catalogItems) {
         test(`tile ${item.id} ${id} ${name}`, async ({ page }, info) => {
           await openCatalog(page, { entidad: item.id, estado: id, superficie: surface, filas: row })
           const group = page.locator(`[data-capture="${name}"]`)
-          await expect(group.locator('[data-size]')).toHaveCount(row ? (item.id === 'router' ? 7 : 8) : 3)
+          const count = item.id === 'temperatura'
+            ? surface === 'inicio' ? 5 : row === '1' ? 5 : row === '2' ? 6 : row === '3' ? 3 : 2
+            : row ? (item.id === 'router' ? 7 : 8) : 3
+          await expect(group.locator('[data-size]')).toHaveCount(count)
           await capture(group, ['tiles', item.id, id, name], info)
         })
       }

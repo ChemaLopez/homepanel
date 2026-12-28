@@ -18,7 +18,7 @@ struct ApplianceTile {
     const int pad = wide || tall ? 20 : 14;
     const int gap = wide || tall ? 12 : 8;
     const auto *image = (hero || wide || tall ? style.hero : style.picture)();
-    const int icon = hero || wide || tall ? (wide ? 100 : tall ? 110 : 122) : 44;
+    const int icon = image->header.w;
     const int traffic_x = wide ? w * 46 / 100 : pad;
     const int traffic_y = wide ? pad : tall ? h / 2 : h - pad - 69;
     const int traffic_w = w - traffic_x - pad - (hero && !tall ? icon + gap : 0);
@@ -27,17 +27,10 @@ struct ApplianceTile {
     const int title_y = wide ? h / 2 - 30 : tall ? h / 4 - 24 : pad;
     const int heading_w = wide ? traffic_x - title_x - gap
                                : w - title_x - pad - (hero || tall ? icon + gap : 0);
-    lv_obj_set_style_bg_image_src(art, nullptr, 0);
-    if (!router_image) {
-      router_image = lv_image_create(face.box);
-      lv_obj_set_clickable(router_image, false);
-    }
-    lv_image_set_src(router_image, image);
-    lv_image_set_scale(router_image, icon * 256 / image->header.w);
-    lv_image_set_pivot(router_image, 0, 0);
-    lv_obj_set_pos(router_image, hero || tall ? w - pad - icon : pad,
+    lv_obj_set_size(art, icon, image->header.h);
+    lv_obj_set_style_bg_image_src(art, image, 0);
+    lv_obj_set_pos(art, hero || tall ? w - pad - icon : pad,
                    wide ? (h - icon) / 2 : pad);
-    show(router_image, true);
     show(face.text, true);
     lv_obj_set_width(face.text, heading_w);
     lv_obj_align(face.text, LV_ALIGN_TOP_LEFT, title_x, title_y);
@@ -84,13 +77,12 @@ struct ApplianceTile {
         }
       }
       const auto *rate_font = wide || tall ? ::hp_value->get_lv_font() : ::body_font->get_lv_font();
-      if (lv_text_get_width(value.c_str(), value.size(), rate_font, 0) > metric_w - 16)
+      if (int(value.size()) * rate_font->line_height / 2 > metric_w - 16)
         rate_font = small;
       line(value, x + 8, top + 25, metric_w - 16, color, wide || tall, rate_font);
     }
     for (int i = used; i < 9 && lines[i]; ++i) show(lines[i], false);
   }
-  lv_obj_t *router_image = nullptr;
   void line(string text, int x, int y, int width, int color,
             bool large = false, const lv_font_t *font = nullptr) {
     auto &label = lines[used++];
@@ -165,7 +157,6 @@ struct ApplianceTile {
       paint_router(c, s, w, h);
       return;
     }
-    if (router_image) show(router_image, false);
     for (auto *metric : router_metrics)
       if (metric) show(metric, false);
     bool mini = w < 220, wide = w >= 460, hero = wide && h >= 180,
@@ -199,7 +190,7 @@ struct ApplianceTile {
              v != "normal";
     };
     string status = c.summary();
-    if (connected && !printer && !router && alert("error"))
+    if (connected && !printer && alert("error"))
       status = "Error";
     if (connected && printer) {
       if (c.find("online") && value("online") == "Sin red")
@@ -221,8 +212,6 @@ struct ApplianceTile {
     if (mini) {
       if (!connected || status == "No disponible")
         status = "--";
-      else if (router)
-        status = status == "Conectado" ? "WAN" : "Sin red";
       else if (!printer && c.find("battery") && status != "Error")
         status = value("battery");
       else if (status == "Imprimiendo")
@@ -238,18 +227,8 @@ struct ApplianceTile {
            hero);
       lv_obj_set_style_text_align(lines[0], LV_TEXT_ALIGN_LEFT, 0);
       if (horizontal || h >= 174) {
-        const char *roles[] = {printer  ? "black"
-                               : router ? "down"
-                                        : "battery",
-                               printer  ? "color"
-                               : router ? "up"
-                                        : "area"};
-        const char *titles[] = {printer  ? "Negro"
-                                : router ? "Baja"
-                                         : "Bat.",
-                                printer  ? "Color"
-                                : router ? "Sube"
-                                         : "Área"};
+        const char *roles[] = {printer ? "black" : "battery", printer ? "color" : "area"};
+        const char *titles[] = {printer ? "Negro" : "Bat.", printer ? "Color" : "Área"};
         bool pair = hero && body >= 370;
         for (int i = 0; i < 2; ++i) {
           int left = pad + (horizontal ? half : pair ? i * half : 0);
@@ -258,12 +237,8 @@ struct ApplianceTile {
                     : hero     ? 100 + i * (h >= 205 ? 48 : 35)
                                : 91 + i * 43;
           int width = horizontal || pair ? half - 6 : body;
-          auto text = value(roles[i]);
-          if (router && (status == "Sin red" || status == "No disponible"))
-            text = "--";
-          line(string(titles[i]) + "  " + text, left, top, width,
-               router ? (i ? 0x61E5CB : 0x95D3FF) : s.ink);
-          if ((printer || (!router && i == 0)) && (!hero || pair || h >= 205))
+          line(string(titles[i]) + "  " + value(roles[i]), left, top, width, s.ink);
+          if ((printer || i == 0) && (!hero || pair || h >= 205))
             bar(i, c.find(roles[i]), left, top + 31, width,
                 printer ? (i ? 0x61E5CB : 0x0B1422) : s.accent);
         }
@@ -274,8 +249,7 @@ struct ApplianceTile {
           const auto &k = items[r.index].metric;
           if (&r == &c.readings[c.primary] ||
               (printer && (k == "black" || k == "color")) ||
-              (router && (k == "up" || k == "down")) ||
-              (!printer && !router && (k == "battery" || k == "area")))
+              (!printer && (k == "battery" || k == "area")))
             continue;
           int cols = w >= 800 ? 2 : 1, step = (w - pad * 2) / cols;
           int top = 198 + pos / cols * 40;

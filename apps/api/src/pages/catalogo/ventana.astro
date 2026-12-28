@@ -1,0 +1,9 @@
+---
+import CatalogLayout from '../../catalog/CatalogLayout.astro'
+import { WindowCatalog } from '../../catalog/WindowCatalog'
+import { windowCatalogParams } from '../../catalog/route-params'
+---
+
+<CatalogLayout>
+  <WindowCatalog client:load {...windowCatalogParams(Astro.url.searchParams)} />
+</CatalogLayout>

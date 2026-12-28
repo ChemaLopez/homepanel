@@ -56,17 +56,19 @@ export function RoomTile({ appearance, name, value, caption, power, images }: {
   if (!face) return null
 
   const { width, height } = bounds
+  const temperature = picture === 'hero_sun'
+  const compactTemperature = temperature && face.compact
   const big = !face.compact && numeric.test(value)
   const right = power && !illustrated ? 144 : face.right
-  const textWidth = face.compact ? width - 20 : width - face.titleX - right
+  const textWidth = face.compact && !compactTemperature ? width - 20 : width - face.titleX - right
   const powerStyle = { left: face.powerX, top: face.powerY, width: 100, height: 56 }
   const powerImage = images[power?.on ? 'power_on' : 'power_off']
 
   return <div className={`${tokens.theme} ${styles.room}`} style={{ ...bounds, background, color: ink }}>
     <span style={{ left: face.titleX, top: face.titleY, width: textWidth, fontSize: panelFonts.body }}>{name}</span>
-    {!face.compact && <img alt="" src={picture && images[picture]} style={{ left: face.iconX, top: face.iconY }} />}
+    {(!face.compact || compactTemperature) && <img alt="" src={picture && images[picture]} style={{ left: face.iconX, top: face.iconY }} />}
     <span style={{ left: face.readingX, top: face.readingY - (big ? 6 : 0),
-      width: face.compact ? width - 20 : width - right - 28, color: accent,
+      width: face.compact && !compactTemperature ? width - 20 : width - right - 28, color: accent,
       fontSize: face.compact || (inactive(value) && width < 360) ? panelFonts.body : big ? panelFonts.digits : panelFonts.value }}>{value}</span>
     {!face.compact && height > 200 && caption && <span style={{ left: face.readingX, top: face.statusY,
       width: width - right - 28, fontSize: panelFonts.body }}>{caption + '   ·   Detalle >'}</span>}

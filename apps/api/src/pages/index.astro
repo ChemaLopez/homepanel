@@ -1,5 +1,10 @@
 ---
-import Landing from '../features/landing/landing.astro'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { ConfiguratorPage } from '../configurator/ConfiguratorPage'
 ---
 
-<Landing />
+<BaseLayout title="HomePanel Studio" active="configurator">
+  <ConfiguratorPage client:load>
+    <Fragment slot="hardware">Waveshare 7B　1024 × 600</Fragment>
+  </ConfiguratorPage>
+</BaseLayout>

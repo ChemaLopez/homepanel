@@ -1,8 +1,8 @@
 ---
-import CatalogPage from '../../../../../../apps/api/src/features/landing/CatalogPage.astro'
-import { Catalog } from '../../../../../../apps/api/src/features/landing/components/Catalog'
+import CatalogLayout from '../../../../../../apps/api/src/catalog/CatalogLayout.astro'
+import { CatalogPage } from '../../../../../../apps/api/src/catalog/CatalogPage'
 ---
 
-<CatalogPage>
-  <Catalog client:load />
-</CatalogPage>
+<CatalogLayout>
+  <CatalogPage client:load />
+</CatalogLayout>

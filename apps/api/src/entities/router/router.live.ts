@@ -12,7 +12,7 @@ function reading(rate: RouterRate | null): RouterReading | undefined {
 }
 
 export function liveRouterState(snapshot: RouterLive): RouterState {
-  const state = { title: 'Router X50', source: 'live' } as const
+  const state = { title: 'Router', source: 'live' } as const
   if (snapshot.status !== 'ready')
     return { ...state, status: snapshot.status === 'offline' ? 'offline' : 'unavailable' }
 
