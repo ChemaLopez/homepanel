@@ -1,15 +1,20 @@
 import { discover, registriesSchema, statesSchema } from '@homepanel/schema'
-import type { Credentials, Discovery } from '@homepanel/schema/domain/api.ts'
+import type { Credentials, Discovery, RouterLive } from '@homepanel/schema/domain/api.ts'
+import { routerReadings } from './router.ts'
 
 /** Mantiene una única sesión de lectura. Los cambios de registro invalidan la caché. */
 export function session() {
   let current: WebSocket | undefined,
     cache: Discovery | undefined,
+    router: ReturnType<typeof routerReadings> | undefined,
     retry: ReturnType<typeof setTimeout>
+  let started = false
   function connect(credentials: Credentials, reconnecting = false): Promise<Discovery> {
+    started = true
     clearTimeout(retry)
     current?.close()
     cache = undefined
+    router = undefined
     const url = new URL(credentials.url + '/api/websocket')
     url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
     const ws = (current = new WebSocket(url))
@@ -23,7 +28,9 @@ export function session() {
         ws.close()
         reject(Error('No se pudo leer Home Assistant'))
         if (current !== ws) return
+        current = undefined
         cache = undefined
+        router = undefined
         if (ready || reconnecting)
           retry = setTimeout(() => void connect(credentials, true).catch(() => {}), 5000)
       }
@@ -70,6 +77,7 @@ export function session() {
               const excluded: Discovery['excluded'] = []
               const catalog = discover(states, ...regs, unit, excluded)
               const hidden = regs[2].filter((e) => e.hidden_by).length
+              router = routerReadings(regs[1], regs[2], states)
               cache = {
                 catalog,
                 excluded,
@@ -97,9 +105,9 @@ export function session() {
                     cache.summary.unsupported = unsupported.size
                     return
                   }
-                  const updated = new_state
-                    ? discover(statesSchema.parse([new_state]), ...regs, unit)[0]
-                    : undefined
+                  const states = new_state ? statesSchema.parse([new_state]) : []
+                  router?.update?.(entity_id, states[0])
+                  const updated = discover(states, ...regs, unit)[0]
                   const index = cache.catalog.findIndex((e) => e.id === entity_id)
                   if (index >= 0) {
                     if (isDiagnostic(cache.catalog[index]!)) cache.summary.diagnostic--
@@ -124,11 +132,23 @@ export function session() {
   return {
     connect,
     read: () => cache,
+    readRouter(configuredCredentials: () => Credentials | undefined): RouterLive {
+      if (router) return router.read()
+      if (current) return { status: 'connecting' }
+      if (started) return { status: 'offline' }
+      const credentials = configuredCredentials()
+      if (!credentials) return { status: 'unconfigured' }
+      // Reutiliza la sesión que abre Inventario. Solo arranca la conexión de entorno si aún no existe.
+      void connect(credentials, true).catch(() => {})
+      return { status: 'connecting' }
+    },
     close() {
       clearTimeout(retry)
       const ws = current
       current = undefined
       cache = undefined
+      router = undefined
+      started = false
       ws?.close()
     },
   }

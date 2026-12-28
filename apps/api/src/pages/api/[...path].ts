@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro'
 import { action, definitions, identifier, jobRequest } from '@homepanel/schema'
 import { ZodError } from 'zod'
-import { runtime } from '../../runtime.ts'
+import { homeAssistantRuntime, runtime } from '../../runtime.ts'
 import { input } from '../../input.ts'
 import { stream } from '../../modules/publishing/queue.ts'
 import { download } from '../../modules/publishing/artifacts.ts'
@@ -15,7 +15,17 @@ export const ALL: APIRoute = async ({ params, request, url }) => {
   const get = request.method === 'GET'
   if (extra !== undefined) return missing()
   try {
-    const { credentials, db, enqueue, ha, storage, configured, settings } = runtime()
+    if (family === 'ha' && !child) {
+      const { credentials, ha } = homeAssistantRuntime()
+      if (get && id === 'connection') return json(credentials.info)
+      if (get && id === 'inventory') return json(ha.read() ?? null)
+      if (get && id === 'router')
+        return json(ha.readRouter(() => credentials.info.hasToken ? credentials.resolve({}) : undefined))
+      if (request.method === 'POST' && id === 'connect')
+        return json(await ha.connect(credentials.resolve(await input(request))))
+      return missing()
+    }
+    const { db, enqueue, storage, configured, settings } = runtime()
     if (get && !id) {
       if (family === 'health') return json({ ok: true })
       if (family === 'openapi.json') return json(openapi)
@@ -25,12 +35,6 @@ export const ALL: APIRoute = async ({ params, request, url }) => {
           db.panels().map((p) => ({ ...p, active: p.id === settings.device_name, configured })),
         )
       if (family === 'designs') return json(db.designs())
-    }
-    if (family === 'ha' && !child) {
-      if (get && id === 'connection') return json(credentials.info)
-      if (get && id === 'inventory') return json(ha.read() ?? null)
-      if (request.method === 'POST' && id === 'connect')
-        return json(await ha.connect(credentials.resolve(await input(request))))
     }
     if (family === 'designs' && identifier.safeParse(id).success) {
       if (get && child === 'screen')

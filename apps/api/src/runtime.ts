@@ -12,8 +12,6 @@ function initialize() {
   mkdirSync(storage, { recursive: true, mode: 0o700 })
   const { settings, configured } = profile(root)
   const db = repository(join(storage, 'studio.sqlite'), settings.device_name)
-  const ha = session()
-  const credentials = connection(process.env)
   const enqueue = queue(
     db,
     settings,
@@ -30,7 +28,17 @@ function initialize() {
   if (!db.read('homepanel') && existsSync(draft))
     db.save(JSON.parse(readFileSync(draft, 'utf8')), 'homepanel')
 
-  return { db, ha, credentials, enqueue, storage, configured, settings }
+  return { db, enqueue, storage, configured, settings }
+}
+
+function initializeHomeAssistant() {
+  return { ha: session(), credentials: connection(process.env) }
+}
+
+let homeAssistantInstance: ReturnType<typeof initializeHomeAssistant> | undefined
+/** Las lecturas de Home Assistant no necesitan abrir el almacén de diseños. */
+export function homeAssistantRuntime() {
+  return (homeAssistantInstance ??= initializeHomeAssistant())
 }
 
 let instance: ReturnType<typeof initialize> | undefined

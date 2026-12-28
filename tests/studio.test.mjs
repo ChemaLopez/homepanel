@@ -20,6 +20,7 @@ import {
 import { cards, cardLabels, physicalDevices, hasDetail } from '@homepanel/schema/domain/card.ts'
 import { reconcile } from '@homepanel/schema/domain/panel.ts'
 import { session } from '../apps/api/src/modules/home-assistant/session.ts'
+import { routerReadings } from '../apps/api/src/modules/home-assistant/router.ts'
 import { readSettings } from '../apps/api/src/modules/generator/settings.ts'
 import { repository } from '../apps/api/src/database/repository.ts'
 import { queue } from '../apps/api/src/modules/publishing/queue.ts'
@@ -199,6 +200,87 @@ test('Descubrimiento inicial, cambios en directo y redescubrimiento con registro
   const updated = reconcile({ version: 2, todo: ids[5], devices }, second.catalog, second.excluded)
   assert.equal(updated.devices.length, devices.length)
   assert.ok(updated.devices.some((d) => d.id === 'light.renombrada' && !d.missing))
+})
+
+test('La sesión de Studio proyecta el X50 UPnP en vivo sin publicar la IP ni accionar equipos', async (t) => {
+  const sockets = []
+  const sent = []
+  const original = globalThis.WebSocket
+  globalThis.WebSocket = class {
+    constructor() { sockets.push(this) }
+    close() {}
+    send(data) { sent.push(JSON.parse(data)) }
+    emit(data) { this.onmessage({ data: JSON.stringify(data) }) }
+  }
+  const ha = session()
+  t.after(() => {
+    ha.close()
+    globalThis.WebSocket = original
+  })
+
+  const devices = [
+    { id: 'demo-router', manufacturer: 'TP-LINK', model: 'X50', name_by_user: 'Alias de prueba' },
+    { id: 'demo-other', manufacturer: 'TP-LINK', model: 'X20' },
+  ]
+  const entries = [
+    ['binary_sensor.enlace', 'wan_status'],
+    ['sensor.linea_a', 'download_speed'],
+    ['sensor.linea_b', 'upload_speed'],
+    ['sensor.publica', 'external_ip'],
+    ['sensor.paquetes', 'packets_received', 'integration'],
+    ['sensor.tasa_auxiliar', 'packet_upload_speed_no_rollover_handling', 'integration'],
+    ['sensor.tasa_otro', 'download_speed', undefined, 'demo-other'],
+  ].map(([entity_id, translation_key, disabled_by, device_id = 'demo-router']) =>
+    ({ entity_id, translation_key, disabled_by, device_id, platform: 'upnp' }))
+  const states = [
+    { entity_id: 'binary_sensor.enlace', state: 'on' },
+    { entity_id: 'sensor.linea_a', state: '123.45', attributes: { unit_of_measurement: 'KiB/s' } },
+    { entity_id: 'sensor.linea_b', state: '0', attributes: { unit_of_measurement: 'KiB/s' } },
+    { entity_id: 'sensor.publica', state: '203.0.113.12' },
+    { entity_id: 'sensor.tasa_otro', state: '700', attributes: { unit_of_measurement: 'KiB/s' } },
+  ]
+  const disabled = { totals: 1, packetRates: 0, uncorrectedRates: 1, network: 0, other: 0 }
+
+  assert.deepEqual(ha.readRouter(() => undefined), { status: 'unconfigured' })
+  const read = () => ha.readRouter(() => ({ url: 'http://example.invalid', token: 'example' }))
+  assert.deepEqual(read(), { status: 'connecting' })
+  assert.deepEqual(read(), { status: 'connecting' })
+  assert.equal(sockets.length, 1)
+  const [socket] = sockets
+  socket.emit({ type: 'auth_required' })
+  socket.emit({ type: 'auth_ok' })
+  const results = [[], devices, entries, {}, states, null, null, null, null]
+  results.forEach((result, i) => socket.emit({ type: 'result', success: true, id: i + 1, result }))
+  assert.deepEqual(sent.map(({ type }) => type), [
+    'auth', 'config/area_registry/list', 'config/device_registry/list', 'config/entity_registry/list',
+    'get_config', 'get_states', 'subscribe_events', 'subscribe_events', 'subscribe_events', 'subscribe_events',
+  ])
+  assert.deepEqual(read(), {
+    status: 'ready', wan: 'on', disabled, externalIpDetected: true,
+    down: { value: 123.45, unit: 'KiB/s' }, up: { value: 0, unit: 'KiB/s' },
+  })
+  assert.equal(ha.read().catalog.some(({ id }) => id === 'sensor.publica'), false)
+
+  function change(entity_id, new_state) {
+    socket.emit({ event: { event_type: 'state_changed', data: { entity_id, new_state } } })
+  }
+  change('sensor.linea_a', { ...states[1], state: '15.5' })
+  assert.deepEqual(read().down, { value: 15.5, unit: 'KiB/s' })
+  change('sensor.linea_b', { ...states[2], state: 'unavailable' })
+  assert.equal(read().up, null)
+  change('sensor.publica', { ...states[3], state: 'unknown' })
+  assert.equal(read().externalIpDetected, false)
+  change('binary_sensor.enlace', { ...states[0], state: 'off' })
+  assert.deepEqual(read(), { status: 'ready', wan: 'off', disabled, externalIpDetected: false, down: null, up: null })
+  change('binary_sensor.enlace', null)
+  assert.equal(read().wan, 'unavailable')
+  socket.onclose()
+  assert.deepEqual(read(), { status: 'offline' })
+
+  const secondX50 = [...devices, { ...devices[0], id: 'demo-second' }]
+  const secondWan = { ...entries[0], entity_id: 'binary_sensor.segundo', device_id: 'demo-second' }
+  assert.deepEqual(routerReadings(secondX50, [...entries, secondWan], states).read(), { status: 'ambiguous' })
+  assert.deepEqual(routerReadings(devices, [], states).read(), { status: 'not-found' })
 })
 
 test('La cola valida y publica la revisión elegida con Minimal y un worker simulado', async (t) => {

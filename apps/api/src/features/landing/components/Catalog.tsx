@@ -2,18 +2,23 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { catalogItems, roomAppearance, simulateCatalogAction, type CatalogItem, type Kind, type PanelDocument } from '@homepanel/schema'
 import { cards, hasDetail, summary } from '@homepanel/schema/domain/card.ts'
 import type { DetailAction } from '@homepanel/schema/domain/detail.ts'
-import { getCatalogEntity } from '../../../entities/registry.ts'
+import { getCatalogEntity, getLiveRouterView } from '../../../entities/registry.ts'
 import { RoomReadings } from '../../../entities/shared/tiles.tsx'
 import { panelImages } from './preview/panelImages'
 import { CatalogPanel, CatalogScale } from './CatalogPanel'
+import { routerSourceLabels, useRouterLive } from './catalog-router'
 import { automaticSamples, gridRows, gridSamples, homeExamples, type CatalogSize, type GridRow, type Surface } from './catalog-sizes'
+import routerArt from '../../../../../../firmware/assets/icons/studio/hero_router.svg?url&no-inline'
 import '@homepanel/design-system/styles'
 import './catalog.css'
+
+const catalogImages = { ...panelImages, hero_router: routerArt }
 
 type CatalogRoute = {
   item: CatalogItem
   state: string
   detail: boolean
+  live: boolean
   surface: Surface | 'ambiente' | undefined
   rows: GridRow | undefined
 }
@@ -25,6 +30,7 @@ function route(params = new URLSearchParams()): CatalogRoute {
   const surface = params.get('superficie')
   return {
     item, state, detail: canOpen && params.get('vista') === 'detalle',
+    live: item.id === 'router' && params.get('fuente') === 'ha',
     surface: surface === 'inicio' || surface === 'habitaciones' || surface === 'automatico' || surface === 'ambiente' ? surface : undefined,
     rows: gridRows.find((r) => String(r) === params.get('filas')),
   }
@@ -69,7 +75,7 @@ export function Catalog({ onAdd }: { onAdd?: (kind: Kind) => void }) {
       {catalogItems.map((item) => <a key={item.id} href={'/catalogo?entidad=' + item.id}
         aria-current={item.id === selected.item.id ? 'page' : undefined} onClick={navigate}>{item.title}</a>)}
     </nav>
-    <CatalogItemView key={`${selected.item.id}:${selected.state}:${selected.detail}`} selected={selected}
+    <CatalogItemView key={`${selected.item.id}:${selected.state}:${selected.detail}:${selected.live}`} selected={selected}
       updateState={updateState} closeDirect={closeDirect} navigate={navigate}
       actualSize={actualSize} toggleActualSize={() => setActualSize((value) => !value)} onAdd={onAdd && ((item) => {
         onAdd(item.kind)
@@ -88,16 +94,23 @@ function CatalogItemView({ selected, updateState, closeDirect, navigate, onAdd, 
   actualSize: boolean
   toggleActualSize: () => void
 }) {
-  const { item, state, detail, surface, rows } = selected
+  const { item, state, detail, live, surface, rows } = selected
   const implementation = getCatalogEntity(item.id)
   const demo = useMemo(() => implementation.fixture(state), [implementation, state])
   const [entity, setEntity] = useState(demo.entity)
   const [open, setOpen] = useState<Surface | undefined>(detail ? (surface === 'habitaciones' ? surface : 'inicio') : undefined)
   const trigger = useRef<HTMLElement | null>(null)
   const canOpen = implementation.hasDetail
-  const card = cards({ devices: [entity] })[0]!
-  const view = implementation.bind(entity, demo.offline, card)
-  const detailUrl = `/catalogo?entidad=${item.id}&estado=${state}&vista=detalle`
+  const card = cards({ devices: [entity, ...demo.additionalEntities] })[0]!
+  const snapshot = useRouterLive(live)
+  const offline = live ? snapshot.status === 'offline' : demo.offline
+  const view = live ? getLiveRouterView(snapshot) : implementation.bind(entity, offline, card)
+  const detailUrl = `/catalogo?entidad=${item.id}&${live ? 'fuente=ha' : 'estado=' + state}&vista=detalle`
+  const source = new URLSearchParams({ entidad: item.id, estado: state })
+  if (!live) source.set('fuente', 'ha')
+  if (detail) source.set('vista', 'detalle')
+  if (surface) source.set('superficie', surface)
+  if (rows) source.set('filas', String(rows))
 
   function apply(action: DetailAction) {
     setEntity((current) => simulateCatalogAction(current, action))
@@ -114,7 +127,7 @@ function CatalogItemView({ selected, updateState, closeDirect, navigate, onAdd, 
   function specimen(sample: CatalogSize, context: Surface) {
     const bounds = { ...sample.bounds, left: 0, top: 0 }
     const controls = {
-      images: panelImages,
+      images: catalogImages,
       onAction: apply,
       open: canOpen ? {
         label: `Abrir detalle de ${item.title}, ${sample.label}`,
@@ -162,18 +175,21 @@ function CatalogItemView({ selected, updateState, closeDirect, navigate, onAdd, 
 
   return <section className="catalog-item" aria-labelledby="catalog-item-heading">
     <header className="catalog-item-head">
-      <div><h2 id="catalog-item-heading">{item.title}</h2><p>{canOpen ? 'Con detalle' : 'Solo lectura'} · Valores de ejemplo</p></div>
+      <div><h2 id="catalog-item-heading">{item.title}</h2>{live
+        ? <p role="status">{routerSourceLabels[snapshot.status]}</p>
+        : <p>{canOpen ? 'Con detalle' : 'Solo lectura'} · Valores de ejemplo</p>}</div>
       <div className="catalog-controls">
         {canOpen && !detail && <a className="catalog-primary" id="catalog-detail-link" href={detailUrl} onClick={navigate}>Ver detalle ↗</a>}
-        <label>Estado de muestra <select value={state} onChange={(event) => updateState(event.target.value)}>
+        {item.id === 'router' && <a href={'/catalogo?' + source} onClick={navigate}>{live ? 'Ver muestra' : 'Ver lecturas reales'}</a>}
+        {!live && <label>Estado de muestra <select value={state} onChange={(event) => updateState(event.target.value)}>
           {item.states.map((option) => <option key={option.id} value={option.id}>{option.label}</option>)}
-        </select></label>
+        </select></label>}
         <button type="button" aria-pressed={actualSize} onClick={toggleActualSize}>Escala 1:1</button>
         {onAdd && implementation.metadata.canAdd && <button type="button" onClick={() => onAdd(item)}>Añadir al diseño</button>}
       </div>
     </header>
-    {open && view?.detail && <CatalogPanel doc={demo.doc} surface={open} title={card.name} offline={demo.offline} close={close}>
-      {view.detail({ images: panelImages, initialTab: demo.initialTab, onClose: close, onAction: apply })}
+    {open && view?.detail && <CatalogPanel doc={demo.doc} surface={open} title={card.name} offline={offline} close={close}>
+      {view.detail({ images: catalogImages, initialTab: demo.initialTab, onClose: close, onAction: apply })}
     </CatalogPanel>}
     {!detail && (surface === 'ambiente' ? <AmbientExample doc={demo.doc} /> : <>
       {implementation.metadata.sizes.home && (!surface || surface === 'inicio') && <section className="catalog-surface" aria-label="Inicio">

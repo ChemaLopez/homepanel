@@ -4,6 +4,7 @@ const routes = {
   'ha/connection': ['get'],
   'ha/connect': ['post'],
   'ha/inventory': ['get'],
+  'ha/router': ['get'],
   panels: ['get'],
   designs: ['get'],
   'designs/{id}': ['get', 'put'],

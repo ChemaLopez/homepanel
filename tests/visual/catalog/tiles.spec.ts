@@ -7,6 +7,8 @@ const surfaces = ['inicio', 'habitaciones', 'automatico'] as const
 const rows = ['1', '2', '3', '4']
 
 for (const item of catalogItems) {
+  // El X50 se captura para revisión hasta que se apruebe su aspecto.
+  if (item.id === 'router' && process.env.CATALOG_REVIEW !== '1') continue
   const contexts = surfaces.filter((surface) => item.id !== 'ventana' || surface !== 'inicio')
   for (const { id } of item.states.filter((state) => !detailOnlyStates.has(state.id))) {
     for (const surface of contexts) {

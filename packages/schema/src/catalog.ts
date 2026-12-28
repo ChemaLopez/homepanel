@@ -88,6 +88,8 @@ export const registriesSchema = z.tuple([
       disabled_by: text,
       entity_category: text,
       hidden_by: text,
+      platform: text,
+      translation_key: text,
     }),
   ),
 ])

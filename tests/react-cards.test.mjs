@@ -24,6 +24,9 @@ import { HumidityConfigSchema as humidityConfig } from '../apps/api/src/entities
 import { HumidityFixture as humidityFixture } from '../apps/api/src/entities/humidity/humidity.fixtures.ts'
 import { WindowConfigSchema as windowConfig } from '../apps/api/src/entities/window/window.contract.ts'
 import { WindowFixture as windowFixture } from '../apps/api/src/entities/window/window.fixtures.ts'
+import { RouterMetadata } from '../apps/api/src/entities/router/router.contract.ts'
+import { RouterFixture as routerFixture, normalizeRouterState } from '../apps/api/src/entities/router/router.fixtures.ts'
+import { liveRouterState } from '../apps/api/src/entities/router/router.live.ts'
 
 test('Las entidades de Astro mantienen sus dependencias dentro de su carpeta y shared', () => {
   const root = fileURLToPath(new URL('../apps/api/src/entities/', import.meta.url))
@@ -147,7 +150,10 @@ test('Las caras de Habitaciones proceden del contrato React en todos sus tamaño
 })
 
 test('Las muestras tipadas conservan capacidades, lecturas cero y acciones locales', () => {
-  const fixtures = { luz: lightFixture, clima: climateFixture, temperatura: temperatureFixture, humedad: humidityFixture, ventana: windowFixture }
+  const fixtures = {
+    luz: lightFixture, clima: climateFixture, temperatura: temperatureFixture,
+    humedad: humidityFixture, ventana: windowFixture, router: routerFixture,
+  }
   for (const item of catalogItems) {
     const exampleFor = fixtures[item.id]
     for (const { id } of item.states) {
@@ -155,6 +161,7 @@ test('Las muestras tipadas conservan capacidades, lecturas cero y acciones local
       const portable = catalogExample(item, id)
       assert.deepEqual(example, exampleFor(id))
       assert.deepEqual(example.entity, portable.entity)
+      assert.deepEqual(example.additionalEntities, portable.additionalEntities)
       assert.deepEqual(example.tile, portable.tile)
       assert.equal(example.offline, portable.offline)
       assert.equal(example.initialTab, portable.initialTab)
@@ -190,4 +197,47 @@ test('Las muestras tipadas conservan capacidades, lecturas cero y acciones local
   assert.equal(contact.kind, 'contact')
   assert.equal(hasDetail(contact), false)
   assert.equal(roomAppearance(contact, 0, 4).picture, 'hero_window')
+})
+
+test('El mock del X50 agrupa cuatro lecturas, conserva el cero y separa los estados WAN', () => {
+  const targets = [
+    ['conectado', 'connected'], ['sin-trafico', 'connected'], ['sin-wan', 'wan-down'],
+    ['no-disponible', 'unavailable'], ['sin-conexion', 'offline'],
+  ]
+  assert.equal(RouterMetadata.canAdd, false)
+  for (const [id, status] of targets) {
+    const example = routerFixture(id)
+    const grouped = cards({ devices: [example.entity, ...example.additionalEntities] })
+    assert.equal(grouped.length, 1)
+    const [card] = grouped
+    assert.equal(card.kind, 'router')
+    assert.deepEqual(card.sources.map(({ entity }) => entity.metric), ['wan', 'down', 'up', 'external_ip'])
+    assert.deepEqual(card.controls, [])
+    const state = normalizeRouterState(example.entity, example.offline, card)
+    assert.equal(state.status, status)
+    if (status === 'connected') {
+      assert.deepEqual(state.down, { value: id === 'sin-trafico' ? '0' : '824', unit: 'KiB/s' })
+      assert.deepEqual(state.up, { value: id === 'sin-trafico' ? '0' : '72', unit: 'KiB/s' })
+      assert.equal(state.externalIp, '192.0.2.42')
+    } else {
+      assert.equal(state.down, undefined)
+      assert.equal(state.up, undefined)
+      assert.equal(state.externalIp, undefined)
+    }
+  }
+})
+
+test('El X50 real reutiliza el estado visual y distingue velocidades pequeñas, cero y desconexión', () => {
+  const disabled = { totals: 0, packetRates: 2, uncorrectedRates: 0, network: 0, other: 0 }
+  const snapshot = {
+    status: 'ready', wan: 'on', disabled, externalIpDetected: true,
+    down: { value: 0.001, unit: 'KiB/s' }, up: { value: 0, unit: 'KiB/s' },
+  }
+  assert.deepEqual(liveRouterState(snapshot), {
+    title: 'Router X50', source: 'live', status: 'connected', disabled, externalIp: 'Detectada',
+    down: { value: '<0,01', unit: 'KiB/s' }, up: { value: '0', unit: 'KiB/s' },
+  })
+  assert.deepEqual(liveRouterState({ status: 'offline' }), {
+    title: 'Router X50', source: 'live', status: 'offline',
+  })
 })

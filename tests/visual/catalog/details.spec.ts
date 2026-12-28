@@ -3,6 +3,9 @@ import { capture, expect, openCatalog, test } from './fixtures'
 const details = [
   { item: 'luz', states: ['rgb', 'blancos', 'efectos', 'solo-brillo', 'apagada', 'no-disponible'] },
   { item: 'clima', states: ['frio', 'calor', 'mixto', 'ventilar', 'apagado', 'no-disponible'] },
+  ...(process.env.CATALOG_REVIEW === '1' ? [
+    { item: 'router', states: ['conectado', 'sin-trafico', 'sin-wan', 'no-disponible', 'sin-conexion'] },
+  ] : []),
 ] as const
 
 test.use({ viewport: { width: 1120, height: 900 } })

@@ -3,6 +3,7 @@ import { discover } from './catalog.ts'
 import { homeComponents } from './home.ts'
 import { panelDocument, type PanelDocument } from './document.ts'
 import { cardId, cards, versionTwo, type DeviceCard } from './domain/card.ts'
+import type { RouterDisabledCounts } from './domain/api.ts'
 import type { DetailAction, LightDetailTab } from './domain/detail.ts'
 import type { Device } from './domain/device.ts'
 import { colors } from './colors.ts'
@@ -438,6 +439,26 @@ const readingStates = (value: string, unit: string) => [
 ]
 
 type CatalogState = { id: string; label: string; value?: string; tab?: LightDetailTab }
+const routerCatalogDevice = {
+  deviceId: 'demo-x50', deviceName: 'Router X50', profile: 'router',
+  areaId: 'salon', area: 'Salón',
+} as const
+const routerCatalogWan: Device = {
+  ...routerCatalogDevice, controls: [], effects: [],
+  id: 'binary_sensor.demo_x50_wan', name: 'Estado WAN', domain: 'binary_sensor',
+  kind: 'connectivity', metric: 'wan', diagnostic: true, state: 'on',
+}
+const routerCatalogReadings = [
+  { id: 'sensor.demo_x50_down', name: 'Bajada', metric: 'down', kind: 'data_rate', unit: 'KiB/s', state: '824' },
+  { id: 'sensor.demo_x50_up', name: 'Subida', metric: 'up', kind: 'data_rate', unit: 'KiB/s', state: '72' },
+  { id: 'sensor.demo_x50_ip', name: 'IP externa', metric: 'external_ip', diagnostic: true, state: '192.0.2.42' },
+] as const
+
+// El registro enumera estas lecturas, pero no aporta estados ni unidades.
+export const routerCatalogDisabled: RouterDisabledCounts = {
+  totals: 4, packetRates: 2, uncorrectedRates: 4, network: 2, other: 0,
+}
+
 export const catalogItems = [
   { id: 'luz', title: 'Luz', kind: 'light-card', entityId: 'light.rgb', states: [
     { id: 'rgb', label: 'Encendida · 80 %', value: 'on', tab: 'rgb_color' },
@@ -462,6 +483,12 @@ export const catalogItems = [
     { id: 'abierta', label: 'Abierta', value: 'on' },
     ...unavailableStates,
   ] },
+  { id: 'router', title: 'Router X50', kind: 'router', entityId: routerCatalogWan.id, states: [
+    { id: 'conectado', label: 'Conectado', value: 'on' },
+    { id: 'sin-trafico', label: 'Conectado · sin tráfico', value: 'on' },
+    { id: 'sin-wan', label: 'WAN caída', value: 'off' },
+    ...unavailableStates,
+  ] },
 ] as const satisfies readonly { id: string; title: string; kind: Kind; entityId: string; states: readonly CatalogState[] }[]
 export type CatalogItem = (typeof catalogItems)[number]
 
@@ -469,12 +496,15 @@ export type CatalogItem = (typeof catalogItems)[number]
 export function catalogExample(item: CatalogItem, stateId: string) {
   const doc = exampleDocument()
   const sample: CatalogState = item.states.find((state) => state.id === stateId) ?? item.states[0]!
-  const original = doc.selection.devices.find((device) => device.id === item.entityId)!
-  const names: Partial<Record<CatalogItem['id'], string>> = { luz: 'Sofá', clima: 'Clima salón', ventana: 'Ventana Dormitorio' }
+  const isRouter = item.id === 'router'
+  const original = isRouter ? routerCatalogWan : doc.selection.devices.find((device) => device.id === item.entityId)!
+  const names: Partial<Record<CatalogItem['id'], string>> = {
+    luz: 'Sofá', clima: 'Clima salón', ventana: 'Ventana Dormitorio', router: 'Router X50',
+  }
   const name = names[item.id] ?? original.name
   let entity: Device = {
     ...original, name, alias: name, state: sample.value ?? original.state,
-    deviceId: undefined, deviceName: undefined,
+    ...(isRouter ? {} : { deviceId: undefined, deviceName: undefined }),
   }
   if (entity.domain === 'light') {
     entity = {
@@ -498,7 +528,13 @@ export function catalogExample(item: CatalogItem, stateId: string) {
     },
     bindings: { entity: { entityId: entity.id } },
   })
-  return { doc, tile, entity, offline: sample.id === 'sin-conexion', initialTab: sample.tab }
+  const offline = sample.id === 'sin-conexion'
+  const additionalEntities: Device[] = isRouter ? routerCatalogReadings.map((reading) => ({
+    ...routerCatalogDevice, ...reading, domain: 'sensor', controls: [], effects: [],
+    state: offline || entity.state !== 'on' ? 'unavailable'
+      : sample.id === 'sin-trafico' && 'unit' in reading ? '0' : reading.state,
+  })) : []
+  return { doc, tile, entity, additionalEntities, offline, initialTab: sample.tab }
 }
 
 /** Aplica las acciones del detalle únicamente a la copia de ejemplo. */
