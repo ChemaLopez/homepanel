@@ -8,9 +8,12 @@ const directions = [
 
 export function RouterMetrics({ state }: { state: RouterState }) {
   return <dl className={styles.metrics}>
-    {directions.map(({ key, label, symbol }) => <div key={key} className={styles.metric} data-direction={key}>
-      <dt><span aria-hidden="true">{symbol}</span> {label}</dt>
-      <dd>{state[key]?.value ?? '—'}{state[key]?.unit && <> <span>{state[key].unit}</span></>}</dd>
-    </div>)}
+    {directions.map(({ key, label, symbol }) => {
+      const { value = '—', unit } = state[key] ?? {}
+      return <div key={key} className={styles.metric} data-direction={key}>
+        <dt><span aria-hidden="true">{symbol}</span> {label}</dt>
+        <dd data-long={value.length >= 6 || undefined}>{value}{unit && <> <span>{unit}</span></>}</dd>
+      </div>
+    })}
   </dl>
 }

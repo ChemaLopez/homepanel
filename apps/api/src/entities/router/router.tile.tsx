@@ -1,12 +1,11 @@
 import type { TileProps } from '../shared/catalog-contract.ts'
-import { TileOpen } from '../shared/tiles.tsx'
 import tokens from '../shared/tokens.module.css'
 import { routerStatusLabels, type RouterState } from './router.contract.ts'
 import { RouterMetrics } from './router.metrics.tsx'
 import styles from './router.module.css'
 
 export function RouterTile(props: TileProps<RouterState>) {
-  const { images, open, state } = props
+  const { images, state } = props
   const bounds = props.surface === 'home' ? props.bounds : props.appearance.bounds
   return <div className={`${tokens.theme} ${styles.tile}`} data-source={state.source} style={bounds}>
     <div className={styles.tileBody}>
@@ -17,6 +16,5 @@ export function RouterTile(props: TileProps<RouterState>) {
       </div>
       <RouterMetrics state={state} />
     </div>
-    {open && <TileOpen {...open} />}
   </div>
 }

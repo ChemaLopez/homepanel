@@ -1,4 +1,4 @@
-.tile, .detail {
+.tile {
   box-sizing: border-box;
   color: var(--color-text);
   font-family: var(--entity-font);
@@ -60,14 +60,14 @@
 .status[data-status='wan-down'] { color: var(--color-warning); }
 .tile .status { font-size: 18px; }
 
-.metrics, .network, .diagnostics {
+.metrics {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   margin: 0;
 }
 
-.metric, .network > div {
+.metric {
   display: grid;
   align-content: center;
   gap: 4px;
@@ -79,8 +79,8 @@
 
 .metric { color: var(--color-primary); }
 .metric[data-direction='down'] { color: var(--color-climate); }
-.metric dt, .network dt { font-size: 15px; }
-.metric dd, .network dd { margin: 0; font-size: 24px; }
+.metric dt { font-size: 15px; }
+.metric dd { margin: 0; font-size: 24px; }
 .metric dd { white-space: nowrap; }
 .metric dd span { font-size: 14px; }
 .tile .metrics { grid-area: traffic; display: none; }
@@ -136,63 +136,45 @@
   .tile .metric { padding: clamp(8px, 4cqh, 16px); }
 }
 
-.detail {
-  position: absolute;
-  inset: 0 0 0 auto;
-  display: grid;
-  align-content: start;
-  gap: 13px;
-  width: 588px;
-  padding: 16px 21px;
-  border-left: 1px solid var(--color-edge);
-  background: var(--entity-detail-bg);
-  pointer-events: auto;
+@container router-tile ((width >= 735px) and (height >= 180px)) or ((width >= 350px) and (height >= 248px)) {
+  .tileBody {
+    align-content: stretch;
+    gap: clamp(12px, 2.4cqw, 22px);
+    padding: clamp(16px, 2.9cqw, 28px);
+  }
+  .title { font-size: clamp(27px, min(17cqh, 8cqw), 44px); }
+  .tile .status { font-size: clamp(18px, min(11cqh, 5.5cqw), 25px); }
+  .tile .metrics {
+    max-width: none;
+    align-self: stretch;
+    gap: clamp(9px, 1.8cqw, 16px);
+  }
+  .tile .metric { padding: 10px clamp(12px, 2.2cqw, 24px); }
+  .tile .metric dt { font-size: clamp(16px, min(10cqh, 5cqw), 22px); }
+  .tile .metric dd { font-size: clamp(34px, min(23cqh, 9.5cqw), 58px); }
+  .tile .metric dd span { font-size: clamp(15px, 6cqh, 20px); }
 }
 
-.detailHeading {
-  display: grid;
-  grid-template-areas: 'back title picture' 'back source picture';
-  grid-template-columns: 51px 1fr auto;
-  align-items: center;
-  column-gap: 13px;
-  min-height: 52px;
+/* La tarjeta ancha separa el dispositivo y las dos lecturas en una sola fila. */
+@container router-tile (width >= 735px) and (height >= 180px) and (height < 248px) {
+  .tileBody {
+    grid-template-areas: 'picture heading traffic';
+    grid-template-columns: auto minmax(170px, .8fr) minmax(0, 1.8fr);
+  }
+  .tile .art { width: clamp(85px, 64cqh, 125px); }
+  .title { font-size: clamp(27px, 4cqw, 38px); }
+  .tile[data-source='live'] .metric dd[data-long] { font-size: min(23cqh, 5.6cqw, 54px); }
 }
 
-.detailHeading h3 { grid-area: title; align-self: end; margin: 0; font-size: 27px; }
-.detailHeading > span { grid-area: source; color: var(--color-secondary); font-size: 15px; }
-.detailHeading .art { width: 48px; }
-
-.back {
-  grid-area: back;
-  align-self: stretch;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: var(--entity-radius-small);
-  background: var(--color-button);
-  color: inherit;
-  font: 32px/1 var(--entity-font);
-  cursor: pointer;
+/* En tarjetas altas, el tráfico ocupa una fila completa bajo el estado WAN. */
+@container router-tile (width >= 350px) and (height >= 248px) {
+  .tileBody {
+    grid-template-areas: 'heading picture' 'traffic traffic';
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, .92fr) minmax(0, 1fr);
+  }
+  .tile .art {
+    width: clamp(96px, min(40cqw, 45cqh), 166px);
+    max-height: 100%;
+  }
 }
-
-.detailSection h4 {
-  margin: 0 0 6px;
-  color: var(--color-secondary);
-  font-size: 16px;
-  font-weight: 400;
-}
-
-.network dt, .diagnostics { color: var(--color-secondary); }
-.network dd { font-size: 21px; }
-.detail .metric { padding: 8px 11px; }
-.diagnostics { grid-template-columns: 1fr; gap: 0; }
-.diagnostics > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 11px;
-  border-bottom: 1px solid var(--color-edge);
-  font-size: 16px;
-}
-.diagnostics dd { margin: 0; color: var(--color-text); }
-.emptyDiagnostics { margin: 0; padding: 6px 11px; font-size: 16px; }

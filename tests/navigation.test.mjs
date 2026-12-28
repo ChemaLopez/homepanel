@@ -144,3 +144,15 @@ test('La distribución por habitación mantiene las dimensiones y nunca solapa t
     }
   }
 })
+
+test('El X50 exige al menos 2 × 2 al generar el firmware', () => {
+  const doc = navigationExample()
+  const settings = readSettings('firmware/settings.example.yaml')
+  const router = doc.pages.flatMap((page) => page.components).find((card) => card.type === 'router')
+  for (const [columns, rows] of [[1, 2], [2, 1]]) {
+    Object.assign(router.layout, { columns, rows })
+    assert.throws(() => generate(doc, settings), /router necesita al menos 2 × 2/)
+  }
+  Object.assign(router.layout, { columns: 2, rows: 2 })
+  assert.doesNotThrow(() => generate(doc, settings))
+})

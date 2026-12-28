@@ -3,11 +3,16 @@ import { component, type RouterDisabledCounts } from '../shared/panel-contract.t
 
 export const RouterConfigSchema = component.extend({ type: component.shape.type.extract(['router']) })
 
+const routerGrid = {
+  columns: { ...tileSizes.home.columns, min: 2 },
+  rows: { ...tileSizes.home.rows, min: 2 },
+} as const
+
 export const RouterMetadata = {
   id: 'router',
   kind: 'router',
   domain: 'binary_sensor',
-  sizes: tileSizes,
+  sizes: { ...tileSizes, home: routerGrid, rooms: routerGrid },
   canAdd: false,
 } as const satisfies EntityMetadata
 
@@ -28,11 +33,3 @@ export type RouterState = {
   externalIp?: string | undefined
   disabled?: RouterDisabledCounts | undefined
 }
-
-export const routerDiagnosticLabels = {
-  totals: 'Totales de datos y paquetes',
-  packetRates: 'Tasas de paquetes',
-  uncorrectedRates: 'Tasas sin ajuste de desbordamiento',
-  network: 'Estado WAN alternativo y mapeos IPv4',
-  other: 'Otras lecturas',
-} as const satisfies Record<keyof RouterDisabledCounts, string>

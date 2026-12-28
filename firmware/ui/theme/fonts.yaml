@@ -9,3 +9,9 @@ font:
     bpp: 4
     glyphsets: [GF_Latin_Core]
     glyphs: "²"
+  - file: assets/fonts/LiberationSans-Regular.ttf
+    id: router_font
+    size: 16
+    bpp: 4
+    glyphsets: [GF_Latin_Core]
+    glyphs: "—↑↓"

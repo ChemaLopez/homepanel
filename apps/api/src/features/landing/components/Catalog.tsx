@@ -158,17 +158,27 @@ function CatalogItemView({ selected, updateState, closeDirect, navigate, onAdd, 
       </CatalogScale>
     </article>
   }
+  function fits(sample: CatalogSize, context: Surface) {
+    const { home, rooms } = implementation.metadata.sizes
+    const grid = context === 'inicio' ? home : rooms
+    return !!grid && sample.columns >= grid.columns.min && sample.columns <= grid.columns.max &&
+      sample.rows >= grid.rows.min && sample.rows <= grid.rows.max
+  }
+
   function group(context: Surface, samples: CatalogSize[], groupId: string = context) {
     return <div className="catalog-specimens" data-capture={groupId}>
-      {samples.map((sample) => specimen(sample, context))}
+      {samples.filter((sample) => fits(sample, context)).map((sample) => specimen(sample, context))}
     </div>
   }
   function sizeList(context: 'inicio' | 'habitaciones') {
+    const groups = gridRows.map((row) => ({ row, samples: gridSamples(context, row).filter((sample) => fits(sample, context)) }))
+      .filter(({ samples }) => samples.length)
+    const count = groups.reduce((total, { samples }) => total + samples.length, 0)
     return <details className="catalog-sizes" open={surface === context || undefined}>
-      <summary>Ver los 32 tamaños{context === 'habitaciones' ? ' personalizados' : ''}</summary>
-      {gridRows.filter((row) => !rows || surface !== context || row === rows).map((row) => <section key={row}>
+      <summary>Ver los {count} tamaños{context === 'habitaciones' ? ' personalizados' : ''}</summary>
+      {groups.filter(({ row }) => !rows || surface !== context || row === rows).map(({ row, samples }) => <section key={row}>
         <h4>{row} {row === 1 ? 'fila' : 'filas'}</h4>
-        {group(context, gridSamples(context, row), `${context}-${row}`)}
+        {group(context, samples, `${context}-${row}`)}
       </section>)}
     </details>
   }

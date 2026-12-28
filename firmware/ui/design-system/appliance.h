@@ -9,15 +9,97 @@ struct ApplianceTile {
   Tile face;
   lv_obj_t *art = nullptr, *lines[9]{}, *tracks[2]{}, *fills[2]{};
   int used = 0, previous = -1;
+  lv_obj_t *router_metrics[2]{};
+
+  void paint_router(const Card &card, const RoomStyle &style, int w, int h) {
+    const bool tall = w >= 350 && h >= 248;
+    const bool wide = w >= 735 && !tall;
+    const bool hero = w >= 460 && !wide;
+    const int pad = wide || tall ? 20 : 14;
+    const int gap = wide || tall ? 12 : 8;
+    const auto *image = (hero || wide || tall ? style.hero : style.picture)();
+    const int icon = hero || wide || tall ? (wide ? 100 : tall ? 110 : 122) : 44;
+    const int traffic_x = wide ? w * 46 / 100 : pad;
+    const int traffic_y = wide ? pad : tall ? h / 2 : h - pad - 69;
+    const int traffic_w = w - traffic_x - pad - (hero && !tall ? icon + gap : 0);
+    const int metric_w = (traffic_w - gap) / 2;
+    const int title_x = wide || (!hero && !tall) ? pad + icon + gap : pad;
+    const int title_y = wide ? h / 2 - 30 : tall ? h / 4 - 24 : pad;
+    const int heading_w = wide ? traffic_x - title_x - gap
+                               : w - title_x - pad - (hero || tall ? icon + gap : 0);
+    lv_obj_set_style_bg_image_src(art, nullptr, 0);
+    if (!router_image) {
+      router_image = lv_image_create(face.box);
+      lv_obj_set_clickable(router_image, false);
+    }
+    lv_image_set_src(router_image, image);
+    lv_image_set_scale(router_image, icon * 256 / image->header.w);
+    lv_image_set_pivot(router_image, 0, 0);
+    lv_obj_set_pos(router_image, hero || tall ? w - pad - icon : pad,
+                   wide ? (h - icon) / 2 : pad);
+    show(router_image, true);
+    show(face.text, true);
+    lv_obj_set_width(face.text, heading_w);
+    lv_obj_align(face.text, LV_ALIGN_TOP_LEFT, title_x, title_y);
+    const auto *wan = card.find("wan");
+    const auto state = wan && wan->source().ready() ? wan->source().values[0] : "";
+    const bool online = connected && (state == "on" || state == "connected" || state == "online");
+    const bool down = connected && (state == "off" || state == "disconnected");
+    const auto *small = ::router_font->get_lv_font();
+    line(!connected ? "Sin conexión" : online ? "Conectado" : down ? "WAN caída" : "No disponible",
+         title_x, title_y + 29, heading_w, online ? 0x61E5CB : down ? 0xFFC477 : 0x90A6BE, false, small);
+    for (int i = 0; i < 2; ++i) {
+      const auto x = traffic_x + i * (metric_w + gap);
+      const auto height = h - traffic_y - pad;
+      if (!router_metrics[i]) {
+        router_metrics[i] = box(face.box, x, traffic_y, metric_w, height, 0x192A40);
+        lv_obj_set_style_radius(router_metrics[i], 12, 0);
+        lv_obj_set_clickable(router_metrics[i], false);
+      }
+      lv_obj_set_pos(router_metrics[i], x, traffic_y);
+      lv_obj_set_size(router_metrics[i], metric_w, height);
+      lv_obj_move_background(router_metrics[i]);
+      show(router_metrics[i], true);
+      const int top = traffic_y + std::max(5, (height - 60) / 2);
+      const int color = i ? 0x61E5CB : 0x95D3FF;
+      line(i ? "↑ Subida" : "↓ Bajada", x + 8, top, metric_w - 16, color, false, small);
+      const auto *reading = card.find(i ? "up" : "down");
+      string value = "—";
+      if (online && reading && reading->source().ready()) {
+        const auto &item = reading->source();
+        const auto &raw = item.values[0];
+        char *end;
+        const double rate = strtod(raw.c_str(), &end);
+        if (end != raw.c_str() && !*end && std::isfinite(rate) && rate >= 0) {
+          char number[40];
+          snprintf(number, sizeof(number), rate >= 1000 ? "%.0f" : "%.2f", rate);
+          value = number;
+          if (value.find('.') != string::npos) {
+            while (value.back() == '0') value.pop_back();
+            if (value.back() == '.') value.pop_back();
+          }
+          if (rate > 0 && rate < 0.01) value = "<0.01";
+          std::replace(value.begin(), value.end(), '.', ',');
+          if (!item.unit.empty()) value += " " + item.unit;
+        }
+      }
+      const auto *rate_font = wide || tall ? ::hp_value->get_lv_font() : ::body_font->get_lv_font();
+      if (lv_text_get_width(value.c_str(), value.size(), rate_font, 0) > metric_w - 16)
+        rate_font = small;
+      line(value, x + 8, top + 25, metric_w - 16, color, wide || tall, rate_font);
+    }
+    for (int i = used; i < 9 && lines[i]; ++i) show(lines[i], false);
+  }
+  lv_obj_t *router_image = nullptr;
   void line(string text, int x, int y, int width, int color,
-            bool large = false) {
+            bool large = false, const lv_font_t *font = nullptr) {
     auto &label = lines[used++];
     if (!label) {
       label = lv_label_create(face.box);
       lv_label_set_long_mode(label, LV_LABEL_LONG_DOT);
     }
     lv_obj_set_style_text_font(
-        label, large ? ::hp_value->get_lv_font() : ::body_font->get_lv_font(),
+        label, font ? font : large ? ::hp_value->get_lv_font() : ::body_font->get_lv_font(),
         0);
     lv_obj_set_style_text_color(label, lv_color_hex(color), 0);
     lv_obj_set_style_max_height(label, large ? 41 : 32, 0);
@@ -73,11 +155,19 @@ struct ApplianceTile {
          router = !strcmp(c.profile, "router");
     lv_obj_set_pos(face.box, x, y);
     lv_obj_set_size(face.box, w, h);
-    face.set(name, open_card, index, s.background);
+    face.set(name, router ? nullptr : open_card, index, router ? 0x18283B : s.background);
+    lv_obj_set_clickable(face.box, !router);
     used = 0;
     for (auto *track : tracks)
       if (track)
         show(track, false);
+    if (router) {
+      paint_router(c, s, w, h);
+      return;
+    }
+    if (router_image) show(router_image, false);
+    for (auto *metric : router_metrics)
+      if (metric) show(metric, false);
     bool mini = w < 220, wide = w >= 460, hero = wide && h >= 180,
          extended = hero && h >= 360;
     int pad = mini ? 8 : hero ? 24 : 14;

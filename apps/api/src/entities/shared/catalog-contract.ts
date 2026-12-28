@@ -4,11 +4,13 @@ import type { MouseEventHandler } from 'react'
 const grid = { columns: { min: 1, max: 8 }, rows: { min: 1, max: 4 } } as const
 export const tileSizes = { home: grid, rooms: grid, automatic: ['compacta', 'vertical', 'completa'] } as const
 
+type GridSizes = Record<'columns' | 'rows', { min: number; max: number }>
+
 export type EntityMetadata = {
   id: CatalogItem['id']
   kind: CatalogItem['kind']
   domain: string
-  sizes: Omit<typeof tileSizes, 'home'> & { home: typeof grid | null }
+  sizes: { home: GridSizes | null; rooms: GridSizes; automatic: typeof tileSizes.automatic }
   canAdd: boolean
 }
 

@@ -65,7 +65,6 @@ test('El catálogo cubre todas las tarjetas y todos los componentes', () => {
         'valve',
         'fan',
         'printer',
-        'router',
         'vacuum',
       ].includes(card.kind),
     )

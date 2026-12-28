@@ -23,9 +23,9 @@ La compilación del firmware sigue usando ESPHome según la guía de validación
 
 Abre **Catálogo de componentes** para consultar Luz, Clima, Temperatura, Humedad, Ventana y Router X50 con datos ficticios. Elige un estado y prueba las composiciones de Inicio y Habitaciones. Cada cuadrícula permite revisar los 32 tamaños y Habitaciones incluye Compacta, Vertical y Completa en modo automático. Ventana muestra su lectura en Habitaciones. **Escala 1:1** conserva las dimensiones lógicas del panel y habilita el desplazamiento horizontal cuando falta espacio.
 
-Pulsa una tarjeta de Luz, Clima o Router X50 para abrir el detalle lateral. **Ver detalle** abre la misma vista directamente y conserva el modo elegido en la URL. La flecha, el área exterior y Escape vuelven a la ficha. Temperatura, Humedad y Ventana muestran sus lecturas en la propia tarjeta. Los controles de Luz y Clima aplican cambios exclusivamente a la muestra local.
+Pulsa una tarjeta de Luz o Clima para abrir el detalle lateral. **Ver detalle** abre la misma vista directamente y conserva el modo elegido en la URL. La flecha, el área exterior y Escape vuelven a la ficha. Temperatura, Humedad y Ventana muestran sus lecturas en la propia tarjeta. Los controles de Luz y Clima aplican cambios exclusivamente a la muestra local.
 
-En **Router X50**, pulsa **Ver lecturas reales** para consultar en solo lectura el estado WAN, las velocidades UPnP y los grupos de lecturas deshabilitadas. Studio reutiliza la sesión de Inventario o abre la conexión del servidor configurada en `.env`. El detalle indica si hay IP externa sin mostrar la dirección. **Ver muestra** recupera los datos ficticios.
+En **Router X50**, pulsa **Ver lecturas reales** para consultar en solo lectura el estado WAN y las velocidades UPnP. Studio reutiliza la sesión de Inventario o abre la conexión del servidor configurada en `.env`. La tarjeta del X50 empieza en 2 × 2 tanto en el catálogo como en el panel LVGL. El estado WAN, la bajada y la subida se leen en la propia tarjeta. **Ver muestra** recupera los datos ficticios.
 
 **Añadir al diseño** incorpora Luz, Clima, Temperatura o Humedad al borrador y vuelve al configurador para enlazar la entidad. Consulta las [pruebas y el procedimiento de aprobación visual](../tests/visual/catalog/README.md) para revisar cambios en el catálogo.
 

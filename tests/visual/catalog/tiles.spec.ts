@@ -12,12 +12,12 @@ for (const item of catalogItems) {
   const contexts = surfaces.filter((surface) => item.id !== 'ventana' || surface !== 'inicio')
   for (const { id } of item.states.filter((state) => !detailOnlyStates.has(state.id))) {
     for (const surface of contexts) {
-      for (const row of surface === 'automatico' ? [''] : rows) {
+      for (const row of surface === 'automatico' ? [''] : rows.filter((row) => item.id !== 'router' || row !== '1')) {
         const name = row ? `${surface}-${row}` : surface
         test(`tile ${item.id} ${id} ${name}`, async ({ page }, info) => {
           await openCatalog(page, { entidad: item.id, estado: id, superficie: surface, filas: row })
           const group = page.locator(`[data-capture="${name}"]`)
-          await expect(group.locator('[data-size]')).toHaveCount(row ? 8 : 3)
+          await expect(group.locator('[data-size]')).toHaveCount(row ? (item.id === 'router' ? 7 : 8) : 3)
           await capture(group, ['tiles', item.id, id, name], info)
         })
       }

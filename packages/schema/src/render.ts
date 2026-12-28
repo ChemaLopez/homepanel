@@ -59,7 +59,11 @@ export function panelModel(config: PanelConfig, doc?: PanelDocument, roomSlots?:
   for (const [area, group] of groups.entries()) {
     add('areas', [group.name])
     const placements = roomLayout(
-      group.devices.map((c) => c.preferences.roomSize),
+      group.devices.map((c) => {
+        const size = c.preferences.roomSize
+        if (!size || c.kind !== 'router') return size
+        return { columns: Math.max(2, size.columns), rows: Math.max(2, size.rows) }
+      }),
       roomSlots,
     )
     add('tracks', [area, placements[0]!.total, pageFrame().stride])

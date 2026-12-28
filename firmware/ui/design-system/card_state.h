@@ -209,7 +209,9 @@ struct Card {
   bool simple_switch() const {
     return quick >= 0 && readings.size() == 1 && items[quick].is("switch.");
   }
+  bool router() const { return appliance() && !strcmp(profile, "router"); }
   bool has_detail() const {
+    if (router()) return false;
     return appliance() || (first >= 0 && !simple_switch());
   }
 
@@ -277,7 +279,7 @@ inline void close_card() {
   dirty = true;
 }
 inline void open_card(int index) {
-  if (minimal_demo() && !cards[index].has_detail())
+  if (cards[index].router() || (minimal_demo() && !cards[index].has_detail()))
     return;
   close_card();
   active_card = index;

@@ -336,7 +336,8 @@ export function summary(card: DeviceCard) {
 
 /** Una regleta y los dispositivos con lecturas adicionales conservan el detalle. */
 export function hasDetail(card: DeviceCard) {
-  if (card.kind === 'router' || card.kind === 'printer' || card.kind === 'vacuum') return true
+  if (card.kind === 'router') return false
+  if (card.kind === 'printer' || card.kind === 'vacuum') return true
   return card.controls.length > 0 && !simpleSwitch(card)
 }
 

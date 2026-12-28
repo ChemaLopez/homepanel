@@ -45,6 +45,17 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
     hp_digits_size: String(panelFonts.digits),
   }
   const { records, subscriptions, actions, pictures, home } = panelModel(config, doc)
+  const renderedCards = records.filter(({ table }) => table === 'cards')
+  const components = doc.pages.flatMap((page) => page.components)
+  const renderedComponents = records.filter(({ table }) => table === 'components')
+  for (const [index, component] of components.entries()) {
+    const { fields } = renderedComponents[index]!
+    const card = renderedCards[Number(fields[7])]
+    const router = component.type === 'router' ||
+      (fields[8] === -1 && card?.fields[10] === 'router')
+    if (router && (component.layout.columns < 2 || component.layout.rows < 2))
+      throw new RangeError('La tarjeta del router necesita al menos 2 × 2')
+  }
   function cpp(value: Field): string {
     if (value === null) return 'nullptr'
     if (Array.isArray(value)) return '{' + value.map(cpp).join(',') + '}'

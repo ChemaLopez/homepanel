@@ -158,4 +158,4 @@ Con datos ficticios se comprobaron la migración, el movimiento en el lienzo, la
 - [x] Ejecutar las 10 pruebas de interacción y las 204 comparaciones visuales con el piloto de Luz en el contenedor Linux de CI. Validar y compilar el ejemplo 7B con ESPHome 2026.12.0 en una copia temporal.
 - [x] Verificar los cinco módulos del catálogo con 11 pruebas de interacción y 204 comparaciones visuales en el contenedor Linux de CI. Probar Luz, Clima, Temperatura y Humedad también en el editor y el simulador con los mismos datos ficticios. Validar y compilar el ejemplo 7B en una copia temporal tras la migración.
 - [ ] Con una revisión autorizada en la 7B, comprobar imagen, manejo táctil y controles en la pantalla física.
-- [ ] Cuando el diseño aprobado del X50 tenga su implementación en LVGL, comprobar en la 7B la lectura del estado WAN y las tasas de tráfico, la apertura táctil del detalle y la recuperación tras una desconexión.
+- [ ] Tras una instalación autorizada, comparar en la 7B el aspecto del X50 desde 2 × 2, verificar que tocarlo conserva la página y comprobar el estado WAN, las tasas de tráfico y la recuperación tras una desconexión.
