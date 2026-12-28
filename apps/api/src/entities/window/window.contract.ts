@@ -7,6 +7,6 @@ export const WindowMetadata = {
   id: 'ventana',
   kind: 'binary_sensor',
   domain: 'binary_sensor',
-  sizes: { ...tileSizes, home: null },
+  sizes: tileSizes,
   canAdd: false,
 } as const satisfies EntityMetadata

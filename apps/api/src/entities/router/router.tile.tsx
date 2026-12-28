@@ -6,7 +6,7 @@ import styles from './router.module.css'
 
 export function RouterTile(props: TileProps<RouterState>) {
   const { images, state } = props
-  const bounds = props.surface === 'home' ? props.bounds : props.appearance.bounds
+  const bounds = props.appearance.bounds
   return <div className={`${tokens.theme} ${styles.tile}`} data-source={state.source} style={bounds}>
     <div className={styles.tileBody}>
       <img className={styles.art} src={images.hero_router} alt="" width="144" height="144" />

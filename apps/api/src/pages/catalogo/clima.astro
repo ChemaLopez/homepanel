@@ -1,0 +1,9 @@
+---
+import TileCatalogLayout from '../../catalog/TileCatalogLayout.astro'
+import { ClimateCatalog } from '../../catalog/entity-catalog/ClimateCatalog'
+import { detailCatalogParams } from '../../catalog/route-params'
+---
+
+<TileCatalogLayout active="clima">
+  <ClimateCatalog client:load {...detailCatalogParams(Astro.url.searchParams)} />
+</TileCatalogLayout>

@@ -1,6 +1,6 @@
 # Regresión visual del catálogo
 
-El servidor Astro aislado monta `/catalogo` y `/catalogo/ventana` con las vistas React de Studio y las fixtures de `packages/schema/src/examples.ts`. Playwright limita las peticiones a esas rutas y sus recursos. La ficha de Ventana también se comprueba con JavaScript desactivado.
+El servidor Astro aislado monta `/catalogo` y las fichas SSR de Luz, Clima, Ventana, Temperatura, Humedad, Router e Impresora con las vistas React de Studio y las fixtures de `packages/schema/src/examples.ts`. Playwright limita las peticiones a esas rutas y sus recursos. Las fichas SSR y los detalles de Luz y Clima también se comprueban con JavaScript desactivado.
 
 ## Revisión inicial
 
@@ -13,7 +13,7 @@ npm run test:visual:catalog:review
 
 La revisión genera PNG en `tests/visual/catalog/results/`. Contrástalos con [`docs/images/`](../../../docs/images/) y aprueba el aspecto de las tarjetas y sus detalles antes de crear las referencias de comparación. `results/` se renueva en cada ejecución.
 
-La matriz agrupa ocho anchos por número de filas para las 32 medidas de Inicio y las 32 de Habitaciones. Añade Compacta, Vertical y Completa en modo automático. Ventana cubre Habitaciones. Un caso compuesto verifica Temperatura y Humedad en la misma plaza. Los detalles de Luz y Clima se abren directamente en una escena de 1024 × 600. Las pruebas de interacción verifican aparte el clic, los controles y el cierre.
+La matriz agrupa ocho anchos por número de filas para las 32 medidas personalizadas. Añade Compacta, Vertical y Completa en modo automático. Los detalles de Luz y Clima se abren directamente en una escena de 1024 × 600. Las pruebas de interacción verifican aparte el clic, los controles y el cierre.
 
 ## Baselines aprobadas
 

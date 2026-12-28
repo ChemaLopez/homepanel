@@ -1,4 +1,4 @@
-import { available, displayed, lightDetail, source, title, type Component, type Device, type RGB } from '../shared/panel-contract.ts'
+import { available, displayed, lightDetail, title, type Device, type RGB } from '../shared/panel-contract.ts'
 import type { LightState } from './light.contract.ts'
 
 export function normalizeLightState(entity: Device, offline: boolean): LightState | undefined {
@@ -23,15 +23,6 @@ export function normalizeLightState(entity: Device, offline: boolean): LightStat
 
 export function lightBrightnessLabel(value: number) {
   return Math.round(value * 100 / 255) + ' %'
-}
-
-export function lightHomeReading(config: Component, state: LightState) {
-  if (state.status === 'offline') return 'Sin conexión'
-  if (state.status === 'unavailable') return 'No disponible'
-  if (source(config)?.attribute === 'brightness')
-    return state.brightness == null ? '--' : lightBrightnessLabel(state.brightness)
-  if (!config.properties.showBrightness) return state.on ? 'Encendido' : 'Apagado'
-  return state.reading
 }
 
 export const lightRgbCss = (color: RGB) => `rgb(${color.join(',')})`

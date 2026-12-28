@@ -1,5 +1,5 @@
-import type { Bounds, RoomAppearance, TileProps } from './catalog-contract.ts'
-import { colors, panelFonts, readingCardProps, readingLayout, readingValue, type Component, type ReadingLayout } from './panel-contract.ts'
+import type { TileAppearance, TileProps } from './catalog-contract.ts'
+import { colors, panelFonts, readingValue, type ReadingLayout } from './panel-contract.ts'
 import tokens from './tokens.module.css'
 import styles from './tiles.module.css'
 
@@ -11,16 +11,6 @@ export function TileOpen(open: NonNullable<TileProps<unknown>['open']>) {
   return <button className={`${tokens.theme} ${styles.open}`} type="button" aria-label={open.label} onClick={open.onClick} />
 }
 
-export function HomeTile({ kind, config, bounds, value, images }: {
-  kind: Parameters<typeof readingLayout>[0]
-  config: Component
-  bounds: Bounds
-  value: string
-  images: Images
-}) {
-  return <ReadingFace {...readingLayout(kind, { ...readingCardProps(config), bounds })} value={value} images={images} />
-}
-
 function ReadingFace({ bounds, label, face, background, radius, accent, value, images, iconSize }:
   Pick<ReadingLayout, 'bounds' | 'label' | 'face' | 'background' | 'radius' | 'accent'> & {
     value: string
@@ -28,13 +18,13 @@ function ReadingFace({ bounds, label, face, background, radius, accent, value, i
     iconSize?: number
   }) {
   const box = { ...bounds, background, borderRadius: radius }
-  if (!face) return <div className={`${tokens.theme} ${styles.home} ${styles.compact}`} style={{ ...box, color: accent, fontSize: panelFonts.value }}>
+  if (!face) return <div className={`${tokens.theme} ${styles.compact}`} style={{ ...box, color: accent, fontSize: panelFonts.value }}>
     {[label, value].filter(Boolean).join('\n')}
   </div>
 
   const big = face.digits && numeric.test(value)
   const small = face.textWidth < 220 && inactive(value)
-  return <div className={`${tokens.theme} ${styles.home}`} style={box}>
+  return <div className={tokens.theme} style={box}>
     <img alt="" src={images[face.picture]} style={{ left: face.iconX, top: face.iconY, width: iconSize, height: iconSize }} />
     <div className={styles.clipped} style={{ left: face.left, width: face.textWidth, top: face.titleY,
       color: face.titleColor, fontSize: panelFonts.body, lineHeight: '32px' }}>{label}</div>
@@ -44,8 +34,8 @@ function ReadingFace({ bounds, label, face, background, radius, accent, value, i
   </div>
 }
 
-export function RoomTile({ appearance, name, value, caption, power, images }: {
-  appearance: RoomAppearance
+export function EntityTile({ appearance, name, value, caption, power, images }: {
+  appearance: TileAppearance
   name: string
   value: string
   caption?: string
@@ -64,7 +54,7 @@ export function RoomTile({ appearance, name, value, caption, power, images }: {
   const powerStyle = { left: face.powerX, top: face.powerY, width: 100, height: 56 }
   const powerImage = images[power?.on ? 'power_on' : 'power_off']
 
-  return <div className={`${tokens.theme} ${styles.room}`} style={{ ...bounds, background, color: ink }}>
+  return <div className={`${tokens.theme} ${styles.entity}`} style={{ ...bounds, background, color: ink }}>
     <span style={{ left: face.titleX, top: face.titleY, width: textWidth, fontSize: panelFonts.body }}>{name}</span>
     {(!face.compact || compactTemperature) && <img alt="" src={picture && images[picture]} style={{ left: face.iconX, top: face.iconY }} />}
     <span style={{ left: face.readingX, top: face.readingY - (big ? 6 : 0),
@@ -73,14 +63,14 @@ export function RoomTile({ appearance, name, value, caption, power, images }: {
     {!face.compact && height > 200 && caption && <span style={{ left: face.readingX, top: face.statusY,
       width: width - right - 28, fontSize: panelFonts.body }}>{caption + '   ·   Detalle >'}</span>}
     {power && (power.toggle
-      ? <button type="button" className={styles.roomPower} role="switch" aria-label={'Encendido de ' + name}
+      ? <button type="button" className={styles.entityPower} role="switch" aria-label={'Encendido de ' + name}
           aria-checked={power.on} onClick={power.toggle} style={powerStyle}><img alt="" src={powerImage} /></button>
       : <img alt="" src={powerImage} style={powerStyle} />)}
   </div>
 }
 
 /** Dibuja las lecturas que comparten una plaza del panel. */
-export function RoomReadings({ appearance, images }: { appearance: RoomAppearance; images: Images }) {
+export function RoomReadings({ appearance, images }: { appearance: TileAppearance; images: Images }) {
   const { bounds, panels } = appearance
   return panels.map((panel) => <ReadingFace key={panel.reading.entity.id + panel.reading.kind}
     bounds={{ ...panel.bounds, left: bounds.left + panel.bounds.left, top: bounds.top + panel.bounds.top }}

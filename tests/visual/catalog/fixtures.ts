@@ -1,11 +1,14 @@
 import { expect, test as base, type Locator, type Page, type TestInfo } from '@playwright/test'
+import { catalogRedirect } from '../../../apps/api/src/catalog/route-params'
+
+const catalogRoute = /^\/catalogo(?:\/(?:luz|clima|ventana|temperatura|humedad|router|impresora))?\/?$/
 
 export const test = base.extend<{ catalogNetwork: void }>({
   catalogNetwork: [async ({ context, baseURL }, use) => {
     const unexpected: string[] = []
     await context.route('**/*', (request) => {
       const { origin, pathname } = new URL(request.request().url())
-      if (origin === baseURL && (/^\/catalogo(?:\/ventana)?\/?$/.test(pathname) || pathname.startsWith('/_astro/') || pathname === '/favicon.svg'))
+      if (origin === baseURL && (catalogRoute.test(pathname) || pathname.startsWith('/_astro/') || pathname === '/favicon.svg'))
         return request.continue()
       unexpected.push(pathname)
       return request.abort()
@@ -20,14 +23,8 @@ export { expect }
 export async function openCatalog(page: Page, params: Record<string, string> = {}) {
   await page.clock.setFixedTime(new Date('2026-12-27T16:48:00Z'))
   const query = new URLSearchParams(params)
-  if (params.entidad === 'ventana') {
-    query.delete('entidad')
-    await page.goto('/catalogo/ventana?' + query)
-    await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
-  } else {
-    await page.goto('/catalogo?' + query)
-    await expect(page.locator('[data-catalog-ready="true"]')).toBeVisible()
-  }
+  await page.goto(catalogRedirect(query).location)
+  await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
   await page.addStyleTag({ content: `
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   ` })

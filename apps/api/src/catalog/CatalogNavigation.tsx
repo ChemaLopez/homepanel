@@ -1,18 +1,12 @@
-import type { MouseEventHandler } from 'react'
 import { catalogItems, type CatalogItem } from '@homepanel/schema'
-import { windowCatalogPath } from './route-params'
+import { catalogItemPath } from './route-params'
 
-export function CatalogNavigation({ active, navigate }: {
-  active: CatalogItem['id']
-  navigate?: MouseEventHandler<HTMLAnchorElement>
-}) {
+export function CatalogNavigation({ active }: { active: CatalogItem['id'] }) {
   return <>
     <h1>Catálogo de componentes</h1>
     <nav className="catalog-items" aria-label="Componentes del catálogo">
-      {catalogItems.map(({ id, title }) => <a key={id}
-        href={id === 'ventana' ? windowCatalogPath : `/catalogo?entidad=${id}`}
-        aria-current={id === active ? 'page' : undefined}
-        onClick={id === 'ventana' ? undefined : navigate}>{title}</a>)}
+      {catalogItems.map(({ id, title }) => <a key={id} href={catalogItemPath(id)}
+        aria-current={id === active ? 'page' : undefined}>{title}</a>)}
     </nav>
   </>
 }

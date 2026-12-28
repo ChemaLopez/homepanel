@@ -1,8 +1,6 @@
 ---
-import CatalogLayout from '../../../../../../apps/api/src/catalog/CatalogLayout.astro'
-import { CatalogPage } from '../../../../../../apps/api/src/catalog/CatalogPage'
----
+import { catalogRedirect } from '../../../../../../apps/api/src/catalog/route-params'
 
-<CatalogLayout>
-  <CatalogPage client:load />
-</CatalogLayout>
+const redirect = catalogRedirect(Astro.url.searchParams)
+return Astro.redirect(redirect.location, redirect.status)
+---

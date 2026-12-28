@@ -1,0 +1,9 @@
+---
+import TileCatalogLayout from '../../catalog/TileCatalogLayout.astro'
+import { HumidityCatalog } from '../../catalog/entity-catalog/HumidityCatalog';
+import { tileCatalogParams } from '../../catalog/route-params'
+---
+
+<TileCatalogLayout active="humedad">
+  <HumidityCatalog client:load {...tileCatalogParams(Astro.url.searchParams)} />
+</TileCatalogLayout>

@@ -4,15 +4,15 @@ import { component, type RouterDisabledCounts } from '../shared/panel-contract.t
 export const RouterConfigSchema = component.extend({ type: component.shape.type.extract(['router']) })
 
 const routerGrid = {
-  columns: { ...tileSizes.home.columns, min: 2 },
-  rows: { ...tileSizes.home.rows, min: 2 },
+  columns: { ...tileSizes.columns, min: 2 },
+  rows: { ...tileSizes.rows, min: 2 },
 } as const
 
 export const RouterMetadata = {
   id: 'router',
   kind: 'router',
   domain: 'binary_sensor',
-  sizes: { ...tileSizes, home: routerGrid, rooms: routerGrid },
+  sizes: { ...tileSizes, ...routerGrid },
   canAdd: false,
 } as const satisfies EntityMetadata
 

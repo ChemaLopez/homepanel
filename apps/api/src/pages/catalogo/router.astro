@@ -1,0 +1,11 @@
+---
+import TileCatalogLayout from '../../catalog/TileCatalogLayout.astro'
+import { RouterCatalog } from '../../catalog/entity-catalog/RouterCatalog'
+import { tileCatalogParams } from '../../catalog/route-params'
+
+const search = Astro.url.searchParams
+---
+
+<TileCatalogLayout active="router">
+  <RouterCatalog client:load {...tileCatalogParams(search)} />
+</TileCatalogLayout>

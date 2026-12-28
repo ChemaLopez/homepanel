@@ -1,4 +1,4 @@
-import { available, climateLabel, source, title, type Component, type Device, type DeviceCard } from '../shared/panel-contract.ts'
+import { available, title, type Device, type DeviceCard } from '../shared/panel-contract.ts'
 import { readingState } from '../shared/reading-state.ts'
 import type { ClimateState } from './climate.contract.ts'
 
@@ -31,18 +31,6 @@ export function normalizeClimateState(entity: Device, offline: boolean, card: De
     currentHumidity: entity.current_humidity,
     ambient, unit,
     canAdjust: entity.controls.includes('temperature'),
-  }
-}
-
-export function climateHomeReading(config: Component, state: ClimateState) {
-  if (state.status !== 'ready') return state.reading
-  switch (source(config)?.attribute) {
-    case 'current_temperature':
-      return state.currentTemperature == null ? 'No disponible' : `${state.currentTemperature} ${state.unit}`
-    case 'current_humidity':
-      return state.currentHumidity == null ? 'No disponible' : `${state.currentHumidity} %`
-    default:
-      return climateLabel(state.action && state.action !== 'None' ? state.action : state.mode)
   }
 }
 

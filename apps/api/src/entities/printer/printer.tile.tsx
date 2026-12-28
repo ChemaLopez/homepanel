@@ -21,7 +21,7 @@ function InkLevel({ ink, bar }: { ink: PrinterInk; bar: boolean }) {
 
 export function PrinterTile(props: TileProps<PrinterState>) {
   const { images, state } = props
-  const bounds = props.surface === 'home' ? props.bounds : props.appearance.bounds
+  const bounds = props.appearance.bounds
   const mini = bounds.width < 220
   const tall = bounds.height >= 160
   const wide = bounds.width >= 460
