@@ -1,6 +1,6 @@
 ---
 import PageLayout from './PageLayout.astro'
-import StudioHeader from './StudioHeader.astro'
+import AppHeader from './AppHeader.astro'
 
 interface Props {
   title: string
@@ -11,6 +11,6 @@ const { title, active } = Astro.props
 ---
 
 <PageLayout title={title}>
-  {active && <StudioHeader active={active} />}
+  {active && <AppHeader active={active} />}
   <slot />
 </PageLayout>

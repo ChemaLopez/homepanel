@@ -5,7 +5,7 @@ type ReadingVisuals = { value?: string; images?: Record<string, string>; iconSiz
 export type CardProps = LayoutProps & ReadingVisuals
 type TileProps = TileLayout & ReadingVisuals
 
-// Esta primitiva recibe la disposición final. StudioTile consume sus mismas
+// Esta primitiva recibe la disposición final. EditableTile consume sus mismas
 // coordenadas en la 7B y actualiza la lectura mediante la suscripción del panel.
 function ReadingTile({ bounds, label, value, accent, background, radius, face, images, iconSize }: TileProps) {
   const box: CSSProperties = {

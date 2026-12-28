@@ -5,7 +5,7 @@
 #endif
 
 namespace hp {
-// Índices estables de las tablas que genera Studio. Un enlace no duplica
+// Índices estables de las tablas que genera el configurador. Un enlace no duplica
 // ni la suscripción de la entidad ni los controles del detalle.
 struct Face {
   int left, width, title_y, value_y, title_color, value_color;
@@ -24,7 +24,7 @@ struct Component {
 inline std::vector<Component> components;
 
 inline void (*open_tasks_view)();
-inline string studio_clock;
+inline string panel_clock;
 
 inline void activate_component(int index) {
   const auto &c = components[index];
@@ -35,7 +35,7 @@ inline void activate_component(int index) {
     page[1] = 0;
     open_rooms();
   } else if (c.destination >= 0)
-    studio_page = c.destination;
+    editable_page = c.destination;
   else if (c.card >= 0) {
     open_card(c.card);
     if (c.item >= 0 && items[c.item].controllable())
@@ -45,7 +45,7 @@ inline void activate_component(int index) {
 
 // Una celda puede cambiar de estilo al navegar. Reutiliza sus hijos y
 // restablece también el centrado al regresar a un diseño clásico.
-struct StudioTile : Tile {
+struct EditableTile : Tile {
   lv_obj_t *picture = nullptr, *reading = nullptr;
   PowerSwitch power;
   int previous = -1;
@@ -179,10 +179,10 @@ struct StudioTile : Tile {
 inline std::set<int> react_home, react_rooms;
 #endif
 
-inline string studio_value(const Component &c, float pending) {
+inline string item_value(const Component &c, float pending) {
   string value;
   if (c.clock)
-    value = studio_clock;
+    value = panel_clock;
   else if (c.tasks)
     value = connected && std::isfinite(pending) ? std::to_string(int(pending))
                                                 : "--";
@@ -209,8 +209,8 @@ inline string studio_value(const Component &c, float pending) {
 }
 
 // Solo se crean los objetos visibles y sus direcciones se mantienen para LVGL.
-inline void paint_studio(lv_obj_t *home, float pending) {
-  static std::deque<StudioTile> tiles;
+inline void paint_editable_page(lv_obj_t *home, float pending) {
+  static std::deque<EditableTile> tiles;
   static Pool<ApplianceTile> appliances;
   int used = 0;
   for (int i = 0; i < int(components.size()); i++) {
@@ -230,7 +230,7 @@ inline void paint_studio(lv_obj_t *home, float pending) {
 #ifdef __EMSCRIPTEN__
     lv_obj_set_style_opa(tile.box, react_home.count(i) ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
 #endif
-    const auto value = studio_value(c, pending);
+    const auto value = item_value(c, pending);
     tile.paint(c, i, value);
     lv_obj_set_x(tile.box, x);
   }

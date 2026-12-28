@@ -31,7 +31,7 @@ createServer(async (req, res) => {
     const send = (kind: Progress['kind'], message: string) =>
       res.write(JSON.stringify({ kind, message }) + '\n')
     try {
-      await execute(job, resolve('firmware'), resolve(process.env.STUDIO_DATA || '.studio'), (message) =>
+      await execute(job, resolve('firmware'), resolve(process.env.HOMEPANEL_DATA || '.homepanel'), (message) =>
         send('log', message),
       )
       send(

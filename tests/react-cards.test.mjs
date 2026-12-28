@@ -50,8 +50,8 @@ test('El frontend respeta las fronteras de dependencias entre sus capas', () => 
     ui: ['react', '@homepanel/schema', '@homepanel/design-system'],
     'api-client': ['@homepanel/schema', 'zod'],
   }
-  const printerArt = resolve(root, '../../../firmware/assets/icons/studio/hero_printer.svg')
-  const draftBridge = resolve(root, 'catalog/add-to-design.ts')
+  const printerArt = resolve(root, '../../../firmware/assets/icons/panel/hero_printer.svg')
+  const draftBridge = resolve(root, 'catalog/add-card-to-draft.ts')
   const editorStore = resolve(root, 'configurator/store/editor.ts')
   const resolveOptions = { moduleResolution: ts.ModuleResolutionKind.Bundler }
   for (const entry of entries) {

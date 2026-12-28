@@ -1,4 +1,4 @@
-import { appearance, homeFrame, pageFrame, pageOrder, roomAppearance, roomLayout, type Component, type PanelDocument } from '@homepanel/schema'
+import { appearance, homeFrame, pageFrame, roomAppearance, roomLayout, type Component, type PanelDocument } from '@homepanel/schema'
 import { cards } from '@homepanel/schema/domain/card.ts'
 import { rooms } from '@homepanel/schema/domain/room.ts'
 import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'

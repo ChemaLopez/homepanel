@@ -186,7 +186,7 @@ struct RoomStyle {
   lv_image_dsc_t *(*hero)();
   RoomFace face{};
 };
-// El generador de Studio y el visor activan Minimal con las mismas tablas.
+// El generador del configurador y el visor activan Minimal con las mismas tablas.
 inline std::vector<RoomStyle> room_styles;
 inline bool minimal_enabled = false;
 inline bool minimal_demo() { return minimal_enabled; }

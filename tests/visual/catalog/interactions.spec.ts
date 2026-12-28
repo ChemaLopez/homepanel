@@ -84,8 +84,8 @@ test('Clima conserva el modo y el ventilador de la muestra al apagar y encender'
 test.describe('SSR de la ficha y el detalle de Clima', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('la ficha y el detalle enlazado desde la ruta antigua llegan renderizados', async ({ page }) => {
-    await page.goto('/catalogo')
+  test('la ficha y el detalle enlazado desde su URL llegan renderizados', async ({ page }) => {
+    await page.goto('/catalogo/luz')
     await page.getByRole('link', { name: 'Clima', exact: true }).click()
     await expect(page).toHaveURL('/catalogo/clima')
     await expect(page.getByRole('link', { name: 'Clima', exact: true })).toHaveAttribute('aria-current', 'page')
@@ -95,7 +95,7 @@ test.describe('SSR de la ficha y el detalle de Clima', () => {
       .getByRole('button', { name: /Abrir detalle/ })).toBeVisible()
 
     const query = 'estado=calor&muestra=personalizados&filas=3&vista=detalle'
-    await page.goto(`/catalogo?entidad=clima&${query}`)
+    await page.goto(`/catalogo/clima?${query}`)
     await expect(page).toHaveURL(`/catalogo/clima?${query}`)
     await expect(island).toHaveCount(1)
     const detail = island.getByRole('dialog')
@@ -141,8 +141,8 @@ test('Luz conserva el brillo y la selección al abrir el enlace de detalle y rec
 test.describe('SSR de la ficha y el detalle de Luz', () => {
   test.use({ javaScriptEnabled: false })
 
-  test('el catálogo abre Luz y un enlace antiguo entrega su detalle en el HTML', async ({ page }) => {
-    await page.goto('/catalogo')
+  test('el catálogo abre Luz y un enlace directo entrega su detalle en el HTML', async ({ page }) => {
+    await page.goto('/catalogo/luz')
     await expect(page).toHaveURL('/catalogo/luz')
     await expect(page.getByRole('link', { name: 'Luz', exact: true })).toHaveAttribute('aria-current', 'page')
     const island = page.locator('astro-island')
@@ -154,7 +154,7 @@ test.describe('SSR de la ficha y el detalle de Luz', () => {
     await expect(page).toHaveURL('/catalogo/luz?estado=rgb&vista=detalle')
     await expect(island.getByRole('dialog').getByRole('slider', { name: 'Brillo' })).toHaveValue('204')
 
-    await page.goto('/catalogo?entidad=luz&estado=blancos&vista=detalle')
+    await page.goto('/catalogo/luz?estado=blancos&vista=detalle')
     await expect(page).toHaveURL('/catalogo/luz?estado=blancos&vista=detalle')
     await expect(island).toHaveCount(1)
     const detail = island.getByRole('dialog')
@@ -229,7 +229,7 @@ test.describe('SSR de las fichas de tile', () => {
   test.use({ javaScriptEnabled: false })
 
   test('el enlace del catálogo sirve la ficha y su estado sin JavaScript', async ({ page }) => {
-    await page.goto('/catalogo')
+    await page.goto('/catalogo/luz')
     await page.getByRole('link', { name: 'Ventana', exact: true }).click()
     await expect(page).toHaveURL(/\/catalogo\/ventana$/)
     await expect(page.getByRole('link', { name: 'Ventana', exact: true })).toHaveAttribute('aria-current', 'page')
@@ -252,7 +252,7 @@ test.describe('SSR de las fichas de tile', () => {
   ] as const) {
     test(`${title} renderiza su estado en la respuesta del servidor`, async ({ page }) => {
       const query = `estado=${estado}&muestra=automatico`
-      await page.goto(`/catalogo?entidad=${id}&${query}`)
+      await page.goto(`/catalogo/${id}?${query}`)
       await expect(page).toHaveURL(`/catalogo/${id}?${query}`)
       await expect(page.getByRole('link', { name: title, exact: true })).toHaveAttribute('aria-current', 'page')
       const island = page.locator('astro-island')
@@ -349,7 +349,7 @@ test('el tráfico aprovecha el ancho y la altura de los tiles grandes del Router
   }
 })
 
-test('el Router muestra la ficha al abrir un enlace antiguo de detalle', async ({ page }) => {
+test('el Router muestra la ficha al abrir un enlace directo de detalle', async ({ page }) => {
   await openCatalog(page, { entidad: 'router', vista: 'detalle' })
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByRole('link', { name: /Ver detalle/ })).toHaveCount(0)
@@ -386,7 +386,7 @@ test('la Impresora muestra el estado y los dos cartuchos en todos sus tamaños',
   await expect(automatic.getByText('—', { exact: true })).toHaveCount(6)
 })
 
-test('el Router solo muestra estados de ejemplo y no consulta Studio', async ({ page }) => {
+test('el Router solo muestra estados de ejemplo y no consulta el configurador', async ({ page }) => {
   let requests = 0
   await page.route('/api/ha/router', async (route) => {
     requests++
@@ -399,4 +399,11 @@ test('el Router solo muestra estados de ejemplo y no consulta Studio', async ({ 
   await page.getByRole('combobox', { name: 'Estado de muestra' }).selectOption('sin-conexion')
   await expect(sample.getByText('Sin conexión', { exact: true })).toBeVisible()
   expect(requests).toBe(0)
+})
+
+test('solo las fichas de entidad sirven el catálogo', async ({ request }) => {
+  for (const path of ['/catalogo', '/catalogo?entidad=clima', '/catalogo/desconocida']) {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status()).toBe(404)
+  }
 })

@@ -1,6 +1,6 @@
 # 05 · Responsabilidades y flujo de datos
 
-Studio prepara el diseño. Una vez instalado, el ESP32 funciona de forma autónoma mientras Home Assistant siga disponible.
+El configurador prepara el diseño. Una vez instalado, el ESP32 funciona de forma autónoma mientras Home Assistant siga disponible.
 
 Astro sirve el configurador y el Catálogo de componentes desde rutas propias. React hidrata el editor, el catálogo y el simulador general con el mismo contrato portable de geometría, aspecto, estados y acciones. El navegador no compila ni carga LVGL.
 
@@ -18,7 +18,7 @@ flowchart LR
 
 1. El [cliente WebSocket](../apps/api/src/modules/home-assistant/session.ts) mantiene los estados y registros. El [catálogo](../packages/schema/src/catalog.ts) identifica las capacidades de cada entidad.
 2. El [lienzo](../apps/api/src/configurator/canvas/Canvas.tsx) y el [generador](../apps/api/src/modules/generator/generate.ts) comparten la [geometría](../packages/schema/src/layout.ts). La [simulación](../apps/api/src/configurator/preview/Screen.tsx) conserva los cambios en el navegador.
-3. Al guardar, el [repositorio](../apps/api/src/database/repository.ts) registra una revisión sin estados transitorios. Al publicar, la [cola](../apps/api/src/modules/publishing/queue.ts) elige la revisión solicitada y encarga el trabajo al [worker](../apps/worker/src/jobs/execute.ts). La [guía de Studio](studio.md#flujo-de-llamadas) detalla el progreso y la recuperación.
+3. Al guardar, el [repositorio](../apps/api/src/database/repository.ts) registra una revisión sin estados transitorios. Al publicar, la [cola](../apps/api/src/modules/publishing/queue.ts) elige la revisión solicitada y encarga el trabajo al [worker](../apps/worker/src/jobs/execute.ts). La [guía del configurador](configurator.md#flujo-de-llamadas) detalla el progreso y la recuperación.
 
 ## Identidad, presentación y distribución
 
@@ -34,7 +34,7 @@ La API consulta la última publicación completada del panel activo mediante `GE
 
 [panelModel](../packages/schema/src/render.ts) produce las tablas de entidades, tarjetas, posiciones y suscripciones. ESPHome las inicializa en C++ para LVGL. React renderiza el catálogo y el simulador general desde las definiciones compartidas; sus controles solo alteran valores locales. El borrador activo se conserva al navegar entre el configurador y el catálogo.
 
-Astro sirve [fichas propias](../apps/api/src/pages/catalogo) para Luz, Clima, Ventana, Temperatura, Humedad, Router X50 e Impresora. Renderiza la navegación y la muestra solicitada en cada petición. Cada ficha hidrata una isla React que reutiliza el tile, la normalización y las muestras de su módulo de entidad. El selector de estado y el control de escala actúan en el navegador. Los enlaces anteriores con `?entidad=…` redirigen conservando sus parámetros.
+La [estructura del catálogo](../apps/api/src/catalog/README.md) describe sus entradas, vistas y datos de muestra. Astro sirve [fichas propias](../apps/api/src/pages/catalogo) para Luz, Clima, Ventana, Temperatura, Humedad, Router X50 e Impresora. Renderiza la navegación y la muestra solicitada en cada petición. Cada ficha hidrata una isla React que reutiliza el tile, la normalización y las muestras de su módulo de entidad. El selector de estado y el control de escala actúan en el navegador.
 
 En las fichas de [Luz](../apps/api/src/pages/catalogo/luz.astro) y [Clima](../apps/api/src/pages/catalogo/clima.astro), una misma isla comparte el estado de ejemplo entre el tile y el detalle. Astro incluye el detalle en la respuesta cuando la URL indica `vista=detalle`. El configurador y el simulador general usan los [componentes React del panel](../packages/design-system/src/cards.ts).
 
@@ -44,7 +44,7 @@ El catálogo del X50 usa fixtures y no consulta Home Assistant. La API `GET /api
 
 ## En la pantalla
 
-[common.yaml](../firmware/common.yaml) reúne servicios, navegación y tareas del panel. El panel por habitaciones usa [ui/panel.yaml](../firmware/ui/panel.yaml) para definir las páginas. El [estado](../firmware/ui/design-system/card_state.h) separa las entidades de las tarjetas. Cada lectura apunta a una entidad y a una posición de su tabla de valores. La posición cero contiene el estado. Los avisos de Home Assistant marcan los cambios cuando el valor es distinto. Al recibir cambios, [minimal.h](../firmware/ui/design-system/minimal.h) comprueba si debe actualizar la cuadrícula o el [detalle](../firmware/ui/design-system/card_detail.h). El [paginador](../firmware/ui/design-system/navigation.h) desplaza las tarjetas de Inicio y Habitaciones dentro de la zona de contenido. La [geometría](../packages/schema/src/layout.ts) reserva 32 píxeles por cada lado con página vecina. El modelo entrega las coordenadas y el paso al firmware y al visor. Solo se crean objetos para las tarjetas que intersectan la pantalla y se reutilizan al avanzar. El detalle conserva cinco filas. [studio.h](../firmware/ui/design-system/studio.h) gestiona hasta 32 componentes visibles por página editable. La [vista compartida](../firmware/ui/design-system/appliance.h) de impresora, router y aspirador adapta textos, indicadores e ilustraciones a cada tamaño. Los editores de luz y clima conservan sus actualizaciones mientras se usan.
+[common.yaml](../firmware/common.yaml) reúne servicios, navegación y tareas del panel. El panel por habitaciones usa [ui/panel.yaml](../firmware/ui/panel.yaml) para definir las páginas. El [estado](../firmware/ui/design-system/card_state.h) separa las entidades de las tarjetas. Cada lectura apunta a una entidad y a una posición de su tabla de valores. La posición cero contiene el estado. Los avisos de Home Assistant marcan los cambios cuando el valor es distinto. Al recibir cambios, [minimal.h](../firmware/ui/design-system/minimal.h) comprueba si debe actualizar la cuadrícula o el [detalle](../firmware/ui/design-system/card_detail.h). El [paginador](../firmware/ui/design-system/navigation.h) desplaza las tarjetas de Inicio y Habitaciones dentro de la zona de contenido. La [geometría](../packages/schema/src/layout.ts) reserva 32 píxeles por cada lado con página vecina. El modelo entrega las coordenadas y el paso al firmware y al visor. Solo se crean objetos para las tarjetas que intersectan la pantalla y se reutilizan al avanzar. El detalle conserva cinco filas. [editable_pages.h](../firmware/ui/design-system/editable_pages.h) gestiona hasta 32 componentes visibles por página editable. La [vista compartida](../firmware/ui/design-system/appliance.h) de impresora, router y aspirador adapta textos, indicadores e ilustraciones a cada tamaño. Los editores de luz y clima conservan sus actualizaciones mientras se usan.
 
 En [Minimal](../firmware/ui/design-system/minimal.h), el generador reserva 16 KiB de pila para la tarea principal. Cada 20 ms se comprueba si hay cambios pendientes. En reposo se conserva el intervalo de 250 ms. El detalle se abre directamente a la derecha y el fondo recupera los últimos estados al cerrar. La latencia táctil también depende del tiempo de dibujo. La capa exterior transparente recoge los toques y permite repintar solo el área del detalle. Al arrancar, se preparan los controles y las opciones del primer termostato. Si quedan al menos 96 KiB de RAM interna libres tras reservar 32 KiB, LVGL dibuja en franjas de 16 líneas en esa memoria. En caso contrario, conserva el búfer inicial de ESPHome.
 
@@ -54,4 +54,4 @@ Cada orden lleva un único destino. Al confirmar una maniobra se vuelve a compro
 
 El renderizado común actualiza la navegación y la lista de tareas cada 500 ms. El sondeo remoto de tareas se realiza cada 30 segundos si la lista está abierta.
 
-[Guía de Studio](studio.md) · [Volver al índice](README.md)
+[Guía del configurador](configurator.md) · [Volver al índice](README.md)

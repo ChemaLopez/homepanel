@@ -1,4 +1,4 @@
-.studio {
+.configurator {
   height: 100dvh;
   min-width: 940px;
   display: grid;
@@ -44,7 +44,7 @@
 .spacer {
   flex: 1;
 }
-.studio :is(.toolbar, aside, .tabs, .foot) :is(button, input, select) {
+.configurator :is(.toolbar, aside, .tabs, .foot) :is(button, input, select) {
   background: var(--color-raised);
   border: 1px solid var(--color-edge);
   color: var(--color-text);
@@ -53,20 +53,20 @@
   border-radius: 10px;
   cursor: pointer;
 }
-.studio .toolbar .primary {
+.configurator .toolbar .primary {
   background: var(--color-primary);
   color: var(--color-ink);
   font-weight: 650;
 }
-.studio :is(.toolbar, aside, .tabs, .foot) button:hover:not(:disabled) {
+.configurator :is(.toolbar, aside, .tabs, .foot) button:hover:not(:disabled) {
   background: var(--color-button);
   color: var(--color-focus);
 }
-.studio :is(.toolbar, aside, .tabs) button:disabled {
+.configurator :is(.toolbar, aside, .tabs) button:disabled {
   opacity: 0.55;
   cursor: default;
 }
-.studio .toolbar select {
+.configurator .toolbar select {
   width: 115px;
 }
 aside {
@@ -98,7 +98,7 @@ aside p {
   line-height: 1.6;
   font-size: 13px;
 }
-.studio aside button.list {
+.configurator aside button.list {
   width: 100%;
   display: flex;
   align-items: center;
@@ -115,7 +115,7 @@ aside p {
   color: var(--color-secondary);
   text-align: center;
 }
-.studio aside .inventory {
+.configurator aside .inventory {
   width: 100%;
   text-align: left;
   padding: 11px 12px;
@@ -139,12 +139,12 @@ aside p {
   overflow: auto;
   white-space: nowrap;
 }
-.studio :is(.tabs, .foot) button {
+.configurator :is(.tabs, .foot) button {
   background: transparent;
   border: 0;
   color: var(--color-secondary);
 }
-.studio .tabs button.active {
+.configurator .tabs button.active {
   background: var(--color-selected);
   color: var(--color-focus);
 }
@@ -223,14 +223,14 @@ aside label {
   font-size: 13px;
   margin: 17px 0;
 }
-.studio aside :is(select, input:not([type='checkbox'])) {
+.configurator aside :is(select, input:not([type='checkbox'])) {
   width: 100%;
   display: block;
   margin-top: 6px;
   cursor: auto;
   height: 38px;
 }
-.studio aside input[type='color'] {
+.configurator aside input[type='color'] {
   padding: 4px;
 }
 .dimensions {
@@ -241,7 +241,7 @@ aside label {
 .dimensions label {
   margin: 0;
 }
-.studio aside .remove {
+.configurator aside .remove {
   margin-top: 24px;
   color: var(--color-error);
 }
@@ -259,7 +259,7 @@ aside label {
   font-size: 12px;
   color: var(--color-focus);
 }
-.studio dialog {
+.configurator dialog {
   width: min(900px, 92vw);
   border: var(--edge);
   border-radius: 20px;
@@ -276,7 +276,7 @@ dialog form,
   margin: 16px 0;
 }
 @media (max-width: 1150px) {
-  .studio {
+  .configurator {
     grid-template-columns: 192px minmax(0, 1fr) 207px;
   }
   .stage {
@@ -286,13 +286,13 @@ dialog form,
     display: none;
   }
 }
-.studio aside .generate {
+.configurator aside .generate {
   width: 100%;
   margin-top: 8px;
   color: var(--color-primary);
   background: transparent;
 }
-.studio .start {
+.configurator .start {
   position: absolute;
   z-index: 2;
   left: 50%;
@@ -304,7 +304,7 @@ dialog form,
   padding: 16px 22px;
   border-radius: 16px;
 }
-.studio :focus-visible {
+.configurator :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }

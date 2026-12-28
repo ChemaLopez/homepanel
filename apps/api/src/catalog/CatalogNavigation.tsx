@@ -1,6 +1,7 @@
 import { catalogItems, type CatalogItem } from '@homepanel/schema'
-import { catalogItemPath } from './route-params'
+import { catalogItemPath } from './catalog-route'
 
+/** Enlaza las siete fichas e identifica la entidad abierta para lectores de pantalla. */
 export function CatalogNavigation({ active }: { active: CatalogItem['id'] }) {
   return <>
     <h1>Catálogo de componentes</h1>

@@ -19,7 +19,7 @@ El código de renderizado compara el texto anterior antes de reemplazarlo para l
 
 ## Práctica y resultado esperado
 
-En Studio modifica el ancho y color de un botón de navegación y comprueba su destino en el simulador.
+En el configurador modifica el ancho y color de un botón de navegación y comprueba su destino en el simulador.
 
 **Si algo falla.** Si un control queda tapado comprueba los límites del contenedor, sus márgenes y la capa superior.
 

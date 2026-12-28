@@ -6,7 +6,7 @@ struct Track {
   int area, count, stride;
 };
 inline std::vector<Track> tracks;
-inline int home_page = -1, studio_page = -1;
+inline int home_page = -1, editable_page = -1;
 
 // Cada tarjeta conserva las coordenadas de su página en reposo. Durante el
 // gesto solo cambia la traslación del conjunto, incluidos los dos recortes.
@@ -66,7 +66,7 @@ struct Pager {
 
   void commit_step(int delta) {
     current += delta;
-    (area < 0 ? studio_page : page[1]) = current;
+    (area < 0 ? editable_page : page[1]) = current;
     offset = 0;
     settling = false;
     dirty = true;
@@ -183,6 +183,6 @@ inline Pager pager;
 inline void go_home() {
   pager.reset();
   close_card();
-  studio_page = home_page;
+  editable_page = home_page;
 }
 } // namespace hp

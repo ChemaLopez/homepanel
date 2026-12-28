@@ -1,6 +1,6 @@
 # Regresión visual del catálogo
 
-El servidor Astro aislado monta `/catalogo` y las fichas SSR de Luz, Clima, Ventana, Temperatura, Humedad, Router e Impresora con las vistas React de Studio y las fixtures de `packages/schema/src/examples.ts`. Playwright limita las peticiones a esas rutas y sus recursos. Las fichas SSR y los detalles de Luz y Clima también se comprueban con JavaScript desactivado.
+El servidor Astro aislado monta las siete fichas SSR de Luz, Clima, Ventana, Temperatura, Humedad, Router e Impresora con las vistas React del configurador y las fixtures de `packages/schema/src/examples.ts`. Playwright limita las peticiones a esas rutas y sus recursos. Las fichas SSR y los detalles de Luz y Clima también se comprueban con JavaScript desactivado.
 
 ## Revisión inicial
 

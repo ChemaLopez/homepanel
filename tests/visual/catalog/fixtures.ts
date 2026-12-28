@@ -1,7 +1,6 @@
 import { expect, test as base, type Locator, type Page, type TestInfo } from '@playwright/test'
-import { catalogRedirect } from '../../../apps/api/src/catalog/route-params'
 
-const catalogRoute = /^\/catalogo(?:\/(?:luz|clima|ventana|temperatura|humedad|router|impresora))?\/?$/
+const catalogRoute = /^\/catalogo\/(?:luz|clima|ventana|temperatura|humedad|router|impresora)\/?$/
 
 export const test = base.extend<{ catalogNetwork: void }>({
   catalogNetwork: [async ({ context, baseURL }, use) => {
@@ -22,8 +21,9 @@ export { expect }
 
 export async function openCatalog(page: Page, params: Record<string, string> = {}) {
   await page.clock.setFixedTime(new Date('2026-12-27T16:48:00Z'))
-  const query = new URLSearchParams(params)
-  await page.goto(catalogRedirect(query).location)
+  const { entidad = 'luz', ...filters } = params
+  const query = new URLSearchParams(filters)
+  await page.goto(`/catalogo/${entidad}${query.size ? '?' + query : ''}`)
   await expect(page.locator('astro-island[ssr]')).toHaveCount(0)
   await page.addStyleTag({ content: `
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

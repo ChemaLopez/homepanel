@@ -1,4 +1,4 @@
-# Colaborar en HomePanel Studio
+# Colaborar en HomePanel
 
 Trabaja desde la raíz con Node.js 24.14 o posterior. Usa TypeScript estricto, nombres técnicos en inglés y documentación y comentarios didácticos en español. Revisa la [arquitectura](docs/05-architecture.md), la [guía raíz](AGENTS.md) y la [guía de firmware](firmware/AGENTS.md).
 
@@ -12,7 +12,7 @@ git diff --check
 git diff --cached --check
 ```
 
-La compilación comprueba los tipos y construye Studio con Astro y React. Para cambios de interfaz, revisa el recorrido en [Studio](docs/studio.md). La [regresión visual del catálogo](tests/visual/catalog/README.md) usa un servidor estático con componentes React y datos ficticios.
+La compilación comprueba los tipos y construye el configurador con Astro y React. Para cambios de interfaz, revisa el recorrido en [Configurador](docs/configurator.md). La [regresión visual del catálogo](tests/visual/catalog/README.md) usa un servidor estático con componentes React y datos ficticios.
 
 ## Validar el firmware en una copia temporal
 
@@ -41,4 +41,4 @@ JS
 )
 ```
 
-La [integración continua](.github/workflows/validate.yml) compila Studio, las imágenes de Docker y el firmware. Para cambios de componentes consulta el [tutorial](docs/studio-components.md). Registra las comprobaciones físicas pendientes en la [guía de verificación](docs/verification.md). No incluyas credenciales, inventario doméstico, registros ni binarios en Git.
+La [integración continua](.github/workflows/validate.yml) compila el configurador, las imágenes de Docker y el firmware. Para cambios de componentes consulta el [mapa del catálogo](apps/api/src/catalog/README.md). Registra las comprobaciones físicas pendientes en la [guía de verificación](docs/verification.md). No incluyas credenciales, inventario doméstico, registros ni binarios en Git.

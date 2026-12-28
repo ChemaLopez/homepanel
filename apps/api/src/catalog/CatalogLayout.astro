@@ -1,9 +1,21 @@
 ---
+import type { CatalogItem } from '@homepanel/schema'
 import BaseLayout from '../layouts/BaseLayout.astro'
 import '@homepanel/design-system/styles'
 import './catalog.css'
+import { CatalogNavigation } from './CatalogNavigation'
+
+/** La entidad activa determina qué enlace de navegación se anuncia como página actual. */
+interface Props {
+  active: CatalogItem['id']
+}
+
+const { active } = Astro.props
 ---
 
-<BaseLayout title="Catálogo de componentes · HomePanel Studio" active="catalog">
-  <slot />
+<BaseLayout title="Catálogo de componentes · HomePanel" active="catalog">
+  <main class="component-catalog">
+    <CatalogNavigation active={active} />
+    <slot />
+  </main>
 </BaseLayout>

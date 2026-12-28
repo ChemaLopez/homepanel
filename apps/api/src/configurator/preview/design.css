@@ -18,7 +18,7 @@
   margin-top: 4px;
   color: var(--color-secondary);
 }
-.studio dialog.library {
+.configurator dialog.library {
   background: var(--color-background);
   color: var(--color-text);
   width: min(1390px, 96vw);

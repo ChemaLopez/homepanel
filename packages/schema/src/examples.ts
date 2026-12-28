@@ -117,7 +117,7 @@ const extraStates = [
   },
 ]
 
-/** Inventario ficticio para probar los mismos componentes que se publican desde Studio. */
+/** Inventario ficticio para probar los mismos componentes que se publican desde el configurador. */
 export function exampleDocument() {
   const inventory = [
     ...states,

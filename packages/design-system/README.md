@@ -1,6 +1,6 @@
 # Componentes React de HomePanel
 
-Este workspace contiene los componentes React puros de tarjetas y detalles. El catálogo incluye Luz, Clima, Temperatura, Humedad y Ventana. Astro sirve el [Catálogo de componentes](../../docs/studio.md#catálogo-de-componentes), Inicio, Habitaciones y el simulador general desde sus fuentes TypeScript. No depende de LVGL, Emscripten ni un paso de compilación propio.
+Este workspace contiene los componentes React puros de tarjetas y detalles. El catálogo incluye Luz, Clima, Temperatura, Humedad y Ventana. Astro sirve el [Catálogo de componentes](../../docs/configurator.md#catálogo-de-componentes), Inicio, Habitaciones y el simulador general desde sus fuentes TypeScript. No depende de LVGL, Emscripten ni un paso de compilación propio.
 
 ## Contrato compartido
 

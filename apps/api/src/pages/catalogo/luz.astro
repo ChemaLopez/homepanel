@@ -1,9 +1,9 @@
 ---
-import TileCatalogLayout from '../../catalog/TileCatalogLayout.astro'
-import { LightCatalog } from '../../catalog/entity-catalog/LightCatalog'
-import { detailCatalogParams } from '../../catalog/route-params'
+import CatalogLayout from '../../catalog/CatalogLayout.astro'
+import { LightCatalog } from '../../catalog/entries/LightCatalog'
+import { readInteractivePreviewFilters } from '../../catalog/catalog-route'
 ---
 
-<TileCatalogLayout active="luz">
-  <LightCatalog client:load {...detailCatalogParams(Astro.url.searchParams)} />
-</TileCatalogLayout>
+<CatalogLayout active="luz">
+  <LightCatalog client:load {...readInteractivePreviewFilters(Astro.url.searchParams)} />
+</CatalogLayout>

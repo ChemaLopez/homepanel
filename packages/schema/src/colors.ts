@@ -40,7 +40,7 @@ export const cssColors = Object.fromEntries(
   Object.entries(colors).map(([name, value]) => ['--color-' + name, value]),
 )
 
-/** Tonos de los controles del detalle, independientes de la cabecera de Studio. */
+/** Tonos de los controles del detalle, independientes de la cabecera del configurador. */
 export const detailColors = {
   panel: '#0B1622',
   controls: '#112437',

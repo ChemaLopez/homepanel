@@ -33,7 +33,7 @@ const base = z.object({
   name: z.string().trim().min(1).max(96),
   hardware: z.literal('waveshare-7b'),
   homePage: identifier,
-  // Distingue los diseños ya revisados en Studio de las revisiones anteriores al nuevo Inicio.
+  // Distingue los diseños ya revisados en el configurador de las revisiones anteriores al nuevo Inicio.
   homeStyle: z.literal('minimal').optional(),
   pages: z.array(page).min(1).max(64),
   selection: legacy.optional(),

@@ -1,6 +1,0 @@
----
-import { catalogRedirect } from '../catalog/route-params'
-
-const redirect = catalogRedirect(Astro.url.searchParams)
-return Astro.redirect(redirect.location, redirect.status)
----

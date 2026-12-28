@@ -1,9 +1,9 @@
 ---
-import TileCatalogLayout from '../../catalog/TileCatalogLayout.astro'
-import { PrinterCatalog } from '../../catalog/entity-catalog/PrinterCatalog'
-import { tileCatalogParams } from '../../catalog/route-params'
+import CatalogLayout from '../../catalog/CatalogLayout.astro'
+import { PrinterCatalog } from '../../catalog/entries/PrinterCatalog'
+import { readPreviewFilters } from '../../catalog/catalog-route'
 ---
 
-<TileCatalogLayout active="impresora">
-  <PrinterCatalog client:load {...tileCatalogParams(Astro.url.searchParams)} />
-</TileCatalogLayout>
+<CatalogLayout active="impresora">
+  <PrinterCatalog client:load {...readPreviewFilters(Astro.url.searchParams)} />
+</CatalogLayout>

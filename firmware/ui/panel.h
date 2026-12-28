@@ -3,7 +3,7 @@
 #include "climate_detail.h"
 #include "light_detail.h"
 #include "panel_base.h"
-#include "studio.h"
+#include "editable_pages.h"
 
 namespace hp {
 struct CardTile {
@@ -198,7 +198,7 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
   dirty = false;
   if (!tab && home_page >= 0) {
     show(root, false);
-    paint_studio(home, pending);
+    paint_editable_page(home, pending);
     return;
   }
   show(root, active_card < 0);

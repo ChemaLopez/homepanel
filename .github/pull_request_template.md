@@ -1,6 +1,6 @@
 ## Objetivo y cambios
 
-Describe el cambio y las partes de Studio afectadas.
+Describe el cambio y las partes del configurador afectadas.
 
 ## Verificación
 

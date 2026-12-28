@@ -11,7 +11,7 @@ export default defineConfig({
   srcDir: path('./site/src/'),
   outDir: path('./dist/'),
   cacheDir: path('./cache/'),
-  publicDir: path('../../../apps/api/public/'),
+  publicDir: path('../../../apps/api/static/'),
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   integrations: [react()],

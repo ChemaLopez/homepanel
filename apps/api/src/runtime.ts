@@ -1,5 +1,5 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
-import { resolve, join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { repository } from './database/repository.ts'
 import { profile } from './modules/devices/profile.ts'
 import { connection } from './modules/home-assistant/connection.ts'
@@ -8,10 +8,10 @@ import { queue } from './modules/publishing/queue.ts'
 
 function initialize() {
   const root = existsSync('firmware/common.yaml') ? process.cwd() : resolve('../..')
-  const storage = resolve(root, process.env.STUDIO_DATA || '.studio')
+  const storage = resolve(root, process.env.HOMEPANEL_DATA || '.homepanel')
   mkdirSync(storage, { recursive: true, mode: 0o700 })
   const { settings, configured } = profile(root)
-  const db = repository(join(storage, 'studio.sqlite'), settings.device_name)
+  const db = repository(join(storage, 'homepanel.sqlite'), settings.device_name)
   const enqueue = queue(
     db,
     settings,

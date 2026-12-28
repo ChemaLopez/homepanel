@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs'
 if (process.argv.includes('dev') && existsSync('../../.env')) process.loadEnvFile('../../.env')
 
 export default defineConfig({
+  publicDir: './static',
   output: 'server',
   adapter: node({ mode: 'standalone' }),
   server: { host: '127.0.0.1', port: Number(process.env.PORT || 4173) },

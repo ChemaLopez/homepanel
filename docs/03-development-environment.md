@@ -14,7 +14,7 @@ El comando `npm run setup` ejecuta el [asistente del worker](../apps/worker/src/
 
 `esphome config` valida el esquema y los identificadores. `compile` genera C++ y construye el binario. `run` compila, instala y abre el registro. En PowerShell crea el entorno con `py -3.12 -m venv .venv` y actívalo con `.venv\Scripts\Activate.ps1`.
 
-Para [Studio](studio.md) usa Node.js 24.14 o posterior. Ejecuta `npm ci` y `npm run build` desde la raíz. El worker usa ESPHome desde el entorno virtual. El servidor Astro sirve el editor y la API en el puerto local 4173.
+Para el [configurador](configurator.md) usa Node.js 24.14 o posterior. Ejecuta `npm ci` y `npm run build` desde la raíz. El worker usa ESPHome desde el entorno virtual. El servidor Astro sirve el editor y la API en el puerto local 4173.
 
 ## Comprobar la instalación
 

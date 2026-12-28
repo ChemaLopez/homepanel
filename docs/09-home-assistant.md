@@ -2,7 +2,7 @@
 
 ## Descubrir y organizar dispositivos
 
-En el [configurador local](studio.md), **Descubrir** consulta los estados y los registros por WebSocket. El área asignada a la entidad tiene prioridad sobre la del dispositivo. Si ambas faltan, se utiliza «Sin estancia». Las entidades ocultas o deshabilitadas se omiten del catálogo.
+En el [configurador local](configurator.md), **Descubrir** consulta los estados y los registros por WebSocket. El área asignada a la entidad tiene prioridad sobre la del dispositivo. Si ambas faltan, se utiliza «Sin estancia». Las entidades ocultas o deshabilitadas se omiten del catálogo.
 
 Al cambiar un área en Home Assistant, pulsa **Descubrir** y revisa la vista previa. El nuevo orden llegará a la pantalla al instalar el firmware generado. Los cambios de estado de los dispositivos ya seleccionados se reciben directamente por la API de ESPHome.
 

@@ -20,7 +20,7 @@ export default tseslint.config(
       '**/coverage/**',
       '**/.cache/**',
       '**/cache/**',
-      'apps/api/public/studio/renderer.js',
+      'apps/api/public/**',
       'firmware/**',
     ],
   },

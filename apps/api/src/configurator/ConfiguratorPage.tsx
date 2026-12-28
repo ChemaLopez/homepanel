@@ -14,7 +14,7 @@ import { restoreWorkingCopy, useEditor } from './store/editor'
 import { Console } from './publishing/Console'
 import { api, note, type Revision } from '../api-client/api'
 import './preview.css'
-import './studio.css'
+import './configurator.css'
 import './preview/minimal.css'
 export function ConfiguratorPage({ hardware }: { hardware: ReactNode }) {
   const { doc, page, past, future, travel, add, edit, note: status } = useEditor()
@@ -132,7 +132,7 @@ export function ConfiguratorPage({ hardware }: { hardware: ReactNode }) {
     '⊞',
   ]
   return (
-    <div className="studio">
+    <div className="configurator">
       <div className="toolbar">
         <button disabled={!past.length || simulate} title="Deshacer" onClick={() => travel(true)}>
           ↶

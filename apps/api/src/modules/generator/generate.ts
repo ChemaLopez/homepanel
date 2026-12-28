@@ -77,7 +77,7 @@ export function generate(input: PanelConfig | PanelDocument, settings: Settings)
     ),
   ]
   init.push(
-    'hp::studio_page = hp::home_page = ' + home + ';',
+    'hp::editable_page = hp::home_page = ' + home + ';',
     'hp::open_tasks_view = [](){ id(open_tasks).execute(); };',
   )
   const sensors = subscriptions.map(({ item, slot, entity, attribute }, i) => ({
@@ -120,7 +120,7 @@ ${!parameter || extra ? '' : '            ' + parameter + ': !lambda return payl
         image: [...pictures].map(([key, { name, resize }]) => ({
           platform: 'file',
           id: 'hp_art_' + key,
-          file: 'assets/icons/studio/' + name + '.svg',
+          file: 'assets/icons/panel/' + name + '.svg',
           resize,
           type: 'RGB',
           transparency: 'alpha_channel',
@@ -174,7 +174,7 @@ interval:
           }
           auto now = id(house_time).now();
           std::string clock = now.is_valid() ? now.strftime("%H:%M") : "--:--";
-          if (hp::studio_clock != clock) { hp::studio_clock = clock; hp::dirty = true; }
+          if (hp::panel_clock != clock) { hp::panel_clock = clock; hp::dirty = true; }
           hp::render(id(home_root), id(rooms_root), id(light_slider), id(current_tab),
                      id(ha_online), id(todo_count).state);
 `

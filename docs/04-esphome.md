@@ -12,6 +12,6 @@ sensor:
 
 La sustitución ocurre al compilar. El ID `room_temp` identifica el objeto en el ESP32 y `entity_id` identifica la entidad remota. `internal` evita publicar el sensor de vuelta. En una lambda, `id(room_temp).state` consulta su valor actual.
 
-El [generador](../apps/api/src/modules/generator/generate.ts) crea las suscripciones al validar o compilar una revisión. En una instalación local puedes seguir una entidad en `.studio/project/panel.yaml`. Edita el diseño en Studio para conservar los cambios entre compilaciones.
+El [generador](../apps/api/src/modules/generator/generate.ts) crea las suscripciones al validar o compilar una revisión. En una instalación local puedes seguir una entidad en `.homepanel/project/panel.yaml`. Edita el diseño en el configurador para conservar los cambios entre compilaciones.
 
 [Referencia oficial](https://esphome.io/components/packages/) · [Volver al índice](README.md)

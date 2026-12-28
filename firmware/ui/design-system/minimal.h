@@ -3,7 +3,7 @@
 #include "climate_detail.h"
 #include "light_detail.h"
 #include "panel_base.h"
-#include "studio.h"
+#include "editable_pages.h"
 #include <esp_heap_caps.h>
 
 namespace hp {
@@ -11,7 +11,7 @@ inline std::vector<Component> ambient_panels;
 
 struct CardTile {
   Tile face;
-  StudioTile sensors[2];
+  EditableTile sensors[2];
   lv_obj_t *value, *status, *icon, *art;
   PowerSwitch power;
   TravelButtons buttons;
@@ -397,11 +397,11 @@ inline void render(lv_obj_t *home, lv_obj_t *rooms, lv_obj_t *bar, int tab,
   // El cierre marca la vista como pendiente y recupera los últimos estados.
   // Evitar recalcular las tarjetas de fondo mientras el detalle está abierto.
   if (dirty && active_card < 0) {
-    bool studio = !tab && home_page >= 0;
-    pager.select(studio ? -1 : room, studio ? studio_page : page[tab]);
-    show(root, !studio);
-    if (studio)
-      paint_studio(home, pending);
+    bool editable_home = !tab && home_page >= 0;
+    pager.select(editable_home ? -1 : room, editable_home ? editable_page : page[tab]);
+    show(root, !editable_home);
+    if (editable_home)
+      paint_editable_page(home, pending);
     else
       grid.paint(error);
     if (changed_tab)

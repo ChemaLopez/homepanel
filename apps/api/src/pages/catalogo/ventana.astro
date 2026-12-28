@@ -1,9 +1,9 @@
 ---
-import TileCatalogLayout from '../../catalog/TileCatalogLayout.astro'
-import { WindowCatalog } from '../../catalog/entity-catalog/WindowCatalog'
-import { tileCatalogParams } from '../../catalog/route-params'
+import CatalogLayout from '../../catalog/CatalogLayout.astro'
+import { WindowCatalog } from '../../catalog/entries/WindowCatalog'
+import { readPreviewFilters } from '../../catalog/catalog-route'
 ---
 
-<TileCatalogLayout active="ventana">
-  <WindowCatalog client:load {...tileCatalogParams(Astro.url.searchParams)} />
-</TileCatalogLayout>
+<CatalogLayout active="ventana">
+  <WindowCatalog client:load {...readPreviewFilters(Astro.url.searchParams)} />
+</CatalogLayout>

@@ -1,9 +1,9 @@
-name: Validar HomePanel Studio
+name: Validar HomePanel
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  studio:
+  configurator:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - name: Construir los servicios de Studio
+      - name: Construir los servicios del configurador
         env:
           WORKER_TOKEN: ci-local
         run: |
@@ -35,11 +35,11 @@ jobs:
           import { readSettings } from './apps/api/src/modules/generator/settings.ts'
           const settings = readSettings('firmware/settings.yaml')
           const migrated = migrateDocument({version: 2, todo: 'todo.home', devices: []})
-          for (const [name, doc] of [['migrated', migrated], ['studio', exampleDocument()]]) {
+          for (const [name, doc] of [['migrated', migrated], ['configurator', exampleDocument()]]) {
             writeFileSync('firmware/' + name + '.yaml', generate(doc, settings), {flag: 'wx'})
           }
           JS
-          for name in migrated studio; do
+          for name in migrated configurator; do
             esphome config "firmware/$name.yaml" >/dev/null
             esphome compile "firmware/$name.yaml"
           done

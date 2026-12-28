@@ -1,9 +1,10 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { type PanelDocument } from '@homepanel/schema'
-import { PanelFaces } from '../ui/panel/PanelFaces'
-import { CatalogScale } from './CatalogSpecimen'
+import { PanelFaces } from '../../ui/panel/PanelFaces'
+import { PreviewScale } from './PreviewScale'
 
-export function CatalogPanel({ doc, title, offline, close, children }: {
+/** Presenta el detalle sobre la pantalla 7B simulada, le da el foco y admite el cierre con Escape. */
+export function PanelDetailPreview({ doc, title, offline, close, children }: {
   doc: PanelDocument
   title: string
   offline: boolean
@@ -17,7 +18,7 @@ export function CatalogPanel({ doc, title, offline, close, children }: {
   }, [])
 
   return <section className="catalog-detail-section" aria-label="Vista de detalle">
-    <CatalogScale width={1024}>
+    <PreviewScale width={1024}>
       <div className="catalog-panel" data-capture="panel">
         <div className="catalog-panel-header" aria-hidden="true"><span>HomePanel</span><span>27/12/2026　16:48</span><span>Vista local</span></div>
         <div className="catalog-panel-content">
@@ -35,6 +36,6 @@ export function CatalogPanel({ doc, title, offline, close, children }: {
             className={index === 1 ? 'catalog-panel-active' : undefined}>{tab}</span>)}
         </div>
       </div>
-    </CatalogScale>
+    </PreviewScale>
   </section>
 }

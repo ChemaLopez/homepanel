@@ -17,6 +17,6 @@
 **/secrets.yaml
 firmware/settings.yaml
 firmware/panel.yaml*
-apps/api/public/studio
+apps/api/public/
 **/*.bin
 **/*.log

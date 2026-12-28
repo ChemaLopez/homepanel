@@ -1,8 +1,8 @@
 # Aprende a construir HomePanel
 
-En la rama `feat/full-node` sigue el [plan de arquitectura de HomePanel Studio](plan-full-node.md).
+En la rama `feat/full-node` sigue el [plan de arquitectura de HomePanel](plan-full-node.md).
 
-Para instalar el panel por habitaciones empieza por el [README](../README.md) y la [guía de Studio](studio.md). Para aprender cómo funciona, sigue el curso desde la raíz del proyecto.
+Para instalar el panel por habitaciones empieza por el [README](../README.md) y la [guía del configurador](configurator.md). Para aprender cómo funciona, sigue el curso desde la raíz del proyecto.
 
 1. [Del toque al dispositivo](01-introduction.md)
 2. [Placa, memoria y buses](02-hardware.md)
@@ -20,8 +20,8 @@ Para instalar el panel por habitaciones empieza por el [README](../README.md) y 
 
 ## Guías de uso
 
-- [Instalar Studio y publicar por USB u OTA](studio.md)
+- [Instalar el configurador y publicar por USB u OTA](configurator.md)
 - [Preparar Home Assistant](home-assistant.md)
-- [Crear un componente](studio-components.md)
+- [Estructura del catálogo](../apps/api/src/catalog/README.md)
 - [Glosario](glossary.md) y [verificación en placa](verification.md)
 - [Cambios](../CHANGELOG.md), [hoja de ruta](../ROADMAP.md) y [contribuciones](../CONTRIBUTING.md)

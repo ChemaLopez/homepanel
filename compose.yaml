@@ -6,7 +6,7 @@ services:
     ports:
       - "127.0.0.1:4173:4173"
     environment:
-      STUDIO_DATA: /data
+      HOMEPANEL_DATA: /data
       WORKER_URL: http://worker:8081
       WORKER_TOKEN: ${WORKER_TOKEN:?Configura WORKER_TOKEN en .env}
       PANEL_REFERENCE_REVISION: ${PANEL_REFERENCE_REVISION:-2}
@@ -15,7 +15,7 @@ services:
     volumes:
       - designs:/data
       - artifacts:/data/artifacts:ro
-      - ./firmware/settings.yaml:/studio/firmware/settings.yaml:ro
+      - ./firmware/settings.yaml:/homepanel/firmware/settings.yaml:ro
     depends_on:
       - worker
   worker:
@@ -23,14 +23,14 @@ services:
       context: .
       dockerfile: apps/worker/Dockerfile
     environment:
-      STUDIO_DATA: /data
+      HOMEPANEL_DATA: /data
       WORKER_TOKEN: ${WORKER_TOKEN:?Configura WORKER_TOKEN en .env}
       PANEL_IP: ${PANEL_IP:-}
     volumes:
       - builds:/data
       - artifacts:/data/artifacts
       - cache:/root/.cache/esphome
-      - ./firmware/secrets.yaml:/studio/firmware/secrets.yaml:ro
+      - ./firmware/secrets.yaml:/homepanel/firmware/secrets.yaml:ro
 volumes:
   designs:
   builds:

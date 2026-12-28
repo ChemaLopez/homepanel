@@ -201,7 +201,7 @@ test('Descubrimiento inicial, cambios en directo y redescubrimiento con registro
   assert.ok(updated.devices.some((d) => d.id === 'light.renombrada' && !d.missing))
 })
 
-test('La sesión de Studio proyecta el X50 UPnP en vivo sin publicar la IP ni accionar equipos', async (t) => {
+test('La sesión del configurador proyecta el X50 UPnP en vivo sin publicar la IP ni accionar equipos', async (t) => {
   const sockets = []
   const sent = []
   const original = globalThis.WebSocket

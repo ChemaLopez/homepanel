@@ -20,7 +20,7 @@ const routes = {
 }
 export const openapi = {
   openapi: '3.1.0',
-  info: { title: 'HomePanel Studio', version: '3.0.0' },
+  info: { title: 'HomePanel', version: '3.0.0' },
   paths: Object.fromEntries(
     Object.entries(routes).map(([path, methods]) => [
       '/api/' + path,
