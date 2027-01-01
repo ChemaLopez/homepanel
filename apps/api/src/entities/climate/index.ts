@@ -1,5 +1,5 @@
 export { ClimateConfigSchema, ClimateMetadata, type ClimateAction, type ClimateState } from './climate.contract.ts'
 export { ClimateFixture } from './climate.fixtures.ts'
-export { normalizeClimateState } from './climate.logic.ts'
+export { climateBindingValue, normalizeClimateState } from './climate.logic.ts'
 export { ClimateTile } from './climate.tile.tsx'
 export { ClimateDetail } from './climate.detail.tsx'

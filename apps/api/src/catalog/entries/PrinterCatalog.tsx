@@ -1,5 +1,5 @@
 import printerArt from '../../../../../firmware/assets/icons/panel/hero_printer.svg?url&no-inline'
-import { panelImages } from '../../ui/panel/panelImages'
+import { panelImages } from '../../panel-preview/panelImages'
 import type { PreviewFilters } from '../catalog-route'
 import { ReadOnlyCardCatalog } from '../views/ReadOnlyCardCatalog'
 import { PrinterFixture, PrinterMetadata, PrinterTile, normalizePrinterState } from '../../entities/printer/index.ts'

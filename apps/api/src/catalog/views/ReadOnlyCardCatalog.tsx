@@ -3,7 +3,7 @@ import { catalogItems, roomAppearance, type catalogExample } from '@homepanel/sc
 import { cards, hasDetail, summary, type DeviceCard } from '@homepanel/schema/domain/card.ts'
 import type { Device } from '@homepanel/schema/domain/device.ts'
 import type { EntityMetadata, TileProps } from '../../entities/shared/index.ts'
-import { panelImages } from '../../ui/panel/panelImages'
+import { panelImages } from '../../panel-preview/panelImages'
 import { CardSizeGallery } from '../previews/CardSizeGallery'
 import { CatalogControls } from './CatalogControls'
 import type { CatalogSize } from '../previews/card-preview-sizes'

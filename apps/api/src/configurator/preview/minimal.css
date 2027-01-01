@@ -1,5 +1,3 @@
-@import "@homepanel/design-system/styles";
-
 .panel .screen,
 .screen .surface .piece {
   font-family: Panel, sans-serif;

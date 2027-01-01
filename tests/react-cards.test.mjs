@@ -6,18 +6,21 @@ import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import ts from 'typescript'
-import { catalogCard, climateDetail, lightDetail, roomReadingFace } from '@homepanel/design-system'
+import { ReadingTile } from '../apps/api/src/entities/shared/reading-tile.ts'
+import { readingLayout } from '@homepanel/schema/reading-layout'
+import { climateDetail, lightDetail } from '@homepanel/schema/detail-layout'
+import { roomReadingFace } from '@homepanel/schema/room-card'
 import { catalogExample, catalogItems, exampleDocument, panelDocument, panelModel, readingCardProps, roomAppearance, samplePage, simulateCatalogAction, workingPanelDocument } from '@homepanel/schema'
 import { cards, hasDetail } from '@homepanel/schema/domain/card.ts'
-import { generate } from '../apps/api/src/modules/generator/generate.ts'
-import { readSettings } from '../apps/api/src/modules/generator/settings.ts'
+import { generate } from '../apps/api/src/server/generator/generate.ts'
+import { readSettings } from '../apps/api/src/server/generator/settings.ts'
 import { persistWorkingCopy, restoreWorkingCopy, useEditor } from '../apps/api/src/configurator/store/editor.ts'
 import { LightConfigSchema as lightConfig } from '../apps/api/src/entities/light/light.contract.ts'
 import { LightFixture as lightFixture } from '../apps/api/src/entities/light/light.fixtures.ts'
-import { normalizeLightState } from '../apps/api/src/entities/light/light.logic.ts'
+import { lightBindingValue, normalizeLightState } from '../apps/api/src/entities/light/light.logic.ts'
 import { ClimateConfigSchema as climateConfig } from '../apps/api/src/entities/climate/climate.contract.ts'
 import { ClimateFixture as climateFixture } from '../apps/api/src/entities/climate/climate.fixtures.ts'
-import { normalizeClimateState as normalizeClimate, climateStepTemperature } from '../apps/api/src/entities/climate/climate.logic.ts'
+import { climateBindingValue, normalizeClimateState as normalizeClimate, climateStepTemperature } from '../apps/api/src/entities/climate/climate.logic.ts'
 import { TemperatureConfigSchema as temperatureConfig } from '../apps/api/src/entities/temperature/temperature.contract.ts'
 import { TemperatureFixture as temperatureFixture } from '../apps/api/src/entities/temperature/temperature.fixtures.ts'
 import { HumidityConfigSchema as humidityConfig } from '../apps/api/src/entities/humidity/humidity.contract.ts'
@@ -34,20 +37,20 @@ import { normalizePrinterState } from '../apps/api/src/entities/printer/printer.
 
 test('El frontend respeta las fronteras de dependencias entre sus capas', () => {
   const root = fileURLToPath(new URL('../apps/api/src/', import.meta.url))
-  const entries = ['entities', 'catalog', 'configurator', 'ui', 'api-client'].flatMap((area) =>
+  const entries = ['entities', 'catalog', 'configurator', 'panel-preview', 'api-client'].flatMap((area) =>
     readdirSync(join(root, area), { recursive: true }).map((entry) => join(area, entry)),
   )
   const areas = {
-    catalog: ['catalog', 'entities', 'api-client', 'ui'],
-    configurator: ['configurator', 'entities', 'api-client', 'ui'],
-    ui: ['ui'],
+    catalog: ['catalog', 'entities', 'api-client', 'panel-preview'],
+    configurator: ['configurator', 'entities', 'api-client', 'panel-preview'],
+    'panel-preview': ['panel-preview', 'entities'],
     'api-client': ['api-client'],
   }
   const packages = {
     entities: ['react'],
-    catalog: ['react', '@homepanel/schema', '@homepanel/design-system'],
-    configurator: ['react', '@homepanel/schema', '@homepanel/design-system', '@dnd-kit/core', 'zustand'],
-    ui: ['react', '@homepanel/schema', '@homepanel/design-system'],
+    catalog: ['react', '@homepanel/schema'],
+    configurator: ['react', '@homepanel/schema', '@dnd-kit/core', 'zustand'],
+    'panel-preview': ['react', '@homepanel/schema'],
     'api-client': ['@homepanel/schema', 'zod'],
   }
   const printerArt = resolve(root, '../../../firmware/assets/icons/panel/hero_printer.svg')
@@ -155,8 +158,11 @@ test('Las tarjetas React y LVGL comparten las caras de Inicio en los 32 tamaños
         assert.deepEqual(parseConfig.parse(card), card)
         const sample = samplePage(doc, card)
         const props = readingCardProps(card)
-        const view = catalogCard(kind)(props).props
-        const html = renderToStaticMarkup(createElement(catalogCard(kind), { ...props, value: '0' }))
+        const view = readingLayout(kind, props)
+        const images = view.face ? { [view.face.picture]: '/icons/' + view.face.picture + '.svg' } : {}
+        const html = renderToStaticMarkup(createElement(ReadingTile, { ...view, value: '0', images }))
+        assert.match(html, /0<\//)
+        if (view.face) assert(html.includes('src="' + images[view.face.picture] + '"'))
         const { fields } = panelModel(sample.selection, sample).records.find(({ table }) => table === 'components')
         assert(html.includes(view.label))
         assert.deepEqual(fields.slice(1, 5), Object.values(view.bounds))
@@ -171,6 +177,17 @@ test('Las tarjetas React y LVGL comparten las caras de Inicio en los 32 tamaños
       }
     }
   }
+})
+
+test('Las lecturas de Inicio respetan el atributo vinculado y los valores cero', () => {
+  const lamp = { ...lightFixture('rgb').entity, brightness: 0 }
+  assert.equal(lightBindingValue(lamp, 'brightness', true), '0 %')
+  assert.equal(lightBindingValue(lamp, undefined, false), 'Encendido')
+  assert.equal(lightBindingValue({ ...lamp, brightness: null }, 'brightness', true), '--')
+  const thermostat = { ...climateFixture('calor').entity, current_humidity: 0 }
+  assert.equal(climateBindingValue(thermostat, 'current_temperature'), '0 °C')
+  assert.equal(climateBindingValue(thermostat, 'current_humidity'), '0 %')
+  assert.equal(climateBindingValue({ ...thermostat, current_temperature: null }, 'current_temperature'), 'No disponible')
 })
 
 test('El proyecto 7B incluye las posiciones de los controles de los detalles React', () => {

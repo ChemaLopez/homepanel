@@ -1,6 +1,6 @@
 import { Settings, Tasks, type Task } from './Utilities'
 import { useEffect, useState } from 'react'
-import { PanelFaces } from '../../ui/panel/PanelFaces'
+import { PanelFaces } from '../../panel-preview/PanelFaces'
 import type { PanelDocument } from '@homepanel/schema'
 import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 

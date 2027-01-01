@@ -1,4 +1,4 @@
-import { available, displayed, lightDetail, title, type Device, type RGB } from '../shared/panel-contract.ts'
+import { available, displayed, lightDetail, title, type Device, type Light, type RGB } from '../shared/panel-contract.ts'
 import type { LightState } from './light.contract.ts'
 
 export function normalizeLightState(entity: Device, offline: boolean): LightState | undefined {
@@ -19,6 +19,12 @@ export function normalizeLightState(entity: Device, offline: boolean): LightStat
     effects: entity.effects,
     capabilities: entity.controls,
   }
+}
+
+export function lightBindingValue(entity: Light, attribute: string | undefined, showBrightness: boolean | undefined) {
+  if (attribute === 'brightness') return entity.brightness == null ? '--' : lightBrightnessLabel(entity.brightness)
+  if (!showBrightness) return entity.state === 'on' ? 'Encendido' : 'Apagado'
+  return displayed(entity)
 }
 
 export function lightBrightnessLabel(value: number) {

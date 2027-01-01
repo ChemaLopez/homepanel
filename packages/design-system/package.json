@@ -1,9 +1,0 @@
-{
-  "name": "@homepanel/design-system",
-  "private": true,
-  "type": "module",
-  "exports": { ".": "./src/cards.ts", "./details": "./src/details.tsx", "./room": "./src/room.tsx", "./styles": "./src/panel.css" },
-  "scripts": { "typecheck": "tsc -p tsconfig.json" },
-  "dependencies": { "@homepanel/schema": "*", "react": "^19.3.1" },
-  "devDependencies": { "@types/react": "^19.3.4" }
-}

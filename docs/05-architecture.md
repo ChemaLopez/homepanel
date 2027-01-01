@@ -16,9 +16,9 @@ flowchart LR
   P <-->|API nativa| HA
 ```
 
-1. El [cliente WebSocket](../apps/api/src/modules/home-assistant/session.ts) mantiene los estados y registros. El [catálogo](../packages/schema/src/catalog.ts) identifica las capacidades de cada entidad.
-2. El [lienzo](../apps/api/src/configurator/canvas/Canvas.tsx) y el [generador](../apps/api/src/modules/generator/generate.ts) comparten la [geometría](../packages/schema/src/layout.ts). La [simulación](../apps/api/src/configurator/preview/Screen.tsx) conserva los cambios en el navegador.
-3. Al guardar, el [repositorio](../apps/api/src/database/repository.ts) registra una revisión sin estados transitorios. Al publicar, la [cola](../apps/api/src/modules/publishing/queue.ts) elige la revisión solicitada y encarga el trabajo al [worker](../apps/worker/src/jobs/execute.ts). La [guía del configurador](configurator.md#flujo-de-llamadas) detalla el progreso y la recuperación.
+1. El [cliente WebSocket](../apps/api/src/server/home-assistant/session.ts) mantiene los estados y registros. El [catálogo](../packages/schema/src/catalog.ts) identifica las capacidades de cada entidad.
+2. El [lienzo](../apps/api/src/configurator/canvas/Canvas.tsx) y el [generador](../apps/api/src/server/generator/generate.ts) comparten la [geometría](../packages/schema/src/layout.ts). La [simulación](../apps/api/src/configurator/preview/Screen.tsx) conserva los cambios en el navegador.
+3. Al guardar, el [repositorio](../apps/api/src/server/database/repository.ts) registra una revisión sin estados transitorios. Al publicar, la [cola](../apps/api/src/server/publishing/queue.ts) elige la revisión solicitada y encarga el trabajo al [worker](../apps/worker/src/jobs/execute.ts). La [guía del configurador](configurator.md#flujo-de-llamadas) detalla el progreso y la recuperación.
 
 ## Identidad, presentación y distribución
 
@@ -36,7 +36,7 @@ La API consulta la última publicación completada del panel activo mediante `GE
 
 La [estructura del catálogo](../apps/api/src/catalog/README.md) describe sus entradas, vistas y datos de muestra. Astro sirve [fichas propias](../apps/api/src/pages/catalogo) para Luz, Clima, Ventana, Temperatura, Humedad, Router X50 e Impresora. Renderiza la navegación y la muestra solicitada en cada petición. Cada ficha hidrata una isla React que reutiliza el tile, la normalización y las muestras de su módulo de entidad. El selector de estado y el control de escala actúan en el navegador.
 
-En las fichas de [Luz](../apps/api/src/pages/catalogo/luz.astro) y [Clima](../apps/api/src/pages/catalogo/clima.astro), una misma isla comparte el estado de ejemplo entre el tile y el detalle. Astro incluye el detalle en la respuesta cuando la URL indica `vista=detalle`. El configurador y el simulador general usan los [componentes React del panel](../packages/design-system/src/cards.ts).
+En las fichas de [Luz](../apps/api/src/pages/catalogo/luz.astro) y [Clima](../apps/api/src/pages/catalogo/clima.astro), una misma isla comparte el estado de ejemplo entre el tile y el detalle. Astro incluye el detalle en la respuesta cuando la URL indica `vista=detalle`. Cada [módulo de entidad](../apps/api/src/entities) reúne su tile, su detalle y la normalización del estado. Los controles del detalle y las lecturas comunes viven en [entities/shared](../apps/api/src/entities/shared). La [vista previa](../apps/api/src/panel-preview/PanelFaces.tsx) compone Inicio a partir de las lecturas vinculadas al documento y Habitaciones a partir de las tarjetas de dispositivo. El lienzo del editor y el simulador utilizan esa misma composición.
 
 El contrato portable alimenta la geometría, iconos, tipografía, colores, estados y acciones que el generador entrega a LVGL. Los detalles React y el firmware comparten la [geometría de controles](../packages/schema/src/detail-layout.ts). El catálogo se puede ejecutar [en un servidor Astro aislado](../tests/visual/catalog/README.md) para comprobar las mismas vistas con fixtures. La compilación de Astro usa React y los recursos web del panel.
 

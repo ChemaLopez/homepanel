@@ -4,17 +4,8 @@
   font-family: var(--entity-font);
   box-shadow: var(--entity-shadow);
 }
-.compact {
-  display: grid;
-  align-content: center;
-  text-align: center;
-  padding: var(--entity-padding-compact);
-  line-height: 1.15;
-  white-space: pre-line;
-}
-.clipped, .entity :is(span, img) { position: absolute; }
-.clipped, .entity span { overflow: hidden; text-overflow: ellipsis; }
-.clipped { white-space: nowrap; }
+.entity :is(span, img) { position: absolute; }
+.entity span { overflow: hidden; text-overflow: ellipsis; }
 .entity { border-radius: var(--entity-radius-large); line-height: 1.15; }
 .entity span { white-space: pre; }
 .entityPower {

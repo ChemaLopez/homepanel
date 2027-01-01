@@ -37,7 +37,7 @@ export async function openCatalog(page: Page, params: Record<string, string> = {
   await page.mouse.move(0, 0)
 }
 
-export async function capture(locator: Locator, name: string[], info: TestInfo) {
+export async function capture(locator: Locator, name: string[], info: TestInfo, options?: { threshold: number }) {
   if (process.env.CATALOG_REVIEW === '1') {
     // Las capturas para revisión usan el directorio de resultados, separado de las baselines.
     await locator.screenshot({ path: info.outputPath(name.at(-1)! + '.png'), animations: 'disabled', caret: 'hide', scale: 'css' })
@@ -46,5 +46,5 @@ export async function capture(locator: Locator, name: string[], info: TestInfo) 
   if (process.platform !== 'linux' || process.arch !== 'x64') {
     throw new Error('Usa el contenedor Linux amd64 documentado para comparar o actualizar las baselines.')
   }
-  await expect(locator).toHaveScreenshot([...name.slice(0, -1), name.at(-1)! + '.png'])
+  await expect(locator).toHaveScreenshot([...name.slice(0, -1), name.at(-1)! + '.png'], options)
 }

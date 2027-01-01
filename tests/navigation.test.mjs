@@ -16,9 +16,9 @@ import {
 } from '@homepanel/schema'
 import { cards } from '@homepanel/schema/domain/card.ts'
 import { reconcile } from '@homepanel/schema/domain/panel.ts'
-import { generate } from '../apps/api/src/modules/generator/generate.ts'
-import { readSettings } from '../apps/api/src/modules/generator/settings.ts'
-import { repository } from '../apps/api/src/database/repository.ts'
+import { generate } from '../apps/api/src/server/generator/generate.ts'
+import { readSettings } from '../apps/api/src/server/generator/settings.ts'
+import { repository } from '../apps/api/src/server/database/repository.ts'
 
 test('La serie de la impresora agrupa dos fuentes sin publicar el identificador ni duplicar tinta', () => {
   const { selection } = exampleDocument()

@@ -1,5 +1,5 @@
 export { LightConfigSchema, LightMetadata, type LightAction, type LightState } from './light.contract.ts'
 export { LightFixture } from './light.fixtures.ts'
-export { normalizeLightState } from './light.logic.ts'
+export { lightBindingValue, normalizeLightState } from './light.logic.ts'
 export { LightTile } from './light.tile.tsx'
 export { LightDetail } from './light.detail.tsx'

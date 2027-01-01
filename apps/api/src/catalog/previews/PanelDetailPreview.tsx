@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { type PanelDocument } from '@homepanel/schema'
-import { PanelFaces } from '../../ui/panel/PanelFaces'
+import { PanelFaces } from '../../panel-preview/PanelFaces'
 import { PreviewScale } from './PreviewScale'
 
 /** Presenta el detalle sobre la pantalla 7B simulada, le da el foco y admite el cierre con Escape. */

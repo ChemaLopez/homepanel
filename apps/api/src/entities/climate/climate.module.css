@@ -1,29 +1,3 @@
-.detail {
-  position: absolute;
-  inset: 0 0 0 auto;
-  width: 856px;
-  height: 456px;
-  font-family: var(--entity-font);
-  color-scheme: light;
-  overflow: hidden;
-  background: var(--entity-detail-bg);
-  pointer-events: auto;
-}
-.detail button:focus-visible {
-  outline: 2px solid var(--entity-focus);
-  outline-offset: -2px;
-}
-.block {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 0;
-  padding: 0;
-  border-radius: var(--entity-radius-small);
-  font: 400 26px var(--entity-font);
-  letter-spacing: 0;
-}
-.power { background: transparent; border: 0; padding: 0; }
 .options {
   overflow-x: auto;
   overflow-y: hidden;

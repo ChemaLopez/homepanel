@@ -2,6 +2,8 @@
 
 Astro sirve una página por entidad desde [pages/catalogo](../pages/catalogo). Cada página lee sus filtros, dibuja la cabecera y carga su entrada React. La entrada proporciona las muestras locales y los componentes de [entities](../entities). El catálogo siempre muestra datos ficticios.
 
+Para cambiar una tarjeta o su detalle, edita su módulo de entidad, por ejemplo [Luz](../entities/light). Las entidades reciben estado, imágenes y acciones por props. El catálogo elige la muestra y aplica las acciones en memoria. [entities/shared](../entities/shared) contiene el dibujo común de lecturas, los controles de los detalles y sus estilos. La [vista previa](../panel-preview) coloca las tarjetas en la pantalla que también utilizan el editor y el simulador.
+
 Los componentes React y Astro usan `PascalCase`. Los módulos de funciones y datos usan `kebab-case`. El directorio indica en qué parte de la ficha interviene cada archivo.
 
 ```text

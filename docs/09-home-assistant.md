@@ -15,7 +15,7 @@ Al cambiar un área en Home Assistant, pulsa **Descubrir** y revisa la vista pre
 | `fan`, `cover`, `valve` | Ventilación, posición y movimiento según las capacidades del equipo |
 | `todo` | Una lista con lectura, creación y finalización de tareas |
 
-El [generador](../apps/api/src/modules/generator/generate.ts) incluye solo las suscripciones necesarias para la selección. Por ejemplo, al soltar la rueda RGB se envía `light.turn_on` con `rgb_color`. Los controles de climatización utilizan `climate.set_temperature`, `climate.set_hvac_mode` y `climate.set_fan_mode` cuando están disponibles.
+El [generador](../apps/api/src/server/generator/generate.ts) incluye solo las suscripciones necesarias para la selección. Por ejemplo, al soltar la rueda RGB se envía `light.turn_on` con `rgb_color`. Los controles de climatización utilizan `climate.set_temperature`, `climate.set_hvac_mode` y `climate.set_fan_mode` cuando están disponibles.
 
 ## Conectar el panel
 

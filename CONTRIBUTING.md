@@ -30,8 +30,8 @@ Activa el entorno de ESPHome y usa una copia de las fuentes públicas. Desde la 
   node --input-type=module <<'JS'
 import { writeFileSync } from 'node:fs'
 import { migrateDocument } from '@homepanel/schema'
-import { generate } from './apps/api/src/modules/generator/generate.ts'
-import { readSettings } from './apps/api/src/modules/generator/settings.ts'
+import { generate } from './apps/api/src/server/generator/generate.ts'
+import { readSettings } from './apps/api/src/server/generator/settings.ts'
 const folder = process.env.HOMEPANEL_CONFIG
 const doc = migrateDocument({version: 2, todo: 'todo.home', devices: []})
 writeFileSync(folder + '/panel.yaml', generate(doc, readSettings(folder + '/settings.yaml')), { flag: 'wx' })

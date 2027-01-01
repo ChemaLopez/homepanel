@@ -1,27 +1,12 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useState } from 'react'
+import { Block, DetailPower, rect } from '../shared/detail-controls.tsx'
 import type { DetailProps } from '../shared/catalog-contract.ts'
 import { climateDetail as layout, climateLabel, detailColors as tone } from '../shared/panel-contract.ts'
 import tokens from '../shared/tokens.module.css'
+import detailStyles from '../shared/detail-controls.module.css'
 import type { ClimateAction, ClimateState } from './climate.contract.ts'
 import { climateStepTemperature } from './climate.logic.ts'
 import styles from './climate.module.css'
-
-type Rect = readonly [number, number, number, number]
-const rect = ([left, top, width, height]: Rect): CSSProperties => ({ position: 'absolute', left, top, width, height })
-
-function Block({ bounds, children, onClick, style, label, active }: {
-  bounds: Rect
-  children?: ReactNode
-  onClick?: () => void
-  style?: CSSProperties
-  label?: string
-  active?: boolean
-}) {
-  const visual = { ...rect(bounds), color: tone.ink, background: tone.panel, ...style }
-  return onClick
-    ? <button className={styles.block} type="button" style={visual} aria-label={label} aria-pressed={active} onClick={onClick}>{children}</button>
-    : <div className={styles.block} style={visual}>{children}</div>
-}
 
 const modeIcons = new Set(['heat', 'cool', 'dry', 'fan_only'])
 
@@ -73,16 +58,14 @@ export function ClimateDetail({ state, images, onClose, onAction }: DetailProps<
     if (value !== temperature) onAction({ type: 'temperature', value })
   }
 
-  return <div className={`${tokens.theme} ${styles.detail}`}>
+  return <div className={`${tokens.theme} ${detailStyles.detail}`} style={{ width: 856 }}>
     <Block bounds={layout.back} label="Volver" onClick={onClose} style={{ background: tone.button }}>&lt;</Block>
     <Block bounds={layout.name} style={{ background: tone.tab }}>{state.title}</Block>
     <Block bounds={layout.action} style={{ color: tint }}>
       {ready ? climateLabel(action && action !== 'None' ? action : mode) : 'No disponible'}
     </Block>
-    {ready && lastMode && modes.includes('off') && <button type="button" className={styles.power} role="switch"
-      aria-label="Encendido" aria-checked={enabled} onClick={() => changeMode(enabled ? 'off' : lastMode)} style={rect(layout.power)}>
-      <img alt="" src={images[enabled ? 'power_on' : 'power_off']} width={layout.power[2]} height={layout.power[3]} />
-    </button>}
+    {ready && lastMode && modes.includes('off') && <DetailPower bounds={layout.power} on={enabled}
+      images={images} onClick={() => changeMode(enabled ? 'off' : lastMode)} />}
     <div style={rect(layout.dial)}>
       <svg viewBox="0 0 300 300" width={300} height={300} aria-hidden="true">
         <circle cx={150} cy={150} r={141} pathLength={360} fill="none" stroke={tone.option}

@@ -1,5 +1,5 @@
 import { RouterFixture, RouterMetadata, RouterTile, normalizeRouterState, routerArt } from '../../entities/router/index.ts'
-import { panelImages } from '../../ui/panel/panelImages'
+import { panelImages } from '../../panel-preview/panelImages'
 import { ReadOnlyCardCatalog } from '../views/ReadOnlyCardCatalog'
 import type { PreviewFilters } from '../catalog-route'
 

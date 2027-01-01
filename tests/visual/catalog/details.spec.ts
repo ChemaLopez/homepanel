@@ -12,7 +12,9 @@ for (const { item, states } of details) {
     test(`detalle ${item} ${state}`, async ({ page }, info) => {
       await openCatalog(page, { entidad: item, estado: state, vista: 'detalle' })
       await expect(page.getByRole('dialog')).toBeVisible()
-      await capture(page.locator('[data-capture="panel"]'), ['detalles', item, state], info)
+      // Chromium puede redondear los colores del degradado de Blancos un nivel entre capturas.
+      const options = item === 'luz' && state === 'blancos' ? { threshold: 1 / 255 } : undefined
+      await capture(page.locator('[data-capture="panel"]'), ['detalles', item, state], info, options)
     })
   }
 }

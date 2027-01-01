@@ -19,11 +19,11 @@ import {
 } from '@homepanel/schema'
 import { cards, cardLabels, physicalDevices, hasDetail } from '@homepanel/schema/domain/card.ts'
 import { reconcile } from '@homepanel/schema/domain/panel.ts'
-import { session } from '../apps/api/src/modules/home-assistant/session.ts'
-import { routerReadings } from '../apps/api/src/modules/home-assistant/router.ts'
-import { readSettings } from '../apps/api/src/modules/generator/settings.ts'
-import { repository } from '../apps/api/src/database/repository.ts'
-import { queue } from '../apps/api/src/modules/publishing/queue.ts'
+import { session } from '../apps/api/src/server/home-assistant/session.ts'
+import { routerReadings } from '../apps/api/src/server/home-assistant/router.ts'
+import { readSettings } from '../apps/api/src/server/generator/settings.ts'
+import { repository } from '../apps/api/src/server/database/repository.ts'
+import { queue } from '../apps/api/src/server/publishing/queue.ts'
 
 test('El catálogo cubre todas las tarjetas y todos los componentes', () => {
   const doc = exampleDocument()

@@ -19,6 +19,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - name: Validar el contrato HTTP del servidor compilado
+        run: node --test apps/api/tests/http-contract.test.mjs
+      - name: Validar el contrato HTTP en desarrollo
+        env:
+          HOMEPANEL_TEST_DEV: '1'
+        run: node --test apps/api/tests/http-contract.test.mjs
       - name: Construir los servicios del configurador
         env:
           WORKER_TOKEN: ci-local
@@ -31,8 +37,8 @@ jobs:
           node --input-type=module <<'JS'
           import { writeFileSync } from 'node:fs'
           import { exampleDocument, migrateDocument } from '@homepanel/schema'
-          import { generate } from './apps/api/src/modules/generator/generate.ts'
-          import { readSettings } from './apps/api/src/modules/generator/settings.ts'
+          import { generate } from './apps/api/src/server/generator/generate.ts'
+          import { readSettings } from './apps/api/src/server/generator/settings.ts'
           const settings = readSettings('firmware/settings.yaml')
           const migrated = migrateDocument({version: 2, todo: 'todo.home', devices: []})
           for (const [name, doc] of [['migrated', migrated], ['configurator', exampleDocument()]]) {

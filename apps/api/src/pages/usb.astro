@@ -1,7 +1,7 @@
 ---
 import PageLayout from '../layouts/PageLayout.astro'
 import UsbInstall from '../usb/UsbInstall.astro'
-import { runtime } from '../runtime.ts'
+import { runtime } from '../server/core/runtime.ts'
 
 const { db } = runtime()
 const id = Astro.url.searchParams.get('job') ?? ''

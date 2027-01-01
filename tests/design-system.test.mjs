@@ -8,7 +8,7 @@ import {
   snapshot,
   source,
 } from '@homepanel/schema'
-import { repository } from '../apps/api/src/database/repository.ts'
+import { repository } from '../apps/api/src/server/database/repository.ts'
 
 test('La referencia distingue la recuperación local de una publicación confirmada en este panel', () => {
   const db = repository(':memory:', 'panel')

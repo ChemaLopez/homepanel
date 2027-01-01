@@ -8,7 +8,6 @@
     "dev": "astro dev"
   },
   "dependencies": {
-    "@homepanel/design-system": "*",
     "@astrojs/node": "11.2.1",
     "@astrojs/react": "^7.1.11",
     "@homepanel/schema": "*",

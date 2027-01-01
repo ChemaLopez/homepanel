@@ -1,6 +1,15 @@
-import { available, title, type Device, type DeviceCard } from '../shared/panel-contract.ts'
+import { available, climateLabel, title, type Device, type Climate, type DeviceCard } from '../shared/panel-contract.ts'
 import { readingState } from '../shared/reading-state.ts'
 import type { ClimateState } from './climate.contract.ts'
+
+export function climateBindingValue(entity: Climate, attribute: string | undefined) {
+  if (attribute === 'current_temperature' || attribute === 'current_humidity') {
+    const value = entity[attribute]
+    return value == null ? 'No disponible' : value + ' ' + (attribute === 'current_humidity' ? '%' : entity.unit ?? '')
+  }
+  const action = entity.hvac_action
+  return climateLabel(action && action !== 'None' ? action : entity.state!)
+}
 
 export function normalizeClimateState(entity: Device, offline: boolean, card: DeviceCard): ClimateState | undefined {
   if (entity.domain !== 'climate') return undefined

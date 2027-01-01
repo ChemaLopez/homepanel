@@ -1,12 +1,12 @@
 import { useId } from 'react'
 import { DndContext, PointerSensor, useDraggable, useSensor, useSensors } from '@dnd-kit/core'
 import { appearance, homeFrame, type Component, type PanelDocument } from '@homepanel/schema'
-import { PanelFaces } from '../../ui/panel/PanelFaces'
+import { PanelFaces } from '../../panel-preview/PanelFaces'
 import type { PanelConfig } from '@homepanel/schema/domain/panel.ts'
 import { Screen, Header, type Tab } from '../preview/Screen'
 import { useEditor } from '../store/editor'
 
-// Esta capa solo selecciona y mueve. El contenido siempre lo pinta LVGL.
+// El editor superpone las zonas de selección y arrastre sobre las tarjetas de la vista previa.
 function Handle({
   c,
   scale,

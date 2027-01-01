@@ -1,28 +1,3 @@
-.detail {
-  position: absolute;
-  inset: 0 0 0 auto;
-  height: 456px;
-  font-family: var(--entity-font);
-  color-scheme: light;
-  overflow: hidden;
-  background: var(--entity-detail-bg);
-  pointer-events: auto;
-}
-.detail :is(button, input):focus-visible {
-  outline: 2px solid var(--entity-focus);
-  outline-offset: -2px;
-}
-.block {
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  border: 0;
-  padding: 0;
-  border-radius: var(--entity-radius-small);
-  font: 400 26px var(--entity-font);
-  letter-spacing: 0;
-}
-.detailPower { background: transparent; border: 0; padding: 0; }
 .slider {
   appearance: none;
   border: 0;

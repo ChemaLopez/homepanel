@@ -25,7 +25,6 @@ apps/api/public/
 /configurator/
 
 /.cache/
-/packages/design-system/dist/
 
 /tests/visual/catalog/cache/
 /tests/visual/catalog/dist/

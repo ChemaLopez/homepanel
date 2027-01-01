@@ -1,27 +1,12 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useState } from 'react'
+import { Block, DetailPower, rect, type Rect } from '../shared/detail-controls.tsx'
 import type { DetailProps } from '../shared/catalog-contract.ts'
 import { detailColors as tone, lightDetail as light, lightPresets, type RGB } from '../shared/panel-contract.ts'
 import tokens from '../shared/tokens.module.css'
+import detailStyles from '../shared/detail-controls.module.css'
 import type { LightAction, LightState } from './light.contract.ts'
 import { lightBrightnessLabel, lightColorFromWheel, lightColorPosition, lightFromHex, lightRgbCss, lightWhiteTint, lightWithChannel } from './light.logic.ts'
 import styles from './light.module.css'
-
-type Rect = readonly [number, number, number, number]
-const rect = ([left, top, width, height]: Rect): CSSProperties => ({ position: 'absolute', left, top, width, height })
-
-function Block({ bounds, children, onClick, style, label, active }: {
-  bounds: Rect
-  children?: ReactNode
-  onClick?: () => void
-  style?: CSSProperties
-  label?: string
-  active?: boolean
-}) {
-  const visual = { ...rect(bounds), color: tone.ink, background: tone.panel, ...style }
-  return onClick
-    ? <button className={styles.block} type="button" style={visual} aria-label={label} aria-pressed={active} onClick={onClick}>{children}</button>
-    : <div className={styles.block} style={visual}>{children}</div>
-}
 
 const rangeKeys = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'])
 
@@ -87,17 +72,14 @@ export function LightDetail({ state, images, initialTab, onClose, onAction }: De
     onAction({ type: 'effect', value })
   }
 
-  return <div className={`${tokens.theme} ${styles.detail}`} style={{ width }}>
+  return <div className={`${tokens.theme} ${detailStyles.detail}`} style={{ width }}>
     <Block bounds={light.back} label="Volver" onClick={onClose} style={{ background: tone.button }}>&lt;</Block>
     <Block bounds={[light.title[0], light.title[1], titleEnd - 152, light.title[3]]}>
       {ready ? state.title : 'No disponible'}
     </Block>
     {ready && <>
       <Block bounds={light.sample} style={{ background: tint, opacity: state.on ? Math.max(38, brightness) / 255 : 15 / 255, borderRadius: '50%' }} />
-      <button type="button" className={styles.detailPower} role="switch" aria-label="Encendido" aria-checked={state.on}
-        onClick={() => onAction({ type: 'toggle' })} style={rect(powerBounds)}>
-        <img alt="" src={images[state.on ? 'power_on' : 'power_off']} width={powerBounds[2]} height={powerBounds[3]} />
-      </button>
+      <DetailPower bounds={powerBounds} on={state.on} images={images} onClick={() => onAction({ type: 'toggle' })} />
       {tabs.length > 1 && tabs.map(([key, name], index) =>
         <Block key={key} bounds={[tabStart + index * 132, 12, 125, 58]} onClick={() => setMode(key)} active={key === mode}
           style={{ background: key === mode ? tone.selected : tone.tab }}>{name}</Block>)}
